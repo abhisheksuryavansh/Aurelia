@@ -1,0 +1,33 @@
+import { NextResponse } from "next/server";
+import { getUsersCollection } from "../../../../lib/mongodb";
+import { getSession } from "../../../../lib/session";
+
+export const runtime = "nodejs";
+
+export async function GET() {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ user: null });
+
+  try {
+    const users = await getUsersCollection();
+    const account = await users.findOne({ phone: session.phone });
+    if (!account) return NextResponse.json({ user: null });
+
+    return NextResponse.json({
+      user: {
+        phone: account.phone,
+        name: account.name,
+        data: account.data,
+      },
+    });
+  } catch (error) {
+    console.error(
+      "MongoDB session lookup failed.",
+      error instanceof Error ? error.name : "Unknown error",
+    );
+    return NextResponse.json(
+      { error: "Your account could not be loaded. Please try again." },
+      { status: 503 },
+    );
+  }
+}

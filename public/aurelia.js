@@ -27,11 +27,35 @@ function clean(o){
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}};
 const parse=v=>{try{return clean(JSON.parse(v))}catch(e){return null}};
-let user=get(SESSION)||'';
-const load=()=>(user&&parse(get(USER+user)))||blank();
-function save(){if(demo||!user)return true;saveFailed=!put(USER+user,JSON.stringify(S));return !saveFailed}
-function accounts(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(USER)){const d=parse(get(k));if(d)out.push({phone:k.slice(USER.length),...d})}}}catch(e){}return out}
-let S=load();
+const legacyPhone=get(SESSION)||'';
+let legacyData=(legacyPhone&&parse(get(USER+legacyPhone)))||parse(get('aurelia2027.v1'))||blank();
+let user='',saveTimer=null,saveQueue=Promise.resolve(),saveVersion=0,authMode='register';
+let S=blank();
+async function persist(snapshot,version,owner){
+  try{
+    const response=await fetch('/api/data',{method:'PUT',headers:{'Content-Type':'application/json'},body:snapshot});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||'Your changes could not be saved.');
+    if(version===saveVersion&&owner===user)saveFailed=false;
+  }catch(error){
+    if(version===saveVersion&&owner===user){saveFailed=true;console.error('Aurelia data save failed:',error);render()}
+  }
+}
+function queueSave(){
+  const owner=user,version=saveVersion,snapshot=JSON.stringify({data:S});
+  saveQueue=saveQueue.then(()=>persist(snapshot,version,owner));
+  return saveQueue;
+}
+function save(){
+  if(demo||!user)return true;
+  saveFailed=false;saveVersion++;clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{saveTimer=null;queueSave()},500);
+  return true;
+}
+function flushSave(){
+  if(saveTimer){clearTimeout(saveTimer);saveTimer=null;return queueSave()}
+  return saveQueue;
+}
 const today=()=>demo?'2027-03-18':iso(new Date());
 const upto=()=>today()>LAST?LAST:today();
 let sel=clamp(today()),tab='today',month=day(sel).getMonth();
@@ -62,7 +86,7 @@ function todayView(){
   let h=`<section class="hero"><div class="txt"><div class="eyebrow">${hello}${S.name?', '+esc(S.name):''}</div><h1>${title}</h1><p class="q">“${thought(sel)}”</p></div>${ring(s.y,s.total,'COMPLETE')}</section>`;
   if(demo)h+=`<div class="note">You are viewing a <b>preview</b> with sample data, set on 18 March 2027. Nothing here is saved. <button class="link" data-a="demo">Exit preview</button></div>`;
   else if(left>0)h+=`<div class="note"><b>${left} days</b> until your 2027 begins. Add your tasks now. <button class="link" data-a="demo">See a preview</button></div>`;
-  if(saveFailed)h+=`<div class="note">This browser is not saving your data. Leave private mode, or take a backup from Report.</div>`;
+  if(saveFailed)h+=`<div class="note" role="alert">Your latest changes could not be saved to your account. Check your connection before leaving this page.</div>`;
   h+=kpis(periods(sel).map(([l,a,b])=>{const r=range(a,b);return[r.total?r.pct+'%':'–',l]}));
   h+=`<div class="strip"><button class="arrow" data-a="prev" aria-label="Previous day">‹</button><div><h2>${nice(sel)}</h2><input type="date" id="pick" min="${FIRST}" max="${LAST}" value="${sel}" aria-label="Choose a date"></div><button class="arrow" data-a="next" aria-label="Next day">›</button></div>`;
   const list=S.tasks.filter(t=>sched(t,sel)).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
@@ -135,22 +159,40 @@ function openSheet(h){$('#sheet').innerHTML=h;$('#veil').classList.add('open');c
 const avatar=(o,big)=>`<span class="avatar ${big?'big':''}">${isPhoto(o.photo)?`<img src="${o.photo}" alt="">`:esc((o.name||'A')[0].toUpperCase())}</span>`;
 const hide=p=>'•••• '+p.slice(-4);
 function gate(){
-  const list=accounts();
+  const savedDigits=legacyPhone.replace(/\D/g,''),savedCountry=savedDigits.length===12&&savedDigits.startsWith('91')?'+91':'';
+  const savedNumber=savedCountry?savedDigits.slice(2):'';
   $('#gate').innerHTML=`<div class="logo">AURELIA<small>THE 2027 EDITION</small></div><h1>Welcome</h1><p class="mute">Your best year starts here.</p>
-  ${list.length?`<div class="people">${list.map(u=>`<button data-u="${esc(u.phone)}">${avatar(u,1)}<div>${esc(u.name||'Friend')}</div><div class="mute">${esc(hide(u.phone))}</div></button>`).join('')}</div>`:''}
-  <div class="card"><form id="login" novalidate><label for="cc">Mobile number</label><div class="phone"><input type="tel" id="cc" value="+91" aria-label="Country code"><input type="tel" id="ph" inputmode="numeric" autocomplete="tel-national" placeholder="Your number"></div>
-  <label for="nm">Your name (new users)</label><input type="text" id="nm" maxlength="30"><div class="err" id="le" role="alert"></div><button class="cta" type="submit">Sign in</button></form>
-  <p class="mute" style="margin-top:14px">Your data stays on this device. We do not send an OTP.</p></div>`;
-  $('#login').onsubmit=e=>{e.preventDefault();
-    const cc=$('#cc').value.replace(/\D/g,''),ph=$('#ph').value.replace(/\D/g,''),name=$('#nm').value.trim();
+  <div class="acts" style="justify-content:center"><button class="pill ${authMode==='register'?'on':''}" type="button" data-auth-mode="register">Create account</button><button class="pill ${authMode==='login'?'on':''}" type="button" data-auth-mode="login">Sign in</button></div>
+  <div class="card"><form id="login" novalidate><label for="cc">Mobile number</label><div class="phone"><input type="tel" id="cc" value="${savedCountry||'+91'}" aria-label="Country code"><input type="tel" id="ph" inputmode="numeric" autocomplete="tel-national" placeholder="Your number" value="${savedNumber}"></div>
+  ${authMode==='register'?`<label for="nm">Your name</label><input type="text" id="nm" maxlength="30" value="${esc(legacyData.name||'')}" autocomplete="name">`:''}
+  <label for="pw">Password</label><input type="password" id="pw" minlength="8" maxlength="72" autocomplete="${authMode==='register'?'new-password':'current-password'}" required>
+  <div class="err" id="le" role="alert"></div><button class="cta" type="submit">${authMode==='register'?'Create account':'Sign in'}</button></form>
+  <p class="mute" style="margin-top:14px">Your app data is saved to your Aurelia account. Passwords are never stored as plain text.</p></div>`;
+  $('#gate').querySelectorAll('[data-auth-mode]').forEach(button=>button.onclick=()=>{authMode=button.dataset.authMode;gate()});
+  $('#login').onsubmit=async e=>{
+    e.preventDefault();
+    const cc=$('#cc').value.replace(/\D/g,''),ph=$('#ph').value.replace(/\D/g,''),name=authMode==='register'?$('#nm').value.trim():'',password=$('#pw').value;
     if(!cc||ph.length<7||ph.length>12||(cc==='91'&&ph.length!==10))return $('#le').textContent='Please enter a correct mobile number.';
-    const id='+'+cc+ph,old=parse(get(USER+id));
-    if(!old&&!name)return $('#le').textContent='Please enter your name.';
-    let data=old;
-    if(!data){const earlier=parse(get('aurelia2027.v1'));data=earlier||blank();data.name=name}
-    user=id;S=data;if(!save()){$('#le').textContent='This browser cannot save data. You can still use the app until you close it.'}
-    else{put('aurelia2027.v1',null)}
-    put(SESSION,id);enter()};
+    if(authMode==='register'&&!name)return $('#le').textContent='Please enter your name.';
+    if(password.length<8||new TextEncoder().encode(password).length>72)return $('#le').textContent='Your password must be between 8 and 72 bytes.';
+    const id='+'+cc+ph,button=$('#login button[type="submit"]');button.disabled=true;
+    const legacy=id===legacyPhone?parse(get(USER+id)):parse(get('aurelia2027.v1'));
+    const data=legacy?{...legacy,name}:blank();
+    let response,result;
+    try{
+      response=await fetch(authMode==='register'?'/api/auth/register':'/api/auth/login',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(authMode==='register'?{phone:id,password,name,data}:{phone:id,password})
+      });
+      result=await response.json();
+    }catch(error){
+      button.disabled=false;$('#le').textContent='Could not reach Aurelia. Check your connection and try again.';return;
+    }
+    if(!response.ok){button.disabled=false;$('#le').textContent=result.error||'Your request could not be completed.';return}
+    user=result.user.phone;S=clean(result.user.data)||blank();S.name=result.user.name||S.name;saveFailed=false;saveVersion++;
+    if(authMode==='register'){put(SESSION,null);put(USER+id,null);put('aurelia2027.v1',null);legacyData=blank()}
+    enter();
+  };
 }
 function enter(){tab='today';sel=clamp(today());month=day(sel).getMonth();render();scrollTo(0,0);checkReminders()}
 function profileSheet(){
@@ -162,7 +204,20 @@ function profileSheet(){
   if($('#rm'))$('#rm').onclick=()=>{S.photo='';save();render();profileSheet()};
   $('#ok').onclick=()=>{S.name=$('#pn').value.trim();save();close();render()};
   $('#al').onclick=askAlerts;
-  $('#out').onclick=()=>{user='';S=blank();put(SESSION,null);$('.alert')?.remove();close();render()};
+  $('#out').onclick=async()=>{
+    const button=$('#out');button.disabled=true;
+    await flushSave();
+    if(saveFailed&&!confirm('Some changes could not be saved. Sign out anyway?')){button.disabled=false;return}
+    try{
+      const response=await fetch('/api/auth/logout',{method:'POST'});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||'Sign-out failed.');
+      user='';S=blank();saveVersion++;$('.alert')?.remove();close();render();
+    }catch(error){
+      const message=$('#pe');if(message)message.textContent=error.message||'Could not sign out. Please try again.';
+      button.disabled=false;
+    }
+  };
   $('#x').onclick=close;
 }
 $('#pic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -267,7 +322,6 @@ document.addEventListener('click',e=>{
   if(e.target.id==='veil')return close();
   const nb=e.target.closest('[data-tab]');if(nb){tab=nb.dataset.tab;render();scrollTo(0,0);return}
   if(e.target.closest('#who'))return profileSheet();
-  const person=e.target.closest('[data-u]');if(person){user=person.dataset.u;S=load();put(SESSION,user);return enter()}
   const b=e.target.closest('[data-a]');if(!b)return;const{a,id,d,i}=b.dataset,t=S.tasks.find(x=>x.id===id);
   if(a==='y'||a==='n'){const v=a==='y'?1:-1;setMark(sel,id,mark(sel,t)===v?0:v)}
   else if(a==='cell'){const m=mark(d,t),x=b.closest('.scroll').scrollLeft;setMark(d,id,m===0?1:m===1?-1:0);$('#view .scroll').scrollLeft=x}
@@ -280,6 +334,18 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='memo'){S.notes[sel]=e.target.value;save()}});
 document.addEventListener('change',e=>{if(e.target.id==='pick'&&e.target.value){sel=clamp(e.target.value);month=day(sel).getMonth();render()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-if(user&&!get(USER+user))user='';
-render();showThought();checkReminders();
-if(/^https?:$/.test(location.protocol)&&!window.claude&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function initialize(){
+  try{
+    const response=await fetch('/api/auth/session');
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||'Your account could not be loaded.');
+    if(result.user){user=result.user.phone;S=clean(result.user.data)||blank();S.name=result.user.name||S.name;enter()}
+    else{user='';S=blank();render()}
+  }catch(error){
+    user='';S=blank();render();
+    const message=$('#le');if(message)message.textContent=error.message||'Your account could not be loaded. Please try again.';
+  }
+  checkReminders();
+}
+render();showThought();initialize();
+if(/^https?:$/.test(location.protocol)&&!window.claude&&'serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

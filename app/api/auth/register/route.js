@@ -1,0 +1,90 @@
+import { hash } from "bcryptjs";
+import { NextResponse } from "next/server";
+import { getUsersCollection } from "../../../../lib/mongodb";
+import {
+  createSession,
+  isSameOrigin,
+  setSessionCookie,
+} from "../../../../lib/session";
+import { cleanUserData, isPhone } from "../../../../lib/user-data";
+
+export const runtime = "nodejs";
+
+export async function POST(request) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json(
+      { error: "Request could not be verified." },
+      { status: 403 },
+    );
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  const phone = typeof body.phone === "string" ? body.phone : "";
+  const password = typeof body.password === "string" ? body.password : "";
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  if (
+    !isPhone(phone) ||
+    Buffer.byteLength(password, "utf8") < 8 ||
+    Buffer.byteLength(password, "utf8") > 72 ||
+    !name ||
+    name.length > 30
+  ) {
+    return NextResponse.json(
+      { error: "Enter a valid phone number, name, and password of 8–72 bytes." },
+      { status: 400 },
+    );
+  }
+
+  const data = body.data
+    ? cleanUserData(body.data)
+    : { name, photo: "", tasks: [], marks: {}, notes: {} };
+  if (!data) {
+    return NextResponse.json(
+      { error: "The existing app data could not be migrated." },
+      { status: 400 },
+    );
+  }
+  data.name = name;
+
+  try {
+    const token = await createSession(phone);
+    const users = await getUsersCollection();
+    const passwordHash = await hash(password, 12);
+    await users.insertOne({
+      phone,
+      name,
+      passwordHash,
+      data,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const response = NextResponse.json({ user: { phone, name, data } }, { status: 201 });
+    setSessionCookie(response, token);
+    return response;
+  } catch (error) {
+    if (error?.code === 11000) {
+      return NextResponse.json(
+        { error: "That account could not be created. Try signing in instead." },
+        { status: 409 },
+      );
+    }
+    console.error(
+      "MongoDB account registration failed.",
+      error instanceof Error ? error.name : "Unknown error",
+    );
+    return NextResponse.json(
+      { error: "Account creation is temporarily unavailable. Please try again." },
+      { status: 503 },
+    );
+  }
+}
