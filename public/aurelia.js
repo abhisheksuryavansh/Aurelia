@@ -1,0 +1,285 @@
+const SESSION='aurelia2027.session', USER='aurelia2027.u.', FIRST='2027-01-01', LAST='2027-12-31';
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const CATS=['Wellness','Movement','Mind','Beauty','Career','Wealth','Home'];
+const STARTERS=[['Morning meditation','Mind'],['Pilates or yoga','Movement'],['Two litres of water','Wellness'],['Evening skincare','Beauty'],['Read ten pages','Mind'],['Gratitude journal','Mind']];
+const LINES=["Keep the promises you make to yourself.", "Small habits make a great life.", "Make today beautiful.", "Give time to yourself.", "Start small and stay steady.", "Your effort today is your gift for tomorrow.", "You do not need to be perfect to begin.", "One finished task can change your mood.", "Be proud of how far you have come.", "Your dreams deserve your time.", "A calm mind does great work.", "Choose progress over excuses.", "Today is a fresh page.", "Strong habits are built quietly.", "You are stronger than your doubts.", "Do it for the person you want to become.", "Every small step counts.", "Your time is precious.", "Consistency is your superpower.", "Good things grow with daily care.", "Courage can be quiet.", "You can begin again at any moment.", "Focus on what you can do now.", "Your health is your true wealth.", "Action makes worry smaller.", "Be gentle with yourself and serious about your goals.", "A little better is still better.", "You are worth the effort.", "Great years are made of simple days.", "Let your actions speak.", "The first step is often the hardest.", "Trust your own pace.", "Discipline gives you freedom.", "Shine without comparing.", "What you repeat, you become.", "Make room for what matters.", "Rest is part of the journey.", "Your future is shaped this morning.", "Finish one thing with full attention.", "Kindness to yourself is strength.", "Hard days can still be useful days.", "Dream big and act simply.", "You have handled difficult days before.", "Let patience work with you.", "Your best is enough for today.", "Turn wishes into daily actions.", "A happy heart starts with gratitude.", "Learn something and grow a little.", "Protect your energy.", "Show up, even softly.", "You are writing your own story.", "Confidence grows when you keep going.", "Beauty lives in a life well cared for."],ENDS=["Start with one task.", "You can do this.", "Today is your chance.", "Take the next step.", "Enjoy the journey.", "Make yourself proud.", "Your moment is now."];
+const thought=d=>{const n=Math.round((Date.parse(d)-Date.parse('2027-01-01'))/864e5)+371*5;return LINES[n%53]+' '+ENDS[n%7]};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const day=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)};
+const add=(s,n)=>{const d=day(s);d.setDate(d.getDate()+n);return iso(d)};
+const nice=s=>{const d=day(s);return WD[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]};
+const clamp=s=>s<FIRST?FIRST:s>LAST?LAST:s;
+const isDate=s=>/^\d{4}-\d\d-\d\d$/.test(s);
+let demo=false, saveFailed=false;
+const blank=()=>({name:'',photo:'',tasks:[],marks:{},notes:{}});
+const isTime=s=>/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
+const isPhoto=s=>typeof s==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s);
+const partOf=time=>time>='06:00'&&time<'18:00'?'Day':'Night';
+function clean(o){
+  if(!o||!Array.isArray(o.tasks)||typeof o.marks!=='object'||!o.marks)return null;
+  const tasks=o.tasks.filter(t=>t&&/^[a-z0-9]+$/.test(t.id)&&typeof t.name==='string'&&isDate(t.start)).map(t=>({id:t.id,name:t.name.slice(0,80),cat:CATS.includes(t.cat)?t.cat:CATS[0],start:t.start,end:isDate(t.end)?t.end:LAST,repeat:['once','daily','days'].includes(t.repeat)?t.repeat:'daily',days:Array.isArray(t.days)?t.days.filter(n=>n>=0&&n<7):[],time:isTime(t.time)?t.time:'',part:t.part==='Night'?'Night':'Day'}));
+  return{name:String(o.name||'').slice(0,30),photo:isPhoto(o.photo)?o.photo:'',tasks,marks:o.marks,notes:o.notes&&typeof o.notes==='object'?o.notes:{}};
+}
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}};
+const parse=v=>{try{return clean(JSON.parse(v))}catch(e){return null}};
+let user=get(SESSION)||'';
+const load=()=>(user&&parse(get(USER+user)))||blank();
+function save(){if(demo||!user)return true;saveFailed=!put(USER+user,JSON.stringify(S));return !saveFailed}
+function accounts(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(USER)){const d=parse(get(k));if(d)out.push({phone:k.slice(USER.length),...d})}}}catch(e){}return out}
+let S=load();
+const today=()=>demo?'2027-03-18':iso(new Date());
+const upto=()=>today()>LAST?LAST:today();
+let sel=clamp(today()),tab='today',month=day(sel).getMonth();
+const mark=(d,t)=>(S.marks[d]||{})[t.id]||0;
+const sched=(t,d)=>d>=t.start&&d<=t.end&&(t.repeat==='once'?d===t.start:t.repeat==='daily'?true:t.days.includes(day(d).getDay()));
+function range(a,b,only){let total=0,y=0,n=0;for(let d=a;d<=b;d=add(d,1))(only?[only]:S.tasks).forEach(t=>{if(sched(t,d)){total++;const m=mark(d,t);if(m===1)y++;if(m===-1)n++}});return{total,y,n,pct:total?Math.round(y*100/total):0}}
+const score=d=>range(d,d);
+function streak(only){let best=0,run=0;for(let d=FIRST;d<=upto();d=add(d,1)){const s=range(d,d,only);if(!s.total)continue;if(s.y===s.total){run++;best=Math.max(best,run)}else if(d!==today())run=0}return{cur:run,best}}
+const rep=t=>t.repeat==='once'?'One time':t.repeat==='daily'?'Every day':t.days.map(i=>WD[i].slice(0,3)).join(', ');
+
+const weekStart=d=>add(d,-((day(d).getDay()+6)%7));
+const till=d=>d<upto()?d:upto();
+function periods(d){const m=d.slice(0,7),last=new Date(2027,+d.slice(5,7),0).getDate();
+  return[['Day',d,d],['Week',weekStart(d)<FIRST?FIRST:weekStart(d),till(clamp(add(weekStart(d),6)))],['Month',m+'-01',till(m+'-'+pad(last))],['Year',FIRST,upto()]]}
+function ratioCard(d){
+  const part=(a,b,p)=>{let y=0,total=0;S.tasks.filter(t=>t.part===p).forEach(t=>{const r=range(a,b,t);y+=r.y;total+=r.total});return total?`${y}/${total} · ${Math.round(y*100/total)}%`:'–'};
+  return `<div class="card"><div class="eyebrow">Your score</div><h3>Day, night, week, month, year</h3><div class="scroll"><table style="text-align:right"><tr><th style="text-align:left">Period</th><th>All tasks</th><th>Day ☀</th><th>Night ☾</th></tr>${periods(d).map(([l,a,b])=>{const r=range(a,b);return`<tr><td style="text-align:left">${l}</td><td style="color:var(--gold)">${r.total?`${r.y}/${r.total} · ${r.pct}%`:'–'}</td><td>${part(a,b,'Day')}</td><td>${part(a,b,'Night')}</td></tr>`}).join('')}</table></div></div>`;
+}
+function ring(y,total,label){
+  const p=total?y/total:0,C=2*Math.PI*62;let ticks='';for(let i=0;i<60;i++)ticks+=`<path d="M75 3v${i%5?3:6}" stroke="#d9bd86" stroke-opacity="${i/60<p?.9:.22}" transform="rotate(${i*6} 75 75)"/>`;
+  return `<svg viewBox="0 0 150 150" role="img" aria-label="${y} of ${total} completed">${ticks}<circle cx="75" cy="75" r="62" fill="none" stroke="#d9bd8622" stroke-width="3"/><circle cx="75" cy="75" r="62" fill="none" stroke="#d9bd86" stroke-width="3" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="82" text-anchor="middle" fill="#f4eee2" font-size="36" font-family="Cormorant Garamond,serif">${Math.round(p*100)}%</text><text x="75" y="102" text-anchor="middle" fill="#9aa89f" font-size="8" letter-spacing="3">${label}</text></svg>`;
+}
+const kpis=a=>`<div class="kpis">${a.map(([v,l])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>`;
+function todayView(){
+  const s=score(sel),future=sel>today(),left=Math.ceil((day(FIRST)-day(today()))/864e5),h0=new Date().getHours();
+  const hello=h0<12?'Good morning':h0<17?'Good afternoon':'Good evening';
+  const title=!s.total?'Plan your day':s.y===s.total?'Perfect day!':s.y?`${s.total-s.y} to go. You have this`:'Let’s start your day';
+  let h=`<section class="hero"><div class="txt"><div class="eyebrow">${hello}${S.name?', '+esc(S.name):''}</div><h1>${title}</h1><p class="q">“${thought(sel)}”</p></div>${ring(s.y,s.total,'COMPLETE')}</section>`;
+  if(demo)h+=`<div class="note">You are viewing a <b>preview</b> with sample data, set on 18 March 2027. Nothing here is saved. <button class="link" data-a="demo">Exit preview</button></div>`;
+  else if(left>0)h+=`<div class="note"><b>${left} days</b> until your 2027 begins. Add your tasks now. <button class="link" data-a="demo">See a preview</button></div>`;
+  if(saveFailed)h+=`<div class="note">This browser is not saving your data. Leave private mode, or take a backup from Report.</div>`;
+  h+=kpis(periods(sel).map(([l,a,b])=>{const r=range(a,b);return[r.total?r.pct+'%':'–',l]}));
+  h+=`<div class="strip"><button class="arrow" data-a="prev" aria-label="Previous day">‹</button><div><h2>${nice(sel)}</h2><input type="date" id="pick" min="${FIRST}" max="${LAST}" value="${sel}" aria-label="Choose a date"></div><button class="arrow" data-a="next" aria-label="Next day">›</button></div>`;
+  const list=S.tasks.filter(t=>sched(t,sel)).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+  if(!list.length){h+=`<div class="card" style="text-align:center"><h3>No tasks yet</h3><p class="mute">Add your own, or pick one of these.</p><div class="starters">${STARTERS.map(([n],i)=>S.tasks.some(t=>t.name===n)?'':`<button class="pill" data-a="starter" data-i="${i}">+ ${n}</button>`).join('')}</div></div>`}
+  list.forEach(t=>{const m=mark(sel,t);h+=`<div class="card task ${m===1?'done':m===-1?'miss':''}"><span class="seal" aria-hidden="true">${t.cat[0]}</span><button class="nm" data-a="edit" data-id="${t.id}"><b>${esc(t.name)}</b><small>${t.time?'⏰ '+clock(t.time):t.part} · ${t.cat} · ${rep(t)} · Edit</small></button><button class="mk y ${m===1?'on':''}" data-a="y" data-id="${t.id}" ${future?'disabled':''} aria-label="Done" aria-pressed="${m===1}">✓</button><button class="mk n ${m===-1?'on':''}" data-a="n" data-id="${t.id}" ${future?'disabled':''} aria-label="Missed" aria-pressed="${m===-1}">✕</button></div>`});
+  if(future&&list.length)h+=`<p class="mute" style="margin-top:10px;text-align:center">You can mark this day once it arrives.</p>`;
+  h+=`<button class="cta" data-a="new">Add a new task</button>${ratioCard(sel)}<div class="card"><div class="eyebrow">My note</div><h3>Write about your day</h3><textarea id="memo" maxlength="600" aria-label="Note for this day" placeholder="What went well today?">${esc(S.notes[sel]||'')}</textarea></div>`;
+  return h;
+}
+const monthHead=()=>`<div class="strip"><button class="arrow" data-a="mprev" aria-label="Previous month">‹</button><h2>${MON[month]} 2027</h2><button class="arrow" data-a="mnext" aria-label="Next month">›</button></div>`;
+function journalView(){
+  const n=new Date(2027,month+1,0).getDate(),ds=Array.from({length:n},(_,i)=>`2027-${pad(month+1)}-${pad(i+1)}`),list=S.tasks.filter(t=>ds.some(d=>sched(t,d)));
+  if(!list.length)return monthHead()+`<div class="card" style="text-align:center"><h3>Nothing planned this month</h3></div><button class="cta" data-a="new">Add a new task</button>`;
+  const end=ds[n-1]<upto()?ds[n-1]:upto();
+  let h=monthHead()+`<div class="card"><div class="eyebrow">Habit chart</div><h3>The month at a glance</h3><p class="mute">Tap a circle: done, missed, clear.</p><div class="scroll"><table><tr><th class="l">Task</th>${ds.map((d,i)=>`<th>${i+1}</th>`).join('')}<th>%</th></tr>`;
+  list.forEach(t=>{const r=range(ds[0],end,t);h+=`<tr><td class="l">${esc(t.name)}</td>`+ds.map(d=>{if(!sched(t,d))return'<td><button class="off" disabled></button></td>';const m=mark(d,t);return`<td><button class="${m===1?'y':m===-1?'n':''}" data-a="cell" data-id="${t.id}" data-d="${d}" aria-label="${esc(t.name)}, ${d}" ${d>today()?'disabled':''}>${m===1?'✓':m===-1?'✕':''}</button></td>`}).join('')+`<td>${r.total?r.pct+'%':'–'}</td></tr>`});
+  return h+`</table></div></div><button class="cta" data-a="new">Add a new task</button>`;
+}
+function yearView(){
+  let h=`<div class="card"><div class="eyebrow">The year</div><h3>Your 2027</h3><p class="mute">The darker the gold, the more you completed. Red marks a missed day. Tap any date to open it.</p></div><div class="months">`;
+  for(let m=0;m<12;m++){const first=new Date(2027,m,1).getDay(),n=new Date(2027,m+1,0).getDate();
+    h+=`<div class="card"><h3>${MON[m]}</h3><div class="cal">${WD.map(w=>`<i>${w[0]}</i>`).join('')}${'<i></i>'.repeat(first)}`;
+    for(let i=1;i<=n;i++){const d=`2027-${pad(m+1)}-${pad(i)}`,s=score(d),r=s.total?s.y/s.total:0;h+=`<button data-a="go" data-d="${d}" aria-label="${nice(d)}" class="${d===today()?'now':''}" style="${r?`background:rgba(217,189,134,${.25+r*.75});color:${r>.4?'#14241c':'#f4eee2'}`:s.n?'background:#a4525c':''}">${i}</button>`}
+    h+='</div></div>'}
+  return h+'</div>';
+}
+function bars(items){ // [label, pct]
+  const w=360,step=w/items.length;
+  return `<svg class="chart" viewBox="0 0 ${w} 170">${items.map(([l,p],i)=>{const x=i*step+step*.22,bw=step*.56,bh=p==null?0:p*1.2;return`<rect x="${x}" y="20" width="${bw}" height="120" fill="#d9bd8612"/><rect x="${x}" y="${140-bh}" width="${bw}" height="${bh}" fill="#d9bd86"><title>${l}: ${p==null?'no data':p+'%'}</title></rect><text x="${x+bw/2}" y="14" text-anchor="middle">${p==null?'':p}</text><text x="${x+bw/2}" y="160" text-anchor="middle">${l}</text>`}).join('')}</svg>`;
+}
+function trend(){
+  const pts=[];for(let i=29;i>=0;i--){const d=add(upto(),-i);if(d<FIRST)continue;const s=score(d);if(s.total)pts.push([d,s.y*100/s.total])}
+  if(pts.length<2)return'<p class="mute">Your trend line appears after two days of tasks.</p>';
+  const xy=pts.map((p,i)=>[34+i*(318/(pts.length-1)),130-p[1]*1.15]),line=xy.map(p=>p.join(',')).join(' ');
+  return `<svg class="chart" viewBox="0 0 360 158">${[0,50,100].map(v=>`<path d="M34 ${130-v*1.15}H352" stroke="#d9bd8622"/><text x="0" y="${134-v*1.15}">${v}%</text>`).join('')}<polygon points="34,130 ${line} 352,130" fill="#d9bd8620"/><polyline points="${line}" fill="none" stroke="#f0dcae" stroke-width="2"/><text x="34" y="152">${pts[0][0].slice(8)} ${MON[day(pts[0][0]).getMonth()].slice(0,3)}</text><text x="352" y="152" text-anchor="end">${pts.at(-1)[0].slice(8)} ${MON[day(pts.at(-1)[0]).getMonth()].slice(0,3)}</text></svg>`;
+}
+function insightsView(){
+  const end=upto(),a=range(FIRST,end),st=streak(),open=a.total-a.y-a.n;
+  let perfect=0;const wk=Array.from({length:7},()=>[0,0]);
+  for(let d=FIRST;d<=end;d=add(d,1)){const s=score(d);if(s.total&&s.y===s.total)perfect++;const w=wk[day(d).getDay()];w[0]+=s.y;w[1]+=s.total}
+  let off=0;const C=2*Math.PI*50;
+  const arcs=[[a.y,'#d9bd86'],[a.n,'#a4525c'],[open,'#3d5248']].map(([v,c])=>{const len=a.total?C*v/a.total:0,s=`<circle cx="70" cy="70" r="50" fill="none" stroke="${c}" stroke-width="18" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=len;return s}).join('');
+  let h=`<section class="hero"><div class="txt"><div class="eyebrow">Report</div><h1>Your progress</h1><p class="q">See how far you have come.</p></div>${ring(a.y,a.total,'YEAR RATIO')}</section>`;
+  h+=kpis([[st.cur,'Streak'],[st.best,'Best'],[perfect,'Perfect days'],[a.total,'Planned']]);
+  h+=ratioCard(upto());
+  h+=`<div class="two"><div class="card"><h3>Done and missed</h3><div class="donut"><svg viewBox="0 0 140 140" role="img" aria-label="Completion split"><circle cx="70" cy="70" r="50" fill="none" stroke="#d9bd8615" stroke-width="18"/>${arcs}</svg><div class="key"><p><i style="background:#d9bd86"></i>Done ${a.y}</p><p><i style="background:#a4525c"></i>Missed ${a.n}</p><p><i style="background:#3d5248"></i>Unmarked ${open}</p></div></div></div>`;
+  h+=`<div class="card"><h3>Last 30 days</h3>${trend()}</div>`;
+  h+=`<div class="card"><h3>Month by month (%)</h3>${bars(MON.map((m,i)=>{const s=`2027-${pad(i+1)}-01`,e=iso(new Date(2027,i+1,0,12)),r=s>end?null:range(s,e<end?e:end);return[m.slice(0,3),r&&r.total?r.pct:null]}))}</div>`;
+  h+=`<div class="card"><h3>Your best weekdays (%)</h3>${bars(wk.map((w,i)=>[WD[i].slice(0,3),w[1]?Math.round(w[0]*100/w[1]):null]))}</div></div>`;
+  h+=`<div class="card"><h3>Each task</h3>${S.tasks.length?'':'<p class="mute">No tasks yet.</p>'}`;
+  S.tasks.forEach(t=>{const r=range(FIRST,end,t),k=streak(t);h+=`<div class="row"><span>${esc(t.name)} <span class="mute">· streak ${k.cur}, best ${k.best}</span></span><span>${r.y}/${r.total} · ${r.pct}%</span></div><div class="bar"><i style="width:${r.pct}%"></i></div>`});
+  return h+`</div><div class="card"><h3>Your data</h3><p class="mute">Saved only on this device. Take a backup sometimes.</p><div class="acts"><button class="pill" data-a="export">Export backup</button><button class="pill" data-a="import">Restore backup</button></div><div class="err" id="bk" role="status"></div></div>`;
+}
+function render(){
+  const out=!user&&!demo;$('#gate').hidden=!out;$('#app').hidden=out;$('#nav').style.display=out?'none':'';
+  if(out)return gate();
+  $('#view').innerHTML={today:todayView,journal:journalView,year:yearView,insights:insightsView}[tab]();
+  const th=tab==='journal'&&$('#view .scroll');
+  if(th&&today().startsWith('2027-'+pad(month+1))){const c=th.querySelectorAll('th')[+today().slice(8)];th.scrollLeft=Math.max(0,c.offsetLeft-th.clientWidth+80)}
+  $('#who').innerHTML=avatar(S)+'<span>'+esc(S.name||'Profile')+'</span>';
+  $('#nav').innerHTML=[['today','Today'],['journal','Chart'],['year','Year'],['insights','Report']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
+}
+function celebrate(){for(let i=0;i<70;i++){const p=document.createElement('i');p.className='fleck';p.style.cssText=`left:${Math.random()*100}vw;background:${['#f0dcae','#d9bd86','#a8854c','#f4eee2'][i%4]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.7}s`;document.body.append(p);setTimeout(()=>p.remove(),5000)}}
+function setMark(d,id,v){
+  if(d>today())return;const b=score(d);S.marks[d]=S.marks[d]||{};if(v)S.marks[d][id]=v;else delete S.marks[d][id];
+  save();const s=score(d);if(s.total&&s.y===s.total&&b.y<b.total)celebrate();render();
+}
+const close=()=>$('#veil').classList.remove('open');
+function openSheet(h){$('#sheet').innerHTML=h;$('#veil').classList.add('open');const f=$('#sheet input');if(f)f.focus()}
+const avatar=(o,big)=>`<span class="avatar ${big?'big':''}">${isPhoto(o.photo)?`<img src="${o.photo}" alt="">`:esc((o.name||'A')[0].toUpperCase())}</span>`;
+const hide=p=>'•••• '+p.slice(-4);
+function gate(){
+  const list=accounts();
+  $('#gate').innerHTML=`<div class="logo">AURELIA<small>THE 2027 EDITION</small></div><h1>Welcome</h1><p class="mute">Your best year starts here.</p>
+  ${list.length?`<div class="people">${list.map(u=>`<button data-u="${esc(u.phone)}">${avatar(u,1)}<div>${esc(u.name||'Friend')}</div><div class="mute">${esc(hide(u.phone))}</div></button>`).join('')}</div>`:''}
+  <div class="card"><form id="login" novalidate><label for="cc">Mobile number</label><div class="phone"><input type="tel" id="cc" value="+91" aria-label="Country code"><input type="tel" id="ph" inputmode="numeric" autocomplete="tel-national" placeholder="Your number"></div>
+  <label for="nm">Your name (new users)</label><input type="text" id="nm" maxlength="30"><div class="err" id="le" role="alert"></div><button class="cta" type="submit">Sign in</button></form>
+  <p class="mute" style="margin-top:14px">Your data stays on this device. We do not send an OTP.</p></div>`;
+  $('#login').onsubmit=e=>{e.preventDefault();
+    const cc=$('#cc').value.replace(/\D/g,''),ph=$('#ph').value.replace(/\D/g,''),name=$('#nm').value.trim();
+    if(!cc||ph.length<7||ph.length>12||(cc==='91'&&ph.length!==10))return $('#le').textContent='Please enter a correct mobile number.';
+    const id='+'+cc+ph,old=parse(get(USER+id));
+    if(!old&&!name)return $('#le').textContent='Please enter your name.';
+    let data=old;
+    if(!data){const earlier=parse(get('aurelia2027.v1'));data=earlier||blank();data.name=name}
+    user=id;S=data;if(!save()){$('#le').textContent='This browser cannot save data. You can still use the app until you close it.'}
+    else{put('aurelia2027.v1',null)}
+    put(SESSION,id);enter()};
+}
+function enter(){tab='today';sel=clamp(today());month=day(sel).getMonth();render();scrollTo(0,0);checkReminders()}
+function profileSheet(){
+  if(demo)return toggleDemo();
+  openSheet(`<div style="text-align:center">${avatar(S,1)}<div class="acts" style="justify-content:center"><button class="pill" id="up">${S.photo?'Change photo':'Add photo'}</button>${S.photo?'<button class="pill" id="rm">Remove photo</button>':''}</div></div>
+  <label for="pn">Your name</label><input type="text" id="pn" maxlength="30" value="${esc(S.name)}"><label>Mobile number</label><p>${esc(user)}</p>
+  <div class="err" id="pe" role="alert"></div><button class="cta" id="ok">Save</button><div class="acts"><button class="pill" id="al">Turn on alerts</button><button class="pill" id="out">Sign out</button><button class="pill" id="x">Close</button></div>`);
+  $('#up').onclick=()=>$('#pic').click();
+  if($('#rm'))$('#rm').onclick=()=>{S.photo='';save();render();profileSheet()};
+  $('#ok').onclick=()=>{S.name=$('#pn').value.trim();save();close();render()};
+  $('#al').onclick=askAlerts;
+  $('#out').onclick=()=>{user='';S=blank();put(SESSION,null);$('.alert')?.remove();close();render()};
+  $('#x').onclick=close;
+}
+$('#pic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+    const img=new Image();img.src=url;await img.decode();
+    const c=document.createElement('canvas'),m=Math.min(img.width,img.height);c.width=c.height=240;
+    c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,240,240);
+    const old=S.photo;S.photo=c.toDataURL('image/jpeg',.82);if(!save()){S.photo=old;throw 0}render();profileSheet();
+  }catch(x){const b=$('#pe');if(b)b.textContent='This photo could not be added. Try a JPG or PNG.'}
+};
+const clock=t=>{const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+pad(m)+(h<12?' AM':' PM')};
+async function askAlerts(){
+  const b=$('#pe')||$('#er');let msg='Alerts are not supported here. Use "Add to phone calendar" on a task.';
+  try{if('Notification'in window){const p=await Notification.requestPermission();if(p==='granted')msg='Alerts are on. They work while the app is open.'}}catch(e){}
+  if(b)b.textContent=msg;
+}
+function icsFor(t){
+  let first=t.start;if(t.repeat==='days')for(let i=0;i<7&&!sched(t,first);i++)first=add(first,1);
+  const c=x=>x.replace(/-/g,''),tm=t.time.replace(':','')+'00',until=c(t.end)+'T235959';
+  const rule=t.repeat==='daily'?`RRULE:FREQ=DAILY;UNTIL=${until}`:t.repeat==='days'?`RRULE:FREQ=WEEKLY;BYDAY=${t.days.map(i=>['SU','MO','TU','WE','TH','FR','SA'][i]).join(',')};UNTIL=${until}`:'';
+  const title='Aurelia: '+t.name.replace(/\\/g,'\\\\').replace(/([,;])/g,'\\$1').replace(/[\r\n]+/g,' ');
+  const stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Aurelia//2027//EN','BEGIN:VEVENT',`UID:${t.id}@aurelia2027`,`DTSTAMP:${stamp}`,`DTSTART:${c(first)}T${tm}`,'DURATION:PT10M',rule,`SUMMARY:${title}`,'DESCRIPTION:Your task is pending. Complete it and mark it in Aurelia.','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Task pending','TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].filter(Boolean).join('\r\n');
+}
+function reminderSheet(t){
+  openSheet(`<div class="eyebrow">Reminder</div><h2>${clock(t.time)}</h2><p>${esc(t.name)}</p><p class="mute" style="margin-top:10px">To get a reminder even when the app is closed, add this task to your phone calendar. Open the downloaded file and tap Add.</p>
+  <button class="cta" id="cal">Add to phone calendar</button><div class="err" id="er" role="alert"></div><div class="acts"><button class="pill" id="al">Also alert me in the app</button><button class="pill" id="x">Done</button></div>`);
+  $('#cal').onclick=()=>saveFile('aurelia-reminder.ics',icsFor(t),'text/calendar','#er');
+  $('#al').onclick=askAlerts;$('#x').onclick=close;
+}
+let shownOn='';
+function showThought(){
+  const d=iso(new Date());shownOn=d;$('.splash')?.remove();
+  const el=document.createElement('div');el.className='splash';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Thought of the day');
+  el.innerHTML=`<div><div class="eyebrow">Thought of the day</div><h2>“${thought(d)}”</h2><p class="mute">${nice(d)}</p><button class="cta">Start my day</button></div>`;
+  document.body.append(el);const b=el.querySelector('button');b.onclick=()=>el.remove();b.focus();
+}
+const sent=new Set();
+async function checkReminders(){
+  if(!user||demo)return;
+  const n=new Date(),d=iso(n),now=pad(n.getHours())+':'+pad(n.getMinutes());
+  const due=S.tasks.filter(t=>t.time&&t.time<=now&&sched(t,d)&&!mark(d,t)&&!sent.has(user+d+t.id+t.time));
+  if(!due.length)return;
+  due.forEach(t=>sent.add(user+d+t.id+t.time));
+  const text=due.length===1?`${due[0].name} is pending. Please complete it.`:`${due.length} tasks are pending: ${due.map(t=>t.name).join(', ')}`;
+  $('.alert')?.remove();const a=document.createElement('div');a.className='alert';a.setAttribute('role','alert');
+  a.innerHTML=`<div>🔔 ${esc(text)}</div><button>OK</button>`;a.lastChild.onclick=()=>a.remove();document.body.append(a);
+  try{if(window.Notification&&Notification.permission==='granted'){const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+    reg?reg.showNotification('Aurelia',{body:text,icon:'icon.png'}):new Notification('Aurelia',{body:text})}}catch(e){}
+}
+setInterval(checkReminders,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(shownOn!==iso(new Date()))showThought();checkReminders()}});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function taskSheet(t){
+  let cat=t?t.cat:CATS[0],part=t?t.part:'Day';const days=new Set(t?t.days:[1,2,3,4,5]);
+  openSheet(`<div class="eyebrow">${t?'Change':'Add'}</div><h2>${t?'Edit task':'New task'}</h2><label for="tn">Task</label><input type="text" id="tn" maxlength="80" placeholder="e.g. Twenty minutes of yoga" value="${t?esc(t.name):''}">
+  <label>Category</label><div class="chips" id="ic">${CATS.map(c=>`<button data-v="${c}" class="${c===cat?'on':''}">${c}</button>`).join('')}</div>
+  <label for="rp">Repeat</label><select id="rp"><option value="daily">Every day</option><option value="once">One time</option><option value="days">Selected weekdays</option></select>
+  <div class="chips" id="wd" style="margin-top:8px">${WD.map((w,i)=>`<button data-v="${i}" class="${days.has(i)?'on':''}">${w.slice(0,3)}</button>`).join('')}</div>
+  <label for="sd">Starting on</label><input type="date" id="sd" min="${FIRST}" max="${LAST}" value="${t?t.start:sel}">
+  <label for="tm">Remind me at (optional)</label><input type="time" id="tm" value="${t?t.time:''}">
+  <label>Day or night task</label><div class="chips" id="pt">${['Day','Night'].map(x=>`<button data-v="${x}" class="${x===part?'on':''}">${x}</button>`).join('')}</div>
+  <div class="err" id="er" role="alert"></div><button class="cta" id="ok">Save task</button>
+  <div class="acts"><button class="pill" id="x">Cancel</button>${t?'<button class="pill" id="stop">End from this day</button><button class="pill" id="del">Delete</button>':''}</div>`);
+  const rp=$('#rp');rp.value=t?t.repeat:'daily';const sync=()=>$('#wd').style.display=rp.value==='days'?'flex':'none';rp.onchange=sync;sync();
+  $('#ic').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.v;$('#ic').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
+  $('#wd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;days.has(v)?days.delete(v):days.add(v);b.classList.toggle('on',days.has(v))};
+  const setPart=v=>{part=v;$('#pt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===v))};
+  $('#pt').onclick=e=>{const b=e.target.closest('button');if(b)setPart(b.dataset.v)};
+  $('#tm').oninput=e=>{if(e.target.value)setPart(partOf(e.target.value))};
+  $('#x').onclick=close;
+  $('#ok').onclick=()=>{const name=$('#tn').value.trim(),start=$('#sd').value;
+    if(!name)return $('#er').textContent='Please enter a task name.';
+    if(!start||start<FIRST||start>LAST)return $('#er').textContent='Choose a date in 2027.';
+    if(rp.value==='days'&&!days.size)return $('#er').textContent='Choose at least one weekday.';
+    const n={id:t?t.id:uid(),name,cat,start,end:t&&t.end>=start?t.end:LAST,repeat:rp.value,days:[...days].sort(),time:$('#tm').value,part};
+    if(t)S.tasks[S.tasks.indexOf(t)]=n;else S.tasks.push(n);save();close();render();if(n.time)reminderSheet(n)};
+  if(t){
+    $('#stop').onclick=()=>{if(sel<=t.start)return $('#er').textContent='This is its first day. Use Delete instead.';t.end=add(sel,-1);save();close();render()};
+    let sure=false;$('#del').onclick=e=>{if(!sure){sure=true;e.target.textContent='Tap again to confirm';return}S.tasks=S.tasks.filter(x=>x!==t);Object.values(S.marks).forEach(m=>delete m[t.id]);save();close();render()};
+  }
+}
+function toggleDemo(){
+  demo=!demo;
+  if(demo){S=blank();S.name='Sophia';S.tasks=STARTERS.slice(0,5).map(([name,cat],i)=>({id:'d'+i,name,cat,start:FIRST,end:LAST,repeat:'daily',days:[],time:['06:00','07:00','13:00','21:00','22:00'][i],part:i>2?'Night':'Day'}));
+    let k=7;for(let d=FIRST;d<'2027-03-18';d=add(d,1)){S.marks[d]={};const chance=d<'2027-02-01'?.68:d<'2027-03-08'?.82:1;S.tasks.forEach(t=>{k=(k*75+74)%65537;S.marks[d][t.id]=k/65537<chance?1:-1})}
+    S.marks['2027-03-18']={d0:1,d1:1,d2:1}}
+  else S=load();
+  sel=clamp(today());month=day(sel).getMonth();render();scrollTo(0,0);
+}
+async function saveFile(filename,data,type,out){
+  try{if(window.claude&&window.claude.use){const d=await window.claude.use('downloads');if(!d)throw 0;await d.save({filename,data})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=filename;a.click()}
+  }catch(e){const b=$(out);if(b)b.textContent='The file was not downloaded.'}
+}
+const exportData=()=>saveFile('aurelia-2027-backup.json',JSON.stringify(S),'application/json','#bk');
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let n=null;try{n=clean(JSON.parse(await f.text()))}catch(x){}
+  if(!n){$('#bk').textContent='That is not an Aurelia backup file.';return}
+  openSheet(`<h2>Restore backup?</h2><p class="mute">Your current data will be replaced by this file (${n.tasks.length} tasks).</p><button class="cta" id="ok">Replace</button><div class="acts"><button class="pill" id="x">Cancel</button></div>`);
+  $('#ok').onclick=()=>{demo=false;S=n;save();close();render()};$('#x').onclick=close};
+document.addEventListener('click',e=>{
+  if(e.target.id==='veil')return close();
+  const nb=e.target.closest('[data-tab]');if(nb){tab=nb.dataset.tab;render();scrollTo(0,0);return}
+  if(e.target.closest('#who'))return profileSheet();
+  const person=e.target.closest('[data-u]');if(person){user=person.dataset.u;S=load();put(SESSION,user);return enter()}
+  const b=e.target.closest('[data-a]');if(!b)return;const{a,id,d,i}=b.dataset,t=S.tasks.find(x=>x.id===id);
+  if(a==='y'||a==='n'){const v=a==='y'?1:-1;setMark(sel,id,mark(sel,t)===v?0:v)}
+  else if(a==='cell'){const m=mark(d,t),x=b.closest('.scroll').scrollLeft;setMark(d,id,m===0?1:m===1?-1:0);$('#view .scroll').scrollLeft=x}
+  else if(a==='prev'||a==='next'){sel=clamp(add(sel,a==='next'?1:-1));render()}
+  else if(a==='mprev'||a==='mnext'){month=Math.min(11,Math.max(0,month+(a==='mnext'?1:-1)));render()}
+  else if(a==='go'){sel=d;tab='today';render();scrollTo(0,0)}
+  else if(a==='starter'){const[name,cat]=STARTERS[+i];S.tasks.push({id:uid(),name,cat,start:sel,end:LAST,repeat:'daily',days:[],time:'',part:name.startsWith('Evening')?'Night':'Day'});save();render()}
+  else if(a==='new')taskSheet();else if(a==='edit')taskSheet(t);else if(a==='demo')toggleDemo();else if(a==='export')exportData();else if(a==='import')$('#file').click();
+});
+document.addEventListener('input',e=>{if(e.target.id==='memo'){S.notes[sel]=e.target.value;save()}});
+document.addEventListener('change',e=>{if(e.target.id==='pick'&&e.target.value){sel=clamp(e.target.value);month=day(sel).getMonth();render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+if(user&&!get(USER+user))user='';
+render();showThought();checkReminders();
+if(/^https?:$/.test(location.protocol)&&!window.claude&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
