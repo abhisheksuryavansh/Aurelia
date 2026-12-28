@@ -60,7 +60,10 @@ export async function POST(request) {
       error instanceof Error ? error.name : "Unknown error",
     );
     return NextResponse.json(
-      { error: "Sign-in is temporarily unavailable. Please try again." },
+      {
+        error:
+          "The account database is unavailable. Check the MongoDB connection and network access.",
+      },
       { status: 503 },
     );
   }

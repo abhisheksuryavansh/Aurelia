@@ -26,7 +26,10 @@ export async function GET() {
       error instanceof Error ? error.name : "Unknown error",
     );
     return NextResponse.json(
-      { error: "Your account could not be loaded. Please try again." },
+      {
+        error:
+          "The account database is unavailable. Check the MongoDB connection and network access.",
+      },
       { status: 503 },
     );
   }

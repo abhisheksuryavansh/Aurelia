@@ -46,7 +46,10 @@ export async function PUT(request) {
       error instanceof Error ? error.name : "Unknown error",
     );
     return NextResponse.json(
-      { error: "Your changes could not be saved. Check your connection and try again." },
+      {
+        error:
+          "The account database is unavailable. Check the MongoDB connection and network access.",
+      },
       { status: 503 },
     );
   }
