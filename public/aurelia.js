@@ -28,7 +28,9 @@ const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}};
 const parse=v=>{try{return clean(JSON.parse(v))}catch(e){return null}};
 const legacyPhone=get(SESSION)||'';
-let legacyData=(legacyPhone&&parse(get(USER+legacyPhone)))||parse(get('aurelia2027.v1'))||blank();
+const localAccountData=legacyPhone&&parse(get(USER+legacyPhone));
+const oldBackup=parse(get('aurelia2027.v1'));
+let legacyData=localAccountData||oldBackup||blank(),hasLegacyData=!!(localAccountData||oldBackup);
 let user='',saveTimer=null,saveQueue=Promise.resolve(),saveVersion=0,authMode='register';
 let S=blank();
 async function persist(snapshot,version,owner){
@@ -138,7 +140,7 @@ function insightsView(){
   h+=`<div class="card"><h3>Your best weekdays (%)</h3>${bars(wk.map((w,i)=>[WD[i].slice(0,3),w[1]?Math.round(w[0]*100/w[1]):null]))}</div></div>`;
   h+=`<div class="card"><h3>Each task</h3>${S.tasks.length?'':'<p class="mute">No tasks yet.</p>'}`;
   S.tasks.forEach(t=>{const r=range(FIRST,end,t),k=streak(t);h+=`<div class="row"><span>${esc(t.name)} <span class="mute">· streak ${k.cur}, best ${k.best}</span></span><span>${r.y}/${r.total} · ${r.pct}%</span></div><div class="bar"><i style="width:${r.pct}%"></i></div>`});
-  return h+`</div><div class="card"><h3>Your data</h3><p class="mute">Saved only on this device. Take a backup sometimes.</p><div class="acts"><button class="pill" data-a="export">Export backup</button><button class="pill" data-a="import">Restore backup</button></div><div class="err" id="bk" role="status"></div></div>`;
+  return h+`</div><div class="card"><h3>Your data</h3><p class="mute">Saved to your Aurelia account. Take a backup sometimes.</p><div class="acts"><button class="pill" data-a="export">Export backup</button><button class="pill" data-a="import">Restore backup</button></div><div class="err" id="bk" role="status"></div></div>`;
 }
 function render(){
   const out=!user&&!demo;$('#gate').hidden=!out;$('#app').hidden=out;$('#nav').style.display=out?'none':'';
@@ -147,7 +149,7 @@ function render(){
   const th=tab==='journal'&&$('#view .scroll');
   if(th&&today().startsWith('2027-'+pad(month+1))){const c=th.querySelectorAll('th')[+today().slice(8)];th.scrollLeft=Math.max(0,c.offsetLeft-th.clientWidth+80)}
   $('#who').innerHTML=avatar(S)+'<span>'+esc(S.name||'Profile')+'</span>';
-  $('#nav').innerHTML=[['today','Today'],['journal','Chart'],['year','Year'],['insights','Report']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
+  $('#nav').innerHTML=[['today','Home'],['journal','Tasks'],['year','Year'],['insights','Report']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
 }
 function celebrate(){for(let i=0;i<70;i++){const p=document.createElement('i');p.className='fleck';p.style.cssText=`left:${Math.random()*100}vw;background:${['#f0dcae','#d9bd86','#a8854c','#f4eee2'][i%4]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.7}s`;document.body.append(p);setTimeout(()=>p.remove(),5000)}}
 function setMark(d,id,v){
@@ -162,35 +164,47 @@ function gate(){
   const savedDigits=legacyPhone.replace(/\D/g,''),savedCountry=savedDigits.length===12&&savedDigits.startsWith('91')?'+91':'';
   const savedNumber=savedCountry?savedDigits.slice(2):'';
   $('#gate').innerHTML=`<div class="logo">AURELIA<small>THE 2027 EDITION</small></div><h1>Welcome</h1><p class="mute">Your best year starts here.</p>
-  <div class="acts" style="justify-content:center"><button class="pill ${authMode==='register'?'on':''}" type="button" data-auth-mode="register">Create account</button><button class="pill ${authMode==='login'?'on':''}" type="button" data-auth-mode="login">Sign in</button></div>
-  <div class="card"><form id="login" novalidate><label for="cc">Mobile number</label><div class="phone"><input type="tel" id="cc" value="${savedCountry||'+91'}" aria-label="Country code"><input type="tel" id="ph" inputmode="numeric" autocomplete="tel-national" placeholder="Your number" value="${savedNumber}"></div>
+  <div class="acts" style="justify-content:center"><button class="pill ${authMode==='register'?'on':''}" type="button" data-auth-mode="register">Create account</button><button class="pill ${authMode==='login'?'on':''}" type="button" data-auth-mode="login">Sign in</button><button class="pill ${authMode==='migrate'?'on':''}" type="button" data-auth-mode="migrate">Move old account</button></div>
+  <div class="card"><form id="login" novalidate>
+  ${authMode==='migrate'?`<label for="cc">Old mobile number</label><div class="phone"><input type="tel" id="cc" value="${savedCountry||'+91'}" aria-label="Country code"><input type="tel" id="ph" inputmode="numeric" autocomplete="tel-national" placeholder="Your number" value="${savedNumber}"></div>`:''}
+  <label for="email">${authMode==='migrate'?'New email address':'Email address'}</label><input type="email" id="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required>
   ${authMode==='register'?`<label for="nm">Your name</label><input type="text" id="nm" maxlength="30" value="${esc(legacyData.name||'')}" autocomplete="name">`:''}
-  <label for="pw">Password</label><input type="password" id="pw" minlength="8" maxlength="72" autocomplete="${authMode==='register'?'new-password':'current-password'}" required>
-  <div class="err" id="le" role="alert"></div><button class="cta" type="submit">${authMode==='register'?'Create account':'Sign in'}</button></form>
+  <label for="pw">${authMode==='migrate'?'Current password':'Password'}</label><input type="password" id="pw" minlength="${authMode==='register'?'8':'1'}" maxlength="72" autocomplete="${authMode==='register'?'new-password':'current-password'}" required>
+  ${authMode==='register'&&hasLegacyData?`<label class="import-option"><input type="checkbox" id="import-local-data"> Import existing data from this browser (${legacyData.tasks.length} tasks)</label>`:''}
+  ${authMode==='migrate'?'<p class="mute">Enter your old phone number and password to move its saved data to your email.</p>':''}
+  <div class="err" id="le" role="alert"></div><button class="cta" type="submit">${authMode==='register'?'Create account':authMode==='migrate'?'Move account to email':'Sign in'}</button></form>
   <p class="mute" style="margin-top:14px">Your app data is saved to your Aurelia account. Passwords are never stored as plain text.</p></div>`;
   $('#gate').querySelectorAll('[data-auth-mode]').forEach(button=>button.onclick=()=>{authMode=button.dataset.authMode;gate()});
   $('#login').onsubmit=async e=>{
     e.preventDefault();
-    const cc=$('#cc').value.replace(/\D/g,''),ph=$('#ph').value.replace(/\D/g,''),name=authMode==='register'?$('#nm').value.trim():'',password=$('#pw').value;
-    if(!cc||ph.length<7||ph.length>12||(cc==='91'&&ph.length!==10))return $('#le').textContent='Please enter a correct mobile number.';
+    const email=$('#email').value.trim().toLowerCase(),name=authMode==='register'?$('#nm').value.trim():'',password=$('#pw').value;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return $('#le').textContent='Please enter a valid email address.';
     if(authMode==='register'&&!name)return $('#le').textContent='Please enter your name.';
-    if(password.length<8||new TextEncoder().encode(password).length>72)return $('#le').textContent='Your password must be between 8 and 72 bytes.';
-    const id='+'+cc+ph,button=$('#login button[type="submit"]');button.disabled=true;
-    const legacy=id===legacyPhone?parse(get(USER+id)):parse(get('aurelia2027.v1'));
-    const data=legacy?{...legacy,name}:blank();
+    if((authMode==='register'&&password.length<8)||!password||new TextEncoder().encode(password).length>72)return $('#le').textContent='Your password must be between 8 and 72 bytes.';
+    let phone='';
+    if(authMode==='migrate'){
+      const cc=$('#cc').value.replace(/\D/g,''),ph=$('#ph').value.replace(/\D/g,'');
+      if(!cc||ph.length<7||ph.length>12||(cc==='91'&&ph.length!==10))return $('#le').textContent='Please enter the old account mobile number.';
+      phone='+'+cc+ph;
+    }
+    const includeLegacy=authMode==='register'&&hasLegacyData&&$('#import-local-data').checked;
+    const data=includeLegacy?{...legacyData,name}:blank();
+    const button=$('#login button[type="submit"]');button.disabled=true;
+    const endpoint=authMode==='register'?'/api/auth/register':authMode==='migrate'?'/api/auth/migrate':'/api/auth/login';
+    const payload=authMode==='register'?{email,password,name,data}:authMode==='migrate'?{email,phone,password}:{email,password};
     let response,result;
     try{
-      response=await fetch(authMode==='register'?'/api/auth/register':'/api/auth/login',{
+      response=await fetch(endpoint,{
         method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify(authMode==='register'?{phone:id,password,name,data}:{phone:id,password})
+        body:JSON.stringify(payload)
       });
       result=await response.json();
     }catch(error){
       button.disabled=false;$('#le').textContent='Could not reach Aurelia. Check your connection and try again.';return;
     }
     if(!response.ok){button.disabled=false;$('#le').textContent=result.error||'Your request could not be completed.';return}
-    user=result.user.phone;S=clean(result.user.data)||blank();S.name=result.user.name||S.name;saveFailed=false;saveVersion++;
-    if(authMode==='register'){put(SESSION,null);put(USER+id,null);put('aurelia2027.v1',null);legacyData=blank()}
+    user=result.user.email;S=clean(result.user.data)||blank();S.name=result.user.name||S.name;saveFailed=false;saveVersion++;
+    if(authMode==='register'&&includeLegacy){put(SESSION,null);if(legacyPhone)put(USER+legacyPhone,null);put('aurelia2027.v1',null);legacyData=blank();hasLegacyData=false}
     enter();
   };
 }
@@ -198,7 +212,7 @@ function enter(){tab='today';sel=clamp(today());month=day(sel).getMonth();render
 function profileSheet(){
   if(demo)return toggleDemo();
   openSheet(`<div style="text-align:center">${avatar(S,1)}<div class="acts" style="justify-content:center"><button class="pill" id="up">${S.photo?'Change photo':'Add photo'}</button>${S.photo?'<button class="pill" id="rm">Remove photo</button>':''}</div></div>
-  <label for="pn">Your name</label><input type="text" id="pn" maxlength="30" value="${esc(S.name)}"><label>Mobile number</label><p>${esc(user)}</p>
+  <label for="pn">Your name</label><input type="text" id="pn" maxlength="30" value="${esc(S.name)}"><label>Email address</label><p>${esc(user)}</p>
   <div class="err" id="pe" role="alert"></div><button class="cta" id="ok">Save</button><div class="acts"><button class="pill" id="al">Turn on alerts</button><button class="pill" id="out">Sign out</button><button class="pill" id="x">Close</button></div>`);
   $('#up').onclick=()=>$('#pic').click();
   if($('#rm'))$('#rm').onclick=()=>{S.photo='';save();render();profileSheet()};
@@ -273,12 +287,25 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(shownO
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function taskSheet(t){
   let cat=t?t.cat:CATS[0],part=t?t.part:'Day';const days=new Set(t?t.days:[1,2,3,4,5]);
+  const [storedHour,storedMinute]=t&&t.time?t.time.split(':'):['',''];
+  const hour12=storedHour?String((Number(storedHour)%12)||12):'';
+  const period=storedHour?(Number(storedHour)>=12?'PM':'AM'):'';
+  const timeResult=()=>{
+    const hour=$('#tm-hour').value,minute=$('#tm-minute').value,ampm=$('#tm-period').value;
+    if(!hour&&!minute&&!ampm)return{value:'',partial:false};
+    if(!hour||!minute||!ampm)return{value:'',partial:true};
+    return{value:pad((Number(hour)%12)+(ampm==='PM'?12:0))+':'+minute,partial:false};
+  };
   openSheet(`<div class="eyebrow">${t?'Change':'Add'}</div><h2>${t?'Edit task':'New task'}</h2><label for="tn">Task</label><input type="text" id="tn" maxlength="80" placeholder="e.g. Twenty minutes of yoga" value="${t?esc(t.name):''}">
   <label>Category</label><div class="chips" id="ic">${CATS.map(c=>`<button data-v="${c}" class="${c===cat?'on':''}">${c}</button>`).join('')}</div>
   <label for="rp">Repeat</label><select id="rp"><option value="daily">Every day</option><option value="once">One time</option><option value="days">Selected weekdays</option></select>
   <div class="chips" id="wd" style="margin-top:8px">${WD.map((w,i)=>`<button data-v="${i}" class="${days.has(i)?'on':''}">${w.slice(0,3)}</button>`).join('')}</div>
   <label for="sd">Starting on</label><input type="date" id="sd" min="${FIRST}" max="${LAST}" value="${t?t.start:sel}">
-  <label for="tm">Remind me at (optional)</label><input type="time" id="tm" value="${t?t.time:''}">
+  <label>Remind me at (optional)</label><div class="time-parts">
+  <select id="tm-hour" aria-label="Hour"><option value="">--</option>${Array.from({length:12},(_,i)=>{const v=String(i+1);return`<option value="${v}" ${v===hour12?'selected':''}>${pad(i+1)}</option>`}).join('')}</select>
+  <select id="tm-minute" aria-label="Minute"><option value="">--</option>${Array.from({length:60},(_,i)=>{const v=pad(i);return`<option value="${v}" ${v===storedMinute?'selected':''}>${v}</option>`}).join('')}</select>
+  <select id="tm-period" aria-label="AM or PM"><option value="">--</option><option value="AM" ${period==='AM'?'selected':''}>AM</option><option value="PM" ${period==='PM'?'selected':''}>PM</option></select></div>
+  <button class="link" type="button" id="clear-time">Clear reminder time</button>
   <label>Day or night task</label><div class="chips" id="pt">${['Day','Night'].map(x=>`<button data-v="${x}" class="${x===part?'on':''}">${x}</button>`).join('')}</div>
   <div class="err" id="er" role="alert"></div><button class="cta" id="ok">Save task</button>
   <div class="acts"><button class="pill" id="x">Cancel</button>${t?'<button class="pill" id="stop">End from this day</button><button class="pill" id="del">Delete</button>':''}</div>`);
@@ -287,13 +314,16 @@ function taskSheet(t){
   $('#wd').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;days.has(v)?days.delete(v):days.add(v);b.classList.toggle('on',days.has(v))};
   const setPart=v=>{part=v;$('#pt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.v===v))};
   $('#pt').onclick=e=>{const b=e.target.closest('button');if(b)setPart(b.dataset.v)};
-  $('#tm').oninput=e=>{if(e.target.value)setPart(partOf(e.target.value))};
+  const syncTime=()=>{const time=timeResult();if(time.value)setPart(partOf(time.value))};
+  ['#tm-hour','#tm-minute','#tm-period'].forEach(id=>$(id).onchange=syncTime);
+  $('#clear-time').onclick=()=>{$('#tm-hour').value='';$('#tm-minute').value='';$('#tm-period').value=''};
   $('#x').onclick=close;
   $('#ok').onclick=()=>{const name=$('#tn').value.trim(),start=$('#sd').value;
     if(!name)return $('#er').textContent='Please enter a task name.';
     if(!start||start<FIRST||start>LAST)return $('#er').textContent='Choose a date in 2027.';
     if(rp.value==='days'&&!days.size)return $('#er').textContent='Choose at least one weekday.';
-    const n={id:t?t.id:uid(),name,cat,start,end:t&&t.end>=start?t.end:LAST,repeat:rp.value,days:[...days].sort(),time:$('#tm').value,part};
+    const time=timeResult();if(time.partial)return $('#er').textContent='Choose the hour, minute, and AM/PM, or clear the reminder time.';
+    const n={id:t?t.id:uid(),name,cat,start,end:t&&t.end>=start?t.end:LAST,repeat:rp.value,days:[...days].sort(),time:time.value,part};
     if(t)S.tasks[S.tasks.indexOf(t)]=n;else S.tasks.push(n);save();close();render();if(n.time)reminderSheet(n)};
   if(t){
     $('#stop').onclick=()=>{if(sel<=t.start)return $('#er').textContent='This is its first day. Use Delete instead.';t.end=add(sel,-1);save();close();render()};
@@ -339,7 +369,7 @@ async function initialize(){
     const response=await fetch('/api/auth/session');
     const result=await response.json();
     if(!response.ok)throw new Error(result.error||'Your account could not be loaded.');
-    if(result.user){user=result.user.phone;S=clean(result.user.data)||blank();S.name=result.user.name||S.name;enter()}
+    if(result.user){user=result.user.email;S=clean(result.user.data)||blank();S.name=result.user.name||S.name;enter()}
     else{user='';S=blank();render()}
   }catch(error){
     user='';S=blank();render();

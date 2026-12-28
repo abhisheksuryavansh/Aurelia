@@ -10,12 +10,12 @@ export async function GET() {
 
   try {
     const users = await getUsersCollection();
-    const account = await users.findOne({ phone: session.phone });
+    const account = await users.findOne({ email: session.email });
     if (!account) return NextResponse.json({ user: null });
 
     return NextResponse.json({
       user: {
-        phone: account.phone,
+        email: account.email,
         name: account.name,
         data: account.data,
       },

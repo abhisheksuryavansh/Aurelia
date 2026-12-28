@@ -44,6 +44,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding-bot
 .cta{display:block;width:100%;margin-top:16px;padding:15px;border-radius:3px;background:linear-gradient(100deg,#f0dcae,#c6a267 55%,#e7d09e);color:#14241c;font-weight:500;font-size:12px;letter-spacing:.28em;text-transform:uppercase}
 .starters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 textarea,.sheet input[type=text],.sheet input[type=date],.sheet select{width:100%;padding:12px 14px;border-radius:3px;border:1px solid var(--line);background:#0b1612}
+.time-parts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 textarea{min-height:88px;resize:vertical;font-family:var(--serif);font-size:18px}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(520px,94vw);display:grid;grid-template-columns:repeat(4,1fr);background:#08110ef2;border:1px solid var(--line);border-radius:50px;padding:6px;z-index:5;backdrop-filter:blur(8px)}
 nav button{padding:10px 2px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);border-radius:40px}nav button.on{background:var(--gold);color:#14241c;font-weight:500}
@@ -73,6 +74,7 @@ td button.y{background:var(--gold);color:#14241c;border-color:var(--gold)}td but
 .gate{max-width:440px;margin:0 auto;padding:40px 20px;text-align:center}.gate .logo{font-size:30px;padding-left:.42em}
 .gate h1{font-size:34px;margin:30px 0 8px}.gate .card{text-align:left;padding:24px}
 .gate label,.lbl{display:block;margin:14px 0 6px;font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute)}
+.gate .import-option{display:flex;align-items:center;gap:10px;letter-spacing:normal;text-transform:none;font-size:13px}.gate .import-option input{width:auto;flex:none}
 .gate input,.sheet input[type=tel],.sheet input[type=time]{width:100%;padding:13px 14px;border-radius:3px;border:1px solid var(--line);background:#0b1612}
 .phone{display:flex;gap:8px}.gate .phone input:first-child{width:78px;flex:none}
 .people{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:20px}.people button{width:92px;font-size:13px;overflow:hidden}

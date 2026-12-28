@@ -23,10 +23,11 @@ Use your deployment provider's environment-variable settings for production.
 
 ## Accounts and data
 
-Create an account with a phone number and a password of at least 8 characters.
+Create an account with an email address and a password of at least 8 characters.
 Passwords are hashed with bcrypt; sessions use an HTTP-only cookie and expire
-after seven days. The phone number is an account identifier and is not verified
-by SMS. There is no password reset flow yet.
+after seven days. Email addresses are not verified, and there is no password
+reset flow yet. Existing phone-based accounts can be moved to email from the
+sign-in page using the old phone number and password.
 
 When creating an account in a browser that has Aurelia's previous device-local
 data, the app includes that data in the new account. You can also use the

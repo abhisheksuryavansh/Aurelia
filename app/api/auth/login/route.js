@@ -6,7 +6,7 @@ import {
   isSameOrigin,
   setSessionCookie,
 } from "../../../../lib/session";
-import { isPhone } from "../../../../lib/user-data";
+import { normalizeEmail } from "../../../../lib/user-data";
 
 export const runtime = "nodejs";
 
@@ -25,15 +25,15 @@ export async function POST(request) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  const phone = typeof body.phone === "string" ? body.phone : "";
+  const email = normalizeEmail(body.email);
   const password = typeof body.password === "string" ? body.password : "";
-  if (!isPhone(phone) || !password || Buffer.byteLength(password, "utf8") > 72) {
-    return NextResponse.json({ error: "The phone number or password is incorrect." }, { status: 401 });
+  if (!email || !password || Buffer.byteLength(password, "utf8") > 72) {
+    return NextResponse.json({ error: "The email or password is incorrect." }, { status: 401 });
   }
 
   try {
     const users = await getUsersCollection();
-    const account = await users.findOne({ phone });
+    const account = await users.findOne({ email });
     let validPassword = false;
     if (account?.passwordHash) {
       validPassword = await compare(password, account.passwordHash);
@@ -41,13 +41,13 @@ export async function POST(request) {
       await hash(password, 12);
     }
     if (!account || !validPassword) {
-      return NextResponse.json({ error: "The phone number or password is incorrect." }, { status: 401 });
+      return NextResponse.json({ error: "The email or password is incorrect." }, { status: 401 });
     }
 
-    const token = await createSession(phone);
+    const token = await createSession(email);
     const response = NextResponse.json({
       user: {
-        phone: account.phone,
+        email: account.email,
         name: account.name,
         data: account.data,
       },

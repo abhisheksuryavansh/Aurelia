@@ -6,7 +6,7 @@ import {
   isSameOrigin,
   setSessionCookie,
 } from "../../../../lib/session";
-import { cleanUserData, isPhone } from "../../../../lib/user-data";
+import { cleanUserData, normalizeEmail } from "../../../../lib/user-data";
 
 export const runtime = "nodejs";
 
@@ -28,18 +28,18 @@ export async function POST(request) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
-  const phone = typeof body.phone === "string" ? body.phone : "";
+  const email = normalizeEmail(body.email);
   const password = typeof body.password === "string" ? body.password : "";
   const name = typeof body.name === "string" ? body.name.trim() : "";
   if (
-    !isPhone(phone) ||
+    !email ||
     Buffer.byteLength(password, "utf8") < 8 ||
     Buffer.byteLength(password, "utf8") > 72 ||
     !name ||
     name.length > 30
   ) {
     return NextResponse.json(
-      { error: "Enter a valid phone number, name, and password of 8–72 bytes." },
+      { error: "Enter a valid email address, name, and password of 8–72 bytes." },
       { status: 400 },
     );
   }
@@ -56,11 +56,11 @@ export async function POST(request) {
   data.name = name;
 
   try {
-    const token = await createSession(phone);
+    const token = await createSession(email);
     const users = await getUsersCollection();
     const passwordHash = await hash(password, 12);
     await users.insertOne({
-      phone,
+      email,
       name,
       passwordHash,
       data,
@@ -68,7 +68,7 @@ export async function POST(request) {
       updatedAt: new Date(),
     });
 
-    const response = NextResponse.json({ user: { phone, name, data } }, { status: 201 });
+    const response = NextResponse.json({ user: { email, name, data } }, { status: 201 });
     setSessionCookie(response, token);
     return response;
   } catch (error) {

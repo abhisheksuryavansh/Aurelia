@@ -33,7 +33,7 @@ export async function PUT(request) {
   try {
     const users = await getUsersCollection();
     const result = await users.updateOne(
-      { phone: session.phone },
+      { email: session.email },
       { $set: { data, name: data.name, updatedAt: new Date() } },
     );
     if (!result.matchedCount) {
