@@ -1,7 +1,7 @@
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
-import { getAllowedOrigins, isAllowedOrigin } from "./lib/session.js";
+import { isAllowedOrigin, isOriginWhitelisted } from "./lib/session.js";
 import authRoutes from "./routes/auth.js";
 import dataRoutes from "./routes/data.js";
 
@@ -13,7 +13,7 @@ app.set("trust proxy", 1);
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || getAllowedOrigins().has(origin)) {
+      if (isOriginWhitelisted(origin)) {
         return callback(null, true);
       }
       return callback(new Error("Origin not allowed by CORS."));

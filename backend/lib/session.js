@@ -60,15 +60,32 @@ export function getAllowedOrigins() {
   return new Set(configured);
 }
 
-export function isAllowedOrigin(req) {
-  const origin = req.get("origin");
+export function isOriginWhitelisted(origin) {
   if (!origin) return true;
-
   try {
     const originUrl = new URL(origin);
     if (getAllowedOrigins().has(originUrl.origin)) {
       return true;
     }
+    if (
+      process.env.NODE_ENV !== "production" &&
+      (originUrl.hostname === "localhost" || originUrl.hostname === "127.0.0.1")
+    ) {
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+export function isAllowedOrigin(req) {
+  const origin = req.get("origin");
+  if (!origin) return true;
+  if (isOriginWhitelisted(origin)) return true;
+
+  try {
+    const originUrl = new URL(origin);
     const host =
       req.get("x-forwarded-host")?.split(",")[0]?.trim() ||
       req.get("host")?.split(",")[0]?.trim();
