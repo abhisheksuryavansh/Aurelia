@@ -4,6 +4,7 @@ import express from "express";
 import { isAllowedOrigin, isOriginWhitelisted } from "./lib/session.js";
 import authRoutes from "./routes/auth.js";
 import dataRoutes from "./routes/data.js";
+import supportRoutes from "./routes/support.js";
 
 const app = express();
 const port = Number(process.env.PORT) || 4000;
@@ -38,6 +39,7 @@ app.get("/health", (_req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/data", dataRoutes);
+app.use("/api/support", supportRoutes);
 
 app.use((err, _req, res, _next) => {
   if (err?.type === "entity.parse.failed") {

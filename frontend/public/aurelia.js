@@ -158,23 +158,22 @@ function setMark(d,id,v){
 }
 const close=()=>$('#veil').classList.remove('open');
 function openSheet(h){$('#sheet').innerHTML=h;$('#veil').classList.add('open');const f=$('#sheet input');if(f)f.focus()}
-const avatar=(o,big)=>`<span class="avatar ${big?'big':''}">${isPhoto(o.photo)?`<img src="${o.photo}" alt="">`:esc((o.name||'A')[0].toUpperCase())}</span>`;
+const avatar=(o,big)=>`<span class="avatar ${big?'big':''}" aria-hidden="true">${esc(((o?.name||'A').trim()[0]||'A').toUpperCase())}</span>`;
 const hide=p=>'•••• '+p.slice(-4);
 function gate(){
-  const savedDigits=legacyPhone.replace(/\D/g,''),savedCountry=savedDigits.length===12&&savedDigits.startsWith('91')?'+91':'';
-  const savedNumber=savedCountry?savedDigits.slice(2):'';
+  if(authMode==='migrate')authMode='register';
   $('#gate').innerHTML=`<div class="logo">AURELIA<small>THE 2027 EDITION</small></div><h1>Welcome</h1><p class="mute">Your best year starts here.</p>
-  <div class="acts" style="justify-content:center"><button class="pill ${authMode==='register'?'on':''}" type="button" data-auth-mode="register">Create account</button><button class="pill ${authMode==='login'?'on':''}" type="button" data-auth-mode="login">Sign in</button><button class="pill ${authMode==='reset'?'on':''}" type="button" data-auth-mode="reset">Reset password</button><button class="pill ${authMode==='migrate'?'on':''}" type="button" data-auth-mode="migrate">Move old account</button></div>
+  <div class="acts" style="justify-content:center"><button class="pill ${authMode==='register'?'on':''}" type="button" data-auth-mode="register">Create account</button><button class="pill ${authMode==='login'?'on':''}" type="button" data-auth-mode="login">Sign in</button><button class="pill ${authMode==='reset'?'on':''}" type="button" data-auth-mode="reset">Reset password</button></div>
   <div class="card"><form id="login" novalidate>
-  ${authMode==='migrate'?`<label for="cc">Old mobile number</label><div class="phone"><input type="tel" id="cc" value="${savedCountry||'+91'}" aria-label="Country code"><input type="tel" id="ph" inputmode="numeric" autocomplete="tel-national" placeholder="Your number" value="${savedNumber}"></div>`:''}
-  <label for="email">${authMode==='migrate'?'New email address':'Email address'}</label><input type="email" id="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required>
+  <label for="email">Email address</label><input type="email" id="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required>
   ${authMode==='register'?`<label for="nm">Your name</label><input type="text" id="nm" maxlength="30" value="${esc(legacyData.name||'')}" autocomplete="name">`:''}
-  <label for="pw">${authMode==='migrate'?'Current password':authMode==='reset'?'New password':'Password'}</label><input type="password" id="pw" minlength="${authMode==='register'||authMode==='reset'?'8':'1'}" maxlength="72" autocomplete="${authMode==='register'||authMode==='reset'?'new-password':'current-password'}" required>
+  <label for="pw">${authMode==='reset'?'New password':'Password'}</label><input type="password" id="pw" minlength="${authMode==='register'||authMode==='reset'?'8':'1'}" maxlength="72" autocomplete="${authMode==='register'||authMode==='reset'?'new-password':'current-password'}" required>
   ${authMode==='register'||authMode==='reset'?`<label for="otp">Email verification code (6 digits)</label><div class="phone"><input type="text" id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456" style="width:auto;flex:1;min-width:120px;letter-spacing:0.18em;text-align:center"><button class="pill" type="button" id="send-otp" style="flex:none;white-space:nowrap">Send code</button></div><p class="mute" id="otp-msg" style="margin-top:6px"></p>`:''}
   ${authMode==='register'&&hasLegacyData?`<label class="import-option"><input type="checkbox" id="import-local-data"> Import existing data from this browser (${legacyData.tasks.length} tasks)</label>`:''}
-  ${authMode==='migrate'?'<p class="mute">Enter your old phone number and password to move its saved data to your email.</p>':''}
-  <div class="err" id="le" role="alert"></div><button class="cta" type="submit">${authMode==='register'?'Create account':authMode==='reset'?'Reset password':authMode==='migrate'?'Move account to email':'Sign in'}</button></form>
-  <p class="mute" style="margin-top:14px">Your app data is saved to your Aurelia account. Passwords are never stored as plain text.</p></div>`;
+  <div class="err" id="le" role="alert"></div><button class="cta" type="submit">${authMode==='register'?'Create account':authMode==='reset'?'Reset password':'Sign in'}</button></form>
+  <p class="mute" style="margin-top:14px">Your app data is saved to your Aurelia account. Passwords are never stored as plain text.</p></div>
+  <button class="pill" type="button" id="gate-support" style="margin-top:16px">Customer Support</button>`;
+  $('#gate-support').onclick=supportSheet;
   $('#gate').querySelectorAll('[data-auth-mode]').forEach(button=>button.onclick=()=>{authMode=button.dataset.authMode;gate()});
   const sendOtpBtn=$('#send-otp');
   if(sendOtpBtn){
@@ -204,17 +203,11 @@ function gate(){
     if(authMode==='register'&&!name)return $('#le').textContent='Please enter your name.';
     if(((authMode==='register'||authMode==='reset')&&password.length<8)||!password||new TextEncoder().encode(password).length>72)return $('#le').textContent='Your password must be between 8 and 72 bytes.';
     if(authMode==='reset'&&!/^\d{6}$/.test(otpCode))return $('#le').textContent='Please enter the 6-digit verification code.';
-    let phone='';
-    if(authMode==='migrate'){
-      const cc=$('#cc').value.replace(/\D/g,''),ph=$('#ph').value.replace(/\D/g,'');
-      if(!cc||ph.length<7||ph.length>12||(cc==='91'&&ph.length!==10))return $('#le').textContent='Please enter the old account mobile number.';
-      phone='+'+cc+ph;
-    }
     const includeLegacy=authMode==='register'&&hasLegacyData&&$('#import-local-data').checked;
     const data=includeLegacy?{...legacyData,name}:blank();
     const button=$('#login button[type="submit"]');button.disabled=true;
-    const endpoint=authMode==='register'?'/api/auth/register':authMode==='reset'?'/api/auth/reset-password':authMode==='migrate'?'/api/auth/migrate':'/api/auth/login';
-    const payload=authMode==='register'?{email,password,name,data,...(otpCode?{otpCode}:{})}:authMode==='reset'?{email,code:otpCode,password}:authMode==='migrate'?{email,phone,password}:{email,password};
+    const endpoint=authMode==='register'?'/api/auth/register':authMode==='reset'?'/api/auth/reset-password':'/api/auth/login';
+    const payload=authMode==='register'?{email,password,name,data,...(otpCode?{otpCode}:{})}:authMode==='reset'?{email,code:otpCode,password}:{email,password};
     let response,result;
     try{
       response=await fetch(endpoint,{
@@ -234,11 +227,10 @@ function gate(){
 function enter(){tab='today';sel=clamp(today());month=day(sel).getMonth();render();scrollTo(0,0);checkReminders()}
 function profileSheet(){
   if(demo)return toggleDemo();
-  openSheet(`<div style="text-align:center">${avatar(S,1)}<div class="acts" style="justify-content:center"><button class="pill" id="up">${S.photo?'Change photo':'Add photo'}</button>${S.photo?'<button class="pill" id="rm">Remove photo</button>':''}</div></div>
+  openSheet(`<div style="text-align:center">${avatar(S,1)}</div>
   <label for="pn">Your name</label><input type="text" id="pn" maxlength="30" value="${esc(S.name)}"><label>Email address</label><p>${esc(user)}</p>
-  <div class="err" id="pe" role="alert"></div><button class="cta" id="ok">Save</button><div class="acts"><button class="pill" id="al">Turn on alerts</button><button class="pill" id="out">Sign out</button><button class="pill" id="x">Close</button></div>`);
-  $('#up').onclick=()=>$('#pic').click();
-  if($('#rm'))$('#rm').onclick=()=>{S.photo='';save();render();profileSheet()};
+  <div class="err" id="pe" role="alert"></div><button class="cta" id="ok">Save</button><div class="acts"><button class="pill" id="sup">Customer Support</button><button class="pill" id="al">Turn on alerts</button><button class="pill" id="out">Sign out</button><button class="pill" id="x">Close</button></div>`);
+  $('#sup').onclick=supportSheet;
   $('#ok').onclick=()=>{S.name=$('#pn').value.trim();save();close();render()};
   $('#al').onclick=askAlerts;
   $('#out').onclick=async()=>{
@@ -257,14 +249,37 @@ function profileSheet(){
   };
   $('#x').onclick=close;
 }
-$('#pic').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const url=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
-    const img=new Image();img.src=url;await img.decode();
-    const c=document.createElement('canvas'),m=Math.min(img.width,img.height);c.width=c.height=240;
-    c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,240,240);
-    const old=S.photo;S.photo=c.toDataURL('image/jpeg',.82);if(!save()){S.photo=old;throw 0}render();profileSheet();
-  }catch(x){const b=$('#pe');if(b)b.textContent='This photo could not be added. Try a JPG or PNG.'}
-};
+function supportSheet(){
+  openSheet(`<h2>Customer Support</h2><p class="mute">Need help with your account, OTP, or feedback? Send us a note.</p>
+  <label for="sn">Your name</label><input type="text" id="sn" maxlength="60" value="${esc(S.name||'')}" placeholder="Your name">
+  <label for="se">Email address</label><input type="email" id="se" maxlength="254" value="${esc(user||'')}" placeholder="you@example.com">
+  <label for="ss">Subject</label><input type="text" id="ss" maxlength="120" placeholder="How can we help?">
+  <label for="sm">Message</label><textarea id="sm" maxlength="2000" placeholder="Describe your issue or question..."></textarea>
+  <div class="err" id="serr" role="alert"></div><p class="mute" id="sok" style="margin-top:8px;color:var(--gold)"></p>
+  <button class="cta" id="sgo">Send message</button><div class="acts"><button class="pill" id="sx">Close</button></div>`);
+  $('#sx').onclick=close;
+  $('#sgo').onclick=async()=>{
+    const name=$('#sn').value.trim(),email=$('#se').value.trim().toLowerCase(),subject=$('#ss').value.trim(),message=$('#sm').value.trim();
+    $('#serr').textContent='';$('#sok').textContent='';
+    if(!name)return $('#serr').textContent='Please enter your name.';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return $('#serr').textContent='Please enter a valid email address.';
+    if(subject.length<2)return $('#serr').textContent='Please enter a subject.';
+    if(message.length<5)return $('#serr').textContent='Please enter a message (at least 5 characters).';
+    const button=$('#sgo');button.disabled=true;
+    try{
+      const response=await fetch('/api/support',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({name,email,subject,message})
+      });
+      const result=await response.json();
+      if(!response.ok){button.disabled=false;$('#serr').textContent=result.error||'Could not send support request.';return}
+      $('#sok').textContent=`Message received (Ticket ${result.ticketId}). Our team will reply to ${email}.`;
+      $('#ss').value='';$('#sm').value='';button.disabled=false;
+    }catch(error){
+      button.disabled=false;$('#serr').textContent='Could not reach Aurelia. Please try again.';
+    }
+  };
+}
 const clock=t=>{const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+pad(m)+(h<12?' AM':' PM')};
 async function askAlerts(){
   const b=$('#pe')||$('#er');let msg='Alerts are not supported here. Use "Add to phone calendar" on a task.';

@@ -26,7 +26,6 @@ export default function Home() {
         />
       </div>
       <input type="file" id="file" accept=".json,application/json" hidden />
-      <input type="file" id="pic" accept="image/*" hidden />
       <Script src="/aurelia.js" strategy="afterInteractive" />
     </>
   );
