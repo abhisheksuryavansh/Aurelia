@@ -164,23 +164,46 @@ function gate(){
   const savedDigits=legacyPhone.replace(/\D/g,''),savedCountry=savedDigits.length===12&&savedDigits.startsWith('91')?'+91':'';
   const savedNumber=savedCountry?savedDigits.slice(2):'';
   $('#gate').innerHTML=`<div class="logo">AURELIA<small>THE 2027 EDITION</small></div><h1>Welcome</h1><p class="mute">Your best year starts here.</p>
-  <div class="acts" style="justify-content:center"><button class="pill ${authMode==='register'?'on':''}" type="button" data-auth-mode="register">Create account</button><button class="pill ${authMode==='login'?'on':''}" type="button" data-auth-mode="login">Sign in</button><button class="pill ${authMode==='migrate'?'on':''}" type="button" data-auth-mode="migrate">Move old account</button></div>
+  <div class="acts" style="justify-content:center"><button class="pill ${authMode==='register'?'on':''}" type="button" data-auth-mode="register">Create account</button><button class="pill ${authMode==='login'?'on':''}" type="button" data-auth-mode="login">Sign in</button><button class="pill ${authMode==='reset'?'on':''}" type="button" data-auth-mode="reset">Reset password</button><button class="pill ${authMode==='migrate'?'on':''}" type="button" data-auth-mode="migrate">Move old account</button></div>
   <div class="card"><form id="login" novalidate>
   ${authMode==='migrate'?`<label for="cc">Old mobile number</label><div class="phone"><input type="tel" id="cc" value="${savedCountry||'+91'}" aria-label="Country code"><input type="tel" id="ph" inputmode="numeric" autocomplete="tel-national" placeholder="Your number" value="${savedNumber}"></div>`:''}
   <label for="email">${authMode==='migrate'?'New email address':'Email address'}</label><input type="email" id="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required>
   ${authMode==='register'?`<label for="nm">Your name</label><input type="text" id="nm" maxlength="30" value="${esc(legacyData.name||'')}" autocomplete="name">`:''}
-  <label for="pw">${authMode==='migrate'?'Current password':'Password'}</label><input type="password" id="pw" minlength="${authMode==='register'?'8':'1'}" maxlength="72" autocomplete="${authMode==='register'?'new-password':'current-password'}" required>
+  <label for="pw">${authMode==='migrate'?'Current password':authMode==='reset'?'New password':'Password'}</label><input type="password" id="pw" minlength="${authMode==='register'||authMode==='reset'?'8':'1'}" maxlength="72" autocomplete="${authMode==='register'||authMode==='reset'?'new-password':'current-password'}" required>
+  ${authMode==='register'||authMode==='reset'?`<label for="otp">Email verification code (6 digits)</label><div class="phone"><input type="text" id="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456"><button class="pill" type="button" id="send-otp" style="flex:none;white-space:nowrap">Send code</button></div><p class="mute" id="otp-msg" style="margin-top:6px"></p>`:''}
   ${authMode==='register'&&hasLegacyData?`<label class="import-option"><input type="checkbox" id="import-local-data"> Import existing data from this browser (${legacyData.tasks.length} tasks)</label>`:''}
   ${authMode==='migrate'?'<p class="mute">Enter your old phone number and password to move its saved data to your email.</p>':''}
-  <div class="err" id="le" role="alert"></div><button class="cta" type="submit">${authMode==='register'?'Create account':authMode==='migrate'?'Move account to email':'Sign in'}</button></form>
+  <div class="err" id="le" role="alert"></div><button class="cta" type="submit">${authMode==='register'?'Create account':authMode==='reset'?'Reset password':authMode==='migrate'?'Move account to email':'Sign in'}</button></form>
   <p class="mute" style="margin-top:14px">Your app data is saved to your Aurelia account. Passwords are never stored as plain text.</p></div>`;
   $('#gate').querySelectorAll('[data-auth-mode]').forEach(button=>button.onclick=()=>{authMode=button.dataset.authMode;gate()});
+  const sendOtpBtn=$('#send-otp');
+  if(sendOtpBtn){
+    sendOtpBtn.onclick=async()=>{
+      const email=$('#email').value.trim().toLowerCase();
+      $('#le').textContent='';$('#otp-msg').textContent='';
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return $('#le').textContent='Please enter a valid email address first.';
+      sendOtpBtn.disabled=true;
+      try{
+        const response=await fetch('/api/auth/otp/send',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({email,purpose:authMode==='reset'?'reset':'register'})
+        });
+        const result=await response.json();
+        if(!response.ok){sendOtpBtn.disabled=false;$('#le').textContent=result.error||'Could not send verification code.';return}
+        $('#otp-msg').textContent='Verification code sent. Check your inbox (valid for 10 minutes).';
+        setTimeout(()=>{if(sendOtpBtn)sendOtpBtn.disabled=false}, (result.cooldownSeconds||60)*1000);
+      }catch(error){
+        sendOtpBtn.disabled=false;$('#le').textContent='Could not reach Aurelia. Check your connection and try again.';
+      }
+    };
+  }
   $('#login').onsubmit=async e=>{
     e.preventDefault();
-    const email=$('#email').value.trim().toLowerCase(),name=authMode==='register'?$('#nm').value.trim():'',password=$('#pw').value;
+    const email=$('#email').value.trim().toLowerCase(),name=authMode==='register'?$('#nm').value.trim():'',password=$('#pw').value,otpCode=$('#otp')?$('#otp').value.trim():'';
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return $('#le').textContent='Please enter a valid email address.';
     if(authMode==='register'&&!name)return $('#le').textContent='Please enter your name.';
-    if((authMode==='register'&&password.length<8)||!password||new TextEncoder().encode(password).length>72)return $('#le').textContent='Your password must be between 8 and 72 bytes.';
+    if(((authMode==='register'||authMode==='reset')&&password.length<8)||!password||new TextEncoder().encode(password).length>72)return $('#le').textContent='Your password must be between 8 and 72 bytes.';
+    if(authMode==='reset'&&!/^\d{6}$/.test(otpCode))return $('#le').textContent='Please enter the 6-digit verification code.';
     let phone='';
     if(authMode==='migrate'){
       const cc=$('#cc').value.replace(/\D/g,''),ph=$('#ph').value.replace(/\D/g,'');
@@ -190,8 +213,8 @@ function gate(){
     const includeLegacy=authMode==='register'&&hasLegacyData&&$('#import-local-data').checked;
     const data=includeLegacy?{...legacyData,name}:blank();
     const button=$('#login button[type="submit"]');button.disabled=true;
-    const endpoint=authMode==='register'?'/api/auth/register':authMode==='migrate'?'/api/auth/migrate':'/api/auth/login';
-    const payload=authMode==='register'?{email,password,name,data}:authMode==='migrate'?{email,phone,password}:{email,password};
+    const endpoint=authMode==='register'?'/api/auth/register':authMode==='reset'?'/api/auth/reset-password':authMode==='migrate'?'/api/auth/migrate':'/api/auth/login';
+    const payload=authMode==='register'?{email,password,name,data,...(otpCode?{otpCode}:{})}:authMode==='reset'?{email,code:otpCode,password}:authMode==='migrate'?{email,phone,password}:{email,password};
     let response,result;
     try{
       response=await fetch(endpoint,{

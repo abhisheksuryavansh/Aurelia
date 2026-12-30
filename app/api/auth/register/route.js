@@ -1,6 +1,8 @@
 import { hash } from "bcryptjs";
 import { NextResponse } from "next/server";
+import { isEmailConfigured } from "../../../../lib/email";
 import { getUsersCollection } from "../../../../lib/mongodb";
+import { isValidOtpCode, verifyOtp } from "../../../../lib/otp";
 import {
   createSession,
   isSameOrigin,
@@ -31,6 +33,7 @@ export async function POST(request) {
   const email = normalizeEmail(body.email);
   const password = typeof body.password === "string" ? body.password : "";
   const name = typeof body.name === "string" ? body.name.trim() : "";
+  const otpCode = typeof body.otpCode === "string" ? body.otpCode.trim() : "";
   if (
     !email ||
     Buffer.byteLength(password, "utf8") < 8 ||
@@ -42,6 +45,22 @@ export async function POST(request) {
       { error: "Enter a valid email address, name, and password of 8–72 bytes." },
       { status: 400 },
     );
+  }
+
+  if (isEmailConfigured() || otpCode) {
+    if (!isValidOtpCode(otpCode)) {
+      return NextResponse.json(
+        { error: "Please enter the 6-digit verification code sent to your email." },
+        { status: 400 },
+      );
+    }
+    const otpResult = await verifyOtp({ email, purpose: "register", code: otpCode });
+    if (!otpResult.ok) {
+      return NextResponse.json(
+        { error: otpResult.error },
+        { status: otpResult.status || 400 },
+      );
+    }
   }
 
   const data = body.data
