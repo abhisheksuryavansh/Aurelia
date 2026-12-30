@@ -1,34 +1,35 @@
 # Aurelia 2027
 
-A habit tracker and planner built with Next.js. Account data is stored in MongoDB.
+A habit tracker and planner with a **Next.js** frontend (`frontend/`) and an **Express.js** backend (`backend/`) backed by MongoDB and Brevo email OTPs.
 
-## Run locally
+## Project Structure
 
-1. Copy `.env.example` to `.env`.
-2. Set `MONGODB_URI` to your MongoDB connection string. If the URI does not
-   include credentials, set `MONGODB_USERNAME` and `MONGODB_PASSWORD`.
-3. Keep `MONGODB_DB` as `aurelia2027`, or choose another database name.
-4. Set `SESSION_SECRET` to a unique random value of at least 32 bytes. For
-   example, generate one locally with
-   `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`.
-5. Install dependencies and start Next.js:
+- `frontend/` — Next.js App Router UI (`http://localhost:3000`), proxies `/api/*` requests to `BACKEND_URL`
+- `backend/` — Express.js API server (`http://localhost:4000`), handles auth, email OTPs, sessions, and MongoDB persistence
 
-   ```sh
-   npm install
-   npm run dev
-   ```
+## Run Locally
 
-Never commit `.env`; it contains database credentials and the session secret.
-Use your deployment provider's environment-variable settings for production.
+### 1. Backend (`backend/`)
 
-## Accounts and data
+```sh
+cd backend
+cp .env.example .env
+# Set MONGODB_URI, SESSION_SECRET, and BREVO_API_KEY (or BREVO_SMTP_USER + BREVO_SMTP_KEY)
+npm install
+npm run dev
+```
 
-Create an account with an email address and a password of at least 8 characters.
-Passwords are hashed with bcrypt; sessions use an HTTP-only cookie and expire
-after seven days. Email addresses are not verified, and there is no password
-reset flow yet. Existing phone-based accounts can be moved to email from the
-sign-in page using the old phone number and password.
+### 2. Frontend (`frontend/`)
 
-When creating an account in a browser that has Aurelia's previous device-local
-data, the app includes that data in the new account. You can also use the
-existing backup export and restore tools.
+```sh
+cd frontend
+cp .env.example .env.local
+# Optional: set BACKEND_URL=http://127.0.0.1:4000
+npm install
+npm run dev
+```
+
+## Production Deployment
+
+- Deploy `backend/` to a Node host (Render, Railway, Fly.io, VPS) with `NODE_ENV=production`, `FRONTEND_ORIGIN`, `MONGODB_URI`, `SESSION_SECRET`, and `BREVO_API_KEY`.
+- Deploy `frontend/` to Vercel with `BACKEND_URL` pointing to your deployed Express backend URL.
