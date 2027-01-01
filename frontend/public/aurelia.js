@@ -1,4 +1,4 @@
-const SESSION='aurelia2027.session', USER='aurelia2027.u.', FIRST='2027-01-01', LAST='2027-12-31';
+const SESSION='aurelia2027.session', USER='aurelia2027.u.', FIRST='2027-01-01', LAST='2027-12-31', APK_URL='https://expo.dev/artifacts/eas/mbxzoGU5F5CPLtxz-VZuwGjpKWJfS8ZrxV1limauRN8.apk';
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const CATS=['Wellness','Movement','Mind','Beauty','Career','Wealth','Home'];
@@ -309,7 +309,7 @@ function gate(){
   ${authMode==='register'&&hasLegacyData?`<label class="import-option"><input type="checkbox" id="import-local-data"> Import existing data from this browser (${legacyData.tasks.length} tasks)</label>`:''}
   <div class="err" id="le" role="alert"></div><button class="cta" type="submit">${authMode==='register'?'Create account':authMode==='reset'?'Reset password':'Sign in'}</button></form>
   <p class="mute" style="margin-top:14px">Your app data is saved to your Aurelia account. Passwords are never stored as plain text.</p></div>
-  <div class="acts" style="justify-content:center;margin-top:16px"><button class="pill" type="button" id="gate-demo">Preview Demo</button><button class="pill" type="button" id="gate-support">Customer Support</button></div>`;
+  <div class="acts" style="justify-content:center;margin-top:16px"><button class="pill" type="button" id="gate-demo">Preview Demo</button><button class="pill" type="button" id="gate-support">Customer Support</button><a class="pill" href="${APK_URL}" target="_blank" rel="noopener noreferrer" download="Aurelia-2027.apk" style="text-decoration:none;display:inline-flex;align-items:center">Download Android App</a></div>`;
   $('#gate-demo').onclick=toggleDemo;
   $('#gate-support').onclick=supportSheet;
   $('#gate').querySelectorAll('[data-auth-mode]').forEach(button=>button.onclick=()=>{authMode=button.dataset.authMode;gate()});
@@ -379,6 +379,7 @@ function profileSheet(){
     openSheet(`<div style="text-align:center">${avatar(S,1)}<h2 style="margin-top:12px">${esc(S.name||'Preview')}</h2><p class="mute">Preview mode · changes are not saved</p></div>
     ${themeSegHtml()}
     <div class="menu-list">
+      <a class="menu-item" href="${APK_URL}" target="_blank" rel="noopener noreferrer" download="Aurelia-2027.apk" style="text-decoration:none">Download Android App (APK)<span>↓</span></a>
       <button class="menu-item" type="button" id="sup">Customer Support<span>›</span></button>
       <button class="menu-item danger" type="button" id="exit-demo">Exit preview mode<span>›</span></button>
       <button class="menu-item" type="button" id="x">Close<span>×</span></button>
@@ -394,6 +395,7 @@ function profileSheet(){
   ${themeSegHtml()}
   <div class="err" id="pe" role="alert"></div><p class="mute" id="pok" style="margin-top:8px;color:var(--gold)"></p><button class="cta" id="ok">Save</button>
   <div class="menu-list">
+    <a class="menu-item" href="${APK_URL}" target="_blank" rel="noopener noreferrer" download="Aurelia-2027.apk" style="text-decoration:none">Download Android App (APK)<span>↓</span></a>
     <button class="menu-item" type="button" id="shr">Share with friends<span>›</span></button>
     <button class="menu-item" type="button" id="sup">Customer Support<span>›</span></button>
     <button class="menu-item" type="button" id="al">Turn on alerts<span>›</span></button>
