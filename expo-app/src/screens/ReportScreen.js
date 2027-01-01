@@ -1,7 +1,74 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { FIRST, add, range, score, streak } from "../aureliaLogic";
+import Svg, { Circle, Rect, Text as SvgText } from "react-native-svg";
+import {
+  FIRST,
+  MON,
+  WD,
+  add,
+  iso,
+  pad,
+  periods,
+  range,
+  score,
+  streak,
+} from "../aureliaLogic";
+import ProgressRing from "../components/ProgressRing";
 import { COLORS, SERIF } from "../theme";
+
+function BarChart({ items }) {
+  const w = 320;
+  const step = w / items.length;
+  return (
+    <Svg width="100%" height={140} viewBox={`0 0 ${w} 150`}>
+      {items.map(([label, pct], i) => {
+        const x = i * step + step * 0.22;
+        const bw = step * 0.56;
+        const bh = pct == null ? 0 : pct * 1.05;
+        return (
+          <React.Fragment key={label}>
+            <Rect
+              x={x}
+              y={18}
+              width={bw}
+              height={105}
+              fill="rgba(217, 189, 134, 0.08)"
+              rx={2}
+            />
+            <Rect
+              x={x}
+              y={123 - bh}
+              width={bw}
+              height={bh}
+              fill={COLORS.gold}
+              rx={2}
+            />
+            {pct != null ? (
+              <SvgText
+                x={x + bw / 2}
+                y={13}
+                textAnchor="middle"
+                fill={COLORS.mute}
+                fontSize={9}
+              >
+                {pct}
+              </SvgText>
+            ) : null}
+            <SvgText
+              x={x + bw / 2}
+              y={140}
+              textAnchor="middle"
+              fill={COLORS.mute}
+              fontSize={9.5}
+            >
+              {label}
+            </SvgText>
+          </React.Fragment>
+        );
+      })}
+    </Svg>
+  );
+}
 
 export default function ReportScreen({ S, todayStr, uptoStr }) {
   const end = uptoStr;
@@ -9,10 +76,53 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
   const st = streak(S, uptoStr, todayStr);
   const open = a.total - a.y - a.n;
   let perfect = 0;
+  const wk = Array.from({ length: 7 }, () => [0, 0]);
   for (let d = FIRST; d <= end; d = add(d, 1)) {
     const s = score(S, d);
     if (s.total && s.y === s.total) perfect++;
+    const w = wk[new Date(`${d}T12:00:00`).getDay()];
+    w[0] += s.y;
+    w[1] += s.total;
   }
+
+  let off = 0;
+  const C = 2 * Math.PI * 46;
+  const arcs = [
+    [a.y, COLORS.gold],
+    [a.n, COLORS.no],
+    [open, COLORS.unmarked],
+  ].map(([v, c], idx) => {
+    const len = a.total ? (C * v) / a.total : 0;
+    const node = (
+      <Circle
+        key={idx}
+        cx={65}
+        cy={65}
+        r={46}
+        fill="none"
+        stroke={c}
+        strokeWidth={16}
+        strokeDasharray={`${len} ${C}`}
+        strokeDashoffset={-off}
+        transform="rotate(-90 65 65)"
+      />
+    );
+    off += len;
+    return node;
+  });
+
+  const partScore = (from, to, p) => {
+    let y = 0;
+    let total = 0;
+    S.tasks
+      .filter((t) => t.part === p)
+      .forEach((t) => {
+        const r = range(S, from, to, t);
+        y += r.y;
+        total += r.total;
+      });
+    return total ? `${y}/${total} · ${Math.round((y * 100) / total)}%` : "–";
+  };
 
   return (
     <View>
@@ -22,10 +132,7 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
           <Text style={styles.heroTitle}>Your progress</Text>
           <Text style={styles.quote}>See how far you have come.</Text>
         </View>
-        <View style={styles.ringBox}>
-          <Text style={styles.ringPct}>{a.pct}%</Text>
-          <Text style={styles.ringLabel}>YEAR RATIO</Text>
-        </View>
+        <ProgressRing done={a.y} total={a.total} label="YEAR RATIO" size={110} />
       </View>
 
       <View style={styles.kpis}>
@@ -43,18 +150,77 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
       </View>
 
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Done and missed</Text>
-        <View style={styles.splitRow}>
-          <Text style={styles.splitItem}>
-            <Text style={{ color: COLORS.gold }}>● </Text>Done {a.y}
-          </Text>
-          <Text style={styles.splitItem}>
-            <Text style={{ color: COLORS.no }}>● </Text>Missed {a.n}
-          </Text>
-          <Text style={styles.splitItem}>
-            <Text style={{ color: COLORS.unmarked }}>● </Text>Unmarked {open}
-          </Text>
+        <Text style={styles.eyebrow}>YOUR SCORE</Text>
+        <Text style={styles.cardTitle}>Day, night, week, month, year</Text>
+        <View style={styles.tblHead}>
+          <Text style={[styles.tblCell, { flex: 1, textAlign: "left" }]}>Period</Text>
+          <Text style={styles.tblCell}>All</Text>
+          <Text style={styles.tblCell}>Day ☀</Text>
+          <Text style={styles.tblCell}>Night ☾</Text>
         </View>
+        {periods(uptoStr, uptoStr).map(([l, from, to]) => {
+          const r = range(S, from, to);
+          return (
+            <View key={l} style={styles.tblRow}>
+              <Text style={[styles.tblVal, { flex: 1, textAlign: "left" }]}>{l}</Text>
+              <Text style={[styles.tblVal, { color: COLORS.gold }]}>
+                {r.total ? `${r.y}/${r.total} · ${r.pct}%` : "–"}
+              </Text>
+              <Text style={styles.tblVal}>{partScore(from, to, "Day")}</Text>
+              <Text style={styles.tblVal}>{partScore(from, to, "Night")}</Text>
+            </View>
+          );
+        })}
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Done and missed</Text>
+        <View style={styles.donutWrap}>
+          <Svg width={120} height={120} viewBox="0 0 130 130">
+            <Circle
+              cx={65}
+              cy={65}
+              r={46}
+              fill="none"
+              stroke="rgba(217, 189, 134, 0.1)"
+              strokeWidth={16}
+            />
+            {arcs}
+          </Svg>
+          <View style={{ gap: 6 }}>
+            <Text style={styles.splitItem}>
+              <Text style={{ color: COLORS.gold }}>● </Text>Done {a.y}
+            </Text>
+            <Text style={styles.splitItem}>
+              <Text style={{ color: COLORS.no }}>● </Text>Missed {a.n}
+            </Text>
+            <Text style={styles.splitItem}>
+              <Text style={{ color: COLORS.unmarked }}>● </Text>Unmarked {open}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Month by month (%)</Text>
+        <BarChart
+          items={MON.map((m, i) => {
+            const s = `2027-${pad(i + 1)}-01`;
+            const e = iso(new Date(2027, i + 1, 0, 12));
+            const r = s > end ? null : range(S, s, e < end ? e : end);
+            return [m.slice(0, 3), r && r.total ? r.pct : null];
+          })}
+        />
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Your best weekdays (%)</Text>
+        <BarChart
+          items={wk.map((w, i) => [
+            WD[i].slice(0, 3),
+            w[1] ? Math.round((w[0] * 100) / w[1]) : null,
+          ])}
+        />
       </View>
 
       <View style={styles.card}>
@@ -119,26 +285,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#cdd3ca",
   },
-  ringBox: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    borderWidth: 2,
-    borderColor: COLORS.gold,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: COLORS.bg,
-  },
-  ringPct: {
-    fontFamily: SERIF,
-    fontSize: 26,
-    color: COLORS.ivory,
-  },
-  ringLabel: {
-    fontSize: 7.5,
-    letterSpacing: 1.8,
-    color: COLORS.mute,
-  },
   kpis: {
     flexDirection: "row",
     gap: 8,
@@ -176,13 +322,37 @@ const styles = StyleSheet.create({
     fontFamily: SERIF,
     fontSize: 21,
     color: COLORS.ivory,
-    marginBottom: 8,
+    marginTop: 4,
+    marginBottom: 10,
   },
-  splitRow: {
+  tblHead: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-    gap: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.line,
+    paddingBottom: 6,
+  },
+  tblCell: {
+    flex: 1.2,
+    textAlign: "right",
+    color: COLORS.mute,
+    fontSize: 11.5,
+  },
+  tblRow: {
+    flexDirection: "row",
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(217, 189, 134, 0.08)",
+  },
+  tblVal: {
+    flex: 1.2,
+    textAlign: "right",
+    color: COLORS.ivory,
+    fontSize: 11.5,
+  },
+  donutWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 20,
   },
   splitItem: {
     color: COLORS.ivory,

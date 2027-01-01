@@ -23,6 +23,7 @@ import {
   thought,
 } from "../aureliaLogic";
 import { COLORS, SERIF } from "../theme";
+import ProgressRing from "../components/ProgressRing";
 
 export default function HomeScreen({
   S,
@@ -65,10 +66,7 @@ export default function HomeScreen({
           <Text style={styles.heroTitle}>{title}</Text>
           <Text style={styles.quote}>“{thought(sel)}”</Text>
         </View>
-        <View style={styles.ringBox}>
-          <Text style={styles.ringPct}>{s.pct}%</Text>
-          <Text style={styles.ringLabel}>COMPLETE</Text>
-        </View>
+        <ProgressRing done={s.y} total={s.total} label="COMPLETE" size={110} />
       </View>
 
       {demo ? (
