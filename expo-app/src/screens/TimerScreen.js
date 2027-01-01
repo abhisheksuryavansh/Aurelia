@@ -28,7 +28,13 @@ const fmtCd = (ms) => {
   return `${h ? `${pad(h)}:` : ""}${pad(m)}:${pad(sec)}`;
 };
 
-export default function TimerScreen() {
+export default function TimerScreen({
+  steps = 0,
+  stepGoal = 10000,
+  stepStatus = "Counting steps continuously today",
+  onChangeGoal,
+  onResetSteps,
+}) {
   const [mode, setMode] = useState("stopwatch");
   const [swRun, setSwRun] = useState(false);
   const [swBase, setSwBase] = useState(0);
@@ -83,6 +89,7 @@ export default function TimerScreen() {
         {[
           ["stopwatch", "Stopwatch"],
           ["countdown", "Countdown"],
+          ["steps", "Steps"],
         ].map(([k, l]) => (
           <TouchableOpacity
             key={k}
@@ -154,7 +161,7 @@ export default function TimerScreen() {
             </View>
           ) : null}
         </>
-      ) : (
+      ) : mode === "countdown" ? (
         <View style={[styles.card, { alignItems: "center" }]}>
           <Text style={styles.eyebrow}>COUNTDOWN</Text>
           <Text style={styles.display}>{fmtCd(cdMs)}</Text>
@@ -242,6 +249,59 @@ export default function TimerScreen() {
               <Text style={styles.pillText}>RESET</Text>
             </TouchableOpacity>
           </View>
+        </View>
+      ) : (
+        <View style={[styles.card, { alignItems: "center" }]}>
+          <Text style={styles.eyebrow}>DAILY STEP COUNTER</Text>
+          <Text style={styles.display}>{steps.toLocaleString()}</Text>
+          <Text style={styles.mute}>
+            {Math.min(100, Math.round((steps * 100) / stepGoal))}% of{" "}
+            {stepGoal.toLocaleString()} steps goal
+          </Text>
+          <View style={[styles.bar, { marginTop: 12 }]}>
+            <View
+              style={[
+                styles.barFill,
+                { width: `${Math.min(100, (steps * 100) / stepGoal)}%` },
+              ]}
+            />
+          </View>
+
+          <View style={styles.stepStats}>
+            <View style={styles.statBox}>
+              <Text style={styles.statVal}>{(steps * 0.00076).toFixed(2)}</Text>
+              <Text style={styles.statLbl}>KM</Text>
+            </View>
+            <View style={styles.statBox}>
+              <Text style={styles.statVal}>{Math.round(steps * 0.04)}</Text>
+              <Text style={styles.statLbl}>KCAL</Text>
+            </View>
+          </View>
+
+          <View style={[styles.chips, { marginTop: 14 }]}>
+            {[5000, 8000, 10000, 12000].map((g) => (
+              <TouchableOpacity
+                key={g}
+                style={[styles.chip, stepGoal === g && styles.chipOn]}
+                onPress={() => onChangeGoal?.(g)}
+              >
+                <Text style={[styles.chipText, stepGoal === g && styles.chipTextOn]}>
+                  {g / 1000}k
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          <Text style={[styles.mute, { marginTop: 12, textAlign: "center" }]}>
+            {stepStatus}
+          </Text>
+
+          <TouchableOpacity
+            style={[styles.pill, { marginTop: 12 }]}
+            onPress={onResetSteps}
+          >
+            <Text style={styles.pillText}>RESET TODAY</Text>
+          </TouchableOpacity>
         </View>
       )}
     </View>
@@ -394,5 +454,32 @@ const styles = StyleSheet.create({
   mute: {
     color: COLORS.mute,
     fontSize: 13.5,
+  },
+  stepStats: {
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 16,
+    width: "100%",
+    maxWidth: 260,
+  },
+  statBox: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    borderRadius: 6,
+    paddingVertical: 10,
+    alignItems: "center",
+    backgroundColor: COLORS.bg,
+  },
+  statVal: {
+    fontFamily: SERIF,
+    fontSize: 22,
+    color: COLORS.gold,
+  },
+  statLbl: {
+    fontSize: 9.5,
+    letterSpacing: 1.8,
+    color: COLORS.mute,
+    marginTop: 2,
   },
 });

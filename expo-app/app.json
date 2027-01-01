@@ -18,6 +18,9 @@
     },
     "android": {
       "package": "com.aurelia.habittracker",
+      "permissions": [
+        "android.permission.ACTIVITY_RECOGNITION"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#0b1612"

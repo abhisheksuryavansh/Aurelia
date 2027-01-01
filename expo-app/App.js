@@ -2,12 +2,15 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Modal,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { Pedometer } from "expo-sensors";
 import { StatusBar } from "expo-status-bar";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import {
@@ -105,6 +108,79 @@ function AureliaMain() {
   const [editingTask, setEditingTask] = useState(null);
   const [thoughtOpen, setThoughtOpen] = useState(false);
   const [shownOn, setShownOn] = useState("");
+
+  const [steps, setSteps] = useState(0);
+  const [stepGoal, setStepGoal] = useState(10000);
+  const [stepStatus, setStepStatus] = useState("Checking sensor...");
+  const baseStepsRef = useRef(0);
+  const lastWatchRef = useRef(0);
+  const realDay = iso(new Date());
+  const stepKey = `aurelia.steps.${realDay}`;
+
+  useEffect(() => {
+    let sub = null;
+    let active = true;
+
+    (async () => {
+      try {
+        const saved = await AsyncStorage.getItem(stepKey);
+        const savedGoal = await AsyncStorage.getItem("aurelia.steps.goal");
+        if (active && savedGoal) {
+          const g = parseInt(savedGoal, 10);
+          if (g > 0) setStepGoal(g);
+        }
+        const initial = saved ? parseInt(saved, 10) || 0 : 0;
+        baseStepsRef.current = initial;
+        if (active) setSteps(initial);
+
+        const available = await Pedometer.isAvailableAsync();
+        if (!available) {
+          if (active) setStepStatus("Step sensor unavailable on this device");
+          return;
+        }
+
+        const perm = await Pedometer.requestPermissionsAsync();
+        if (!perm.granted) {
+          if (active) setStepStatus("Motion permission needed to count steps");
+          return;
+        }
+
+        if (Platform.OS === "ios") {
+          try {
+            const start = new Date();
+            start.setHours(0, 0, 0, 0);
+            const past = await Pedometer.getStepCountAsync(start, new Date());
+            if (active && past && typeof past.steps === "number") {
+              const best = Math.max(initial, past.steps);
+              baseStepsRef.current = best;
+              setSteps(best);
+              AsyncStorage.setItem(stepKey, String(best)).catch(() => {});
+            }
+          } catch {}
+        }
+
+        if (active) setStepStatus("Counting steps continuously today");
+        lastWatchRef.current = 0;
+        sub = Pedometer.watchStepCount((res) => {
+          const delta = Math.max(0, (res?.steps || 0) - lastWatchRef.current);
+          lastWatchRef.current = res?.steps || 0;
+          if (delta > 0) {
+            baseStepsRef.current += delta;
+            const total = baseStepsRef.current;
+            setSteps(total);
+            AsyncStorage.setItem(stepKey, String(total)).catch(() => {});
+          }
+        });
+      } catch {
+        if (active) setStepStatus("Step sensor unavailable");
+      }
+    })();
+
+    return () => {
+      active = false;
+      if (sub) sub.remove();
+    };
+  }, [stepKey]);
 
   const saveTimer = useRef(null);
 
@@ -330,7 +406,23 @@ function AureliaMain() {
           <ReportScreen S={S} todayStr={todayStr} uptoStr={uptoStr} />
         ) : null}
 
-        {tab === "timer" ? <TimerScreen /> : null}
+        {tab === "timer" ? (
+          <TimerScreen
+            steps={steps}
+            stepGoal={stepGoal}
+            stepStatus={stepStatus}
+            onChangeGoal={(g) => {
+              setStepGoal(g);
+              AsyncStorage.setItem("aurelia.steps.goal", String(g)).catch(() => {});
+            }}
+            onResetSteps={() => {
+              baseStepsRef.current = 0;
+              lastWatchRef.current = 0;
+              setSteps(0);
+              AsyncStorage.setItem(stepKey, "0").catch(() => {});
+            }}
+          />
+        ) : null}
       </ScrollView>
 
       <View style={[styles.navWrap, { bottom: Math.max(14, insets.bottom + 8) }]}>
