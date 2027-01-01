@@ -157,14 +157,93 @@ const NAV_ICONS={
   insights:'<path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/>',
   timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/>'
 };
+const SIDE_ICONS={
+  dl:'<path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  support:'<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  alert:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'
+};
+function toastMsg(msg){
+  $('.alert')?.remove();const a=document.createElement('div');a.className='alert';a.setAttribute('role','status');
+  a.innerHTML=`<div>${esc(msg)}</div><button>OK</button>`;a.lastChild.onclick=()=>a.remove();document.body.append(a);
+}
+async function shareApp(okEl,errEl){
+  const url=location.origin,msg='Track your daily rituals, habits, and 2027 goals with Aurelia 2027.';
+  if(okEl)okEl.textContent='';if(errEl)errEl.textContent='';
+  if(navigator.share){
+    try{await navigator.share({title:'Aurelia 2027',text:msg,url});if(okEl)okEl.textContent='Thanks for sharing Aurelia 2027!';else toastMsg('Thanks for sharing Aurelia 2027!');return}
+    catch(e){if(e&&e.name==='AbortError')return}
+  }
+  try{await navigator.clipboard.writeText(url);const m='App link copied! Share it with your friends.';if(okEl)okEl.textContent=m;else toastMsg(m)}
+  catch(e){
+    const ta=document.createElement('textarea');ta.value=url;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();
+    const copied=document.execCommand('copy');ta.remove();
+    if(copied){const m='App link copied! Share it with your friends.';if(okEl)okEl.textContent=m;else toastMsg(m)}
+    else if(errEl)errEl.textContent='Share this link: '+url;else toastMsg('Share this link: '+url);
+  }
+}
+async function signOutUser(button,errEl){
+  if(button)button.disabled=true;
+  await flushSave();
+  if(saveFailed&&!confirm('Some changes could not be saved. Sign out anyway?')){if(button)button.disabled=false;return}
+  try{
+    const response=await fetch('/api/auth/logout',{method:'POST'});
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.error||'Sign-out failed.');
+    user='';S=blank();shownOn='';saveVersion++;$('.alert')?.remove();close();render();
+  }catch(error){
+    const m=error.message||'Could not sign out. Please try again.';
+    if(errEl)errEl.textContent=m;else toastMsg(m);
+    if(button)button.disabled=false;
+  }
+}
+function renderSide(){
+  const sp=$('#side-panel'),sd=$('#side-dock');if(!sp||!sd)return;
+  const cur=getTheme(),isBright=cur==='bright';
+  const navItems=[['today','Home'],['journal','Tasks'],['year','Year'],['insights','Report'],['timer','Timer']];
+  sp.innerHTML=`
+    <button class="side-user" type="button" data-side="profile">
+      ${avatar(S)}
+      <span class="side-user-info"><b>${esc(S.name||(demo?'Preview':'Aurelia User'))}</b><small>${esc(demo?'Preview mode':user)}</small></span>
+    </button>
+    <div class="side-sec">Menu</div>
+    <div class="side-nav">${navItems.map(([k,l])=>`<button type="button" data-tab="${k}" class="side-btn ${tab===k?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[k]}</svg><span>${l}</span></button>`).join('')}</div>
+    <div class="side-sec">Theme</div>
+    <div class="theme-seg" role="group" aria-label="Theme">
+      <button type="button" data-set-theme="dark" class="${cur==='dark'?'on':''}">${MOON_SVG}<span>Dark</span></button>
+      <button type="button" data-set-theme="bright" class="${cur==='bright'?'on':''}">${SUN_SVG}<span>Light</span></button>
+    </div>
+    <div class="side-sec">Options</div>
+    <div class="side-opts">
+      <a class="side-btn dl" href="${APK_URL}" target="_blank" rel="noopener noreferrer" download="Aurelia-2027.apk"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.dl}</svg><span>Download My App</span></a>
+      <button type="button" class="side-btn" data-side="profile"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.user}</svg><span>Edit Profile</span></button>
+      <button type="button" class="side-btn" data-side="share"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.share}</svg><span>Share with friends</span></button>
+      <button type="button" class="side-btn" data-side="support"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.support}</svg><span>Customer Support</span></button>
+      ${demo?'':`<button type="button" class="side-btn" data-side="alerts"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.alert}</svg><span>Turn on alerts</span></button>`}
+      <button type="button" class="side-btn danger" data-side="${demo?'exit-demo':'signout'}"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.out}</svg><span>${demo?'Exit preview':'Sign out'}</span></button>
+    </div>`;
+  sd.innerHTML=`
+    <a class="dock-btn" href="${APK_URL}" target="_blank" rel="noopener noreferrer" download="Aurelia-2027.apk" aria-label="Download My App" title="Download My App"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.dl}</svg></a>
+    <button type="button" class="dock-btn" data-set-theme="${isBright?'dark':'bright'}" aria-label="Switch theme" title="${isBright?'Dark mode':'Light mode'}">${isBright?MOON_SVG:SUN_SVG}</button>
+    <button type="button" class="dock-btn" data-side="share" aria-label="Share with friends" title="Share"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.share}</svg></button>
+    <button type="button" class="dock-btn" data-side="support" aria-label="Customer Support" title="Support"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.support}</svg></button>
+    ${demo?'':`<button type="button" class="dock-btn" data-side="alerts" aria-label="Turn on alerts" title="Alerts"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.alert}</svg></button>`}
+    <button type="button" class="dock-btn danger" data-side="${demo?'exit-demo':'signout'}" aria-label="${demo?'Exit preview':'Sign out'}" title="${demo?'Exit preview':'Sign out'}"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.out}</svg></button>`;
+}
 function render(){
   const out=!user&&!demo;$('#gate').hidden=!out;$('#app').hidden=out;$('#nav').style.display=out?'none':'';
+  document.body.classList.toggle('in-app',!out);
+  if($('#side-panel'))$('#side-panel').hidden=out;
+  if($('#side-dock'))$('#side-dock').hidden=out;
   if(out)return gate();
   $('#view').innerHTML={today:todayView,journal:journalView,timer:timerView,year:yearView,insights:insightsView}[tab]();
   if(tab==='timer')bindTimer();
   const th=tab==='journal'&&$('#view .scroll');
   if(th&&today().startsWith('2027-'+pad(month+1))){const c=th.querySelectorAll('th')[+today().slice(8)];th.scrollLeft=Math.max(0,c.offsetLeft-th.clientWidth+80)}
   $('#who').innerHTML=avatar(S);$('#who').setAttribute('aria-label',S.name||'Profile');$('#who').setAttribute('title',S.name||'Profile');
+  renderSide();
   $('#nav').innerHTML=[['today','Home'],['journal','Tasks'],['year','Year'],['insights','Report'],['timer','Timer']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[k]}</svg></button>`).join('');
 }
 const T={mode:'stopwatch',swRun:false,swStart:0,swBase:0,laps:[],cdRun:false,cdEnd:0,cdTotal:25*60000,cdLeft:25*60000};
@@ -404,38 +483,11 @@ function profileSheet(){
     <button class="menu-item" type="button" id="x">Close<span>×</span></button>
   </div>`);
   bindThemeSeg();
-  $('#shr').onclick=async()=>{
-    const url=location.origin,msg='Track your daily rituals, habits, and 2027 goals with Aurelia 2027.';
-    const ok=$('#pok'),err=$('#pe');if(ok)ok.textContent='';if(err)err.textContent='';
-    if(navigator.share){
-      try{await navigator.share({title:'Aurelia 2027',text:msg,url});if(ok)ok.textContent='Thanks for sharing Aurelia 2027!';return}
-      catch(e){if(e&&e.name==='AbortError')return}
-    }
-    try{await navigator.clipboard.writeText(url);if(ok)ok.textContent='App link copied! Share it with your friends.'}
-    catch(e){
-      const ta=document.createElement('textarea');ta.value=url;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();
-      const copied=document.execCommand('copy');ta.remove();
-      if(copied&&ok)ok.textContent='App link copied! Share it with your friends.';
-      else if(err)err.textContent='Share this link: '+url;
-    }
-  };
+  $('#shr').onclick=()=>shareApp($('#pok'),$('#pe'));
   $('#sup').onclick=supportSheet;
   $('#ok').onclick=()=>{S.name=$('#pn').value.trim();save();close();render()};
   $('#al').onclick=askAlerts;
-  $('#out').onclick=async()=>{
-    const button=$('#out');button.disabled=true;
-    await flushSave();
-    if(saveFailed&&!confirm('Some changes could not be saved. Sign out anyway?')){button.disabled=false;return}
-    try{
-      const response=await fetch('/api/auth/logout',{method:'POST'});
-      const result=await response.json();
-      if(!response.ok)throw new Error(result.error||'Sign-out failed.');
-      user='';S=blank();shownOn='';saveVersion++;$('.alert')?.remove();close();render();
-    }catch(error){
-      const message=$('#pe');if(message)message.textContent=error.message||'Could not sign out. Please try again.';
-      button.disabled=false;
-    }
-  };
+  $('#out').onclick=()=>signOutUser($('#out'),$('#pe'));
   $('#x').onclick=close;
 }
 function supportSheet(){
@@ -579,6 +631,19 @@ document.addEventListener('click',e=>{
   if(e.target.id==='veil')return close();
   const nb=e.target.closest('[data-tab]');if(nb){tab=nb.dataset.tab;render();scrollTo(0,0);return}
   if(e.target.closest('#who'))return profileSheet();
+  const thBtn=e.target.closest('#side-panel [data-set-theme], #side-dock [data-set-theme]');
+  if(thBtn){applyTheme(thBtn.dataset.setTheme);render();return}
+  const sb=e.target.closest('[data-side]');
+  if(sb){
+    const sa=sb.dataset.side;
+    if(sa==='profile')return profileSheet();
+    if(sa==='share')return shareApp();
+    if(sa==='support')return supportSheet();
+    if(sa==='alerts'){askAlerts().then(()=>toastMsg('Alert permission checked.'));return}
+    if(sa==='exit-demo')return toggleDemo();
+    if(sa==='signout')return signOutUser(sb);
+    return;
+  }
   const b=e.target.closest('[data-a]');if(!b)return;const{a,id,d,i}=b.dataset,t=S.tasks.find(x=>x.id===id);
   if(a==='y'||a==='n'){const v=a==='y'?1:-1;setMark(sel,id,mark(sel,t)===v?0:v)}
   else if(a==='cell'){const m=mark(d,t),x=b.closest('.scroll').scrollLeft;setMark(d,id,m===0?1:m===1?-1:0);$('#view .scroll').scrollLeft=x}

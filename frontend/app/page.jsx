@@ -4,6 +4,8 @@ export default function Home() {
   return (
     <>
       <div className="gate" id="gate" hidden />
+      <aside className="side-panel" id="side-panel" aria-label="Side options" />
+      <aside className="side-dock" id="side-dock" aria-label="Quick side options" />
       <div className="wrap" id="app">
         <header>
           <button className="pill" id="who" type="button">
