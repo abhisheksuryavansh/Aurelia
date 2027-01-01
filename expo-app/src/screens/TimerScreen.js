@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import { pad } from "../aureliaLogic";
-import { COLORS, SERIF } from "../theme";
+import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF } from "../theme";
 
 const fmtSw = (ms) => {
   const t = Math.max(0, Math.floor(ms / 10));
@@ -364,14 +364,16 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.line,
-    borderRadius: 6,
-    padding: 20,
+    borderTopColor: COLORS.lineBright,
+    borderRadius: 10,
+    padding: 22,
     marginTop: 14,
+    ...LUXURY_SHADOW,
   },
   display: {
     fontFamily: SERIF,
-    fontSize: 52,
-    color: COLORS.ivory,
+    fontSize: 54,
+    color: COLORS.goldLight,
     marginVertical: 14,
     fontVariant: ["tabular-nums"],
   },
@@ -417,16 +419,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   ctaSmall: {
-    backgroundColor: COLORS.gold,
-    borderRadius: 4,
+    backgroundColor: COLORS.goldLight,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: COLORS.goldBright,
     paddingVertical: 12,
     paddingHorizontal: 26,
+    ...GOLD_GLOW,
   },
   ctaText: {
     color: COLORS.darkText,
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 2.2,
+    fontSize: 11.5,
+    fontWeight: "700",
+    letterSpacing: 2.6,
   },
   pill: {
     borderWidth: 1,

@@ -14,7 +14,7 @@ import {
   streak,
 } from "../aureliaLogic";
 import ProgressRing from "../components/ProgressRing";
-import { COLORS, SERIF } from "../theme";
+import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF } from "../theme";
 
 function BarChart({ items }) {
   const w = 320;
@@ -126,13 +126,15 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
 
   return (
     <View>
-      <View style={styles.hero}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.eyebrow}>REPORT</Text>
-          <Text style={styles.heroTitle}>Your progress</Text>
-          <Text style={styles.quote}>See how far you have come.</Text>
+      <View style={styles.heroOuter}>
+        <View style={styles.hero}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.eyebrow}>REPORT</Text>
+            <Text style={styles.heroTitle}>Your progress</Text>
+            <Text style={styles.quote}>See how far you have come.</Text>
+          </View>
+          <ProgressRing done={a.y} total={a.total} label="YEAR RATIO" size={114} />
         </View>
-        <ProgressRing done={a.y} total={a.total} label="YEAR RATIO" size={110} />
       </View>
 
       <View style={styles.kpis}>
@@ -257,21 +259,29 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
 }
 
 const styles = StyleSheet.create({
+  heroOuter: {
+    marginTop: 14,
+    padding: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.lineBright,
+    backgroundColor: COLORS.bg,
+    ...LUXURY_SHADOW,
+  },
   hero: {
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    padding: 20,
+    padding: 18,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: COLORS.line,
     backgroundColor: COLORS.card2,
-    marginTop: 12,
   },
   eyebrow: {
-    fontSize: 10,
-    letterSpacing: 3,
-    color: COLORS.gold,
+    fontSize: 9.5,
+    letterSpacing: 3.2,
+    color: COLORS.goldLight,
   },
   heroTitle: {
     fontFamily: SERIF,
@@ -282,41 +292,45 @@ const styles = StyleSheet.create({
   quote: {
     fontFamily: SERIF,
     fontStyle: "italic",
-    fontSize: 15,
-    color: "#cdd3ca",
+    fontSize: 14.5,
+    color: "#ced6cb",
   },
   kpis: {
     flexDirection: "row",
     gap: 8,
-    marginTop: 12,
+    marginTop: 14,
   },
   kpiCard: {
     flex: 1,
     borderWidth: 1,
     borderColor: COLORS.line,
-    borderRadius: 6,
-    paddingVertical: 12,
+    borderTopColor: COLORS.lineBright,
+    borderRadius: 8,
+    paddingVertical: 13,
     alignItems: "center",
     backgroundColor: COLORS.card,
+    ...LUXURY_SHADOW,
   },
   kpiVal: {
     fontFamily: SERIF,
     fontSize: 24,
-    color: COLORS.gold,
+    color: COLORS.goldLight,
   },
   kpiLbl: {
-    fontSize: 9.5,
-    letterSpacing: 1.6,
+    fontSize: 9,
+    letterSpacing: 1.8,
     textTransform: "uppercase",
     color: COLORS.mute,
+    marginTop: 2,
   },
   card: {
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.line,
-    borderRadius: 6,
+    borderRadius: 8,
     padding: 16,
     marginTop: 12,
+    ...LUXURY_SHADOW,
   },
   cardTitle: {
     fontFamily: SERIF,

@@ -22,7 +22,7 @@ import {
   score,
   thought,
 } from "../aureliaLogic";
-import { COLORS, SERIF } from "../theme";
+import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF } from "../theme";
 import ProgressRing from "../components/ProgressRing";
 
 export default function HomeScreen({
@@ -57,16 +57,18 @@ export default function HomeScreen({
 
   return (
     <View>
-      <View style={styles.hero}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.eyebrow}>
-            {hello}
-            {S.name ? `, ${S.name}` : ""}
-          </Text>
-          <Text style={styles.heroTitle}>{title}</Text>
-          <Text style={styles.quote}>“{thought(sel)}”</Text>
+      <View style={styles.heroOuter}>
+        <View style={styles.hero}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.eyebrow}>
+              {hello}
+              {S.name ? `, ${S.name}` : ""}
+            </Text>
+            <Text style={styles.heroTitle}>{title}</Text>
+            <Text style={styles.quote}>“{thought(sel)}”</Text>
+          </View>
+          <ProgressRing done={s.y} total={s.total} label="COMPLETE" size={114} />
         </View>
-        <ProgressRing done={s.y} total={s.total} label="COMPLETE" size={110} />
       </View>
 
       {demo ? (
@@ -199,22 +201,30 @@ export default function HomeScreen({
 }
 
 const styles = StyleSheet.create({
+  heroOuter: {
+    marginTop: 14,
+    padding: 4,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.lineBright,
+    backgroundColor: COLORS.bg,
+    ...LUXURY_SHADOW,
+  },
   hero: {
     flexDirection: "row",
     alignItems: "center",
     gap: 14,
-    padding: 20,
+    padding: 18,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: COLORS.line,
     backgroundColor: COLORS.card2,
-    marginTop: 12,
   },
   eyebrow: {
-    fontSize: 10,
-    letterSpacing: 3,
+    fontSize: 9.5,
+    letterSpacing: 3.2,
     textTransform: "uppercase",
-    color: COLORS.gold,
+    color: COLORS.goldLight,
   },
   heroTitle: {
     fontFamily: SERIF,
@@ -225,28 +235,9 @@ const styles = StyleSheet.create({
   quote: {
     fontFamily: SERIF,
     fontStyle: "italic",
-    fontSize: 15,
-    color: "#cdd3ca",
-  },
-  ringBox: {
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    borderWidth: 2,
-    borderColor: COLORS.gold,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: COLORS.bg,
-  },
-  ringPct: {
-    fontFamily: SERIF,
-    fontSize: 26,
-    color: COLORS.ivory,
-  },
-  ringLabel: {
-    fontSize: 8,
-    letterSpacing: 2,
-    color: COLORS.mute,
+    fontSize: 14.5,
+    color: "#ced6cb",
+    lineHeight: 20,
   },
   note: {
     marginTop: 12,
@@ -254,52 +245,56 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.line,
     borderLeftWidth: 3,
-    borderLeftColor: COLORS.gold,
+    borderLeftColor: COLORS.goldLight,
     backgroundColor: COLORS.card,
+    borderRadius: 6,
   },
   noteText: {
     color: COLORS.ivory,
     fontSize: 13.5,
   },
   link: {
-    color: COLORS.gold,
+    color: COLORS.goldLight,
     textDecorationLine: "underline",
   },
   kpis: {
     flexDirection: "row",
     gap: 8,
-    marginTop: 12,
+    marginTop: 14,
   },
   kpiCard: {
     flex: 1,
     borderWidth: 1,
     borderColor: COLORS.line,
-    borderRadius: 6,
-    paddingVertical: 12,
+    borderTopColor: COLORS.lineBright,
+    borderRadius: 8,
+    paddingVertical: 13,
     alignItems: "center",
     backgroundColor: COLORS.card,
+    ...LUXURY_SHADOW,
   },
   kpiVal: {
     fontFamily: SERIF,
     fontSize: 24,
-    color: COLORS.gold,
+    color: COLORS.goldLight,
   },
   kpiLbl: {
-    fontSize: 9.5,
-    letterSpacing: 1.8,
+    fontSize: 9,
+    letterSpacing: 2,
     textTransform: "uppercase",
     color: COLORS.mute,
+    marginTop: 2,
   },
   strip: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginTop: 20,
-    marginBottom: 4,
+    marginTop: 22,
+    marginBottom: 6,
   },
   stripTitle: {
     fontFamily: SERIF,
-    fontSize: 22,
+    fontSize: 23,
     color: COLORS.ivory,
   },
   arrow: {
@@ -307,12 +302,13 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: COLORS.line,
+    borderColor: COLORS.lineBright,
+    backgroundColor: COLORS.card,
     alignItems: "center",
     justifyContent: "center",
   },
   arrowText: {
-    color: COLORS.gold,
+    color: COLORS.goldLight,
     fontSize: 22,
     lineHeight: 24,
   },
@@ -320,9 +316,10 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.card,
     borderWidth: 1,
     borderColor: COLORS.line,
-    borderRadius: 6,
+    borderRadius: 8,
     padding: 16,
     marginTop: 10,
+    ...LUXURY_SHADOW,
   },
   cardTitle: {
     fontFamily: SERIF,
@@ -333,7 +330,7 @@ const styles = StyleSheet.create({
   },
   mute: {
     color: COLORS.mute,
-    fontSize: 13,
+    fontSize: 12.5,
   },
   starters: {
     flexDirection: "row",
@@ -344,46 +341,48 @@ const styles = StyleSheet.create({
   },
   pill: {
     borderWidth: 1,
-    borderColor: COLORS.line,
+    borderColor: COLORS.lineBright,
     borderRadius: 30,
     paddingHorizontal: 14,
     paddingVertical: 7,
+    backgroundColor: COLORS.card2,
   },
   pillText: {
-    color: COLORS.gold,
+    color: COLORS.goldLight,
     fontSize: 11,
-    letterSpacing: 1.2,
+    letterSpacing: 1.3,
   },
   taskRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
-    padding: 12,
+    gap: 11,
+    padding: 13,
   },
   taskDone: {
-    borderColor: COLORS.gold2,
-    backgroundColor: "#202b1e",
+    borderColor: COLORS.lineBright,
+    backgroundColor: "#142318",
   },
   taskMiss: {
-    borderColor: "rgba(164, 82, 92, 0.5)",
+    borderColor: "rgba(164, 82, 92, 0.55)",
   },
   seal: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: COLORS.gold2,
+    borderColor: COLORS.lineBright,
+    backgroundColor: COLORS.bg,
     alignItems: "center",
     justifyContent: "center",
   },
   sealText: {
     fontFamily: SERIF,
     fontSize: 18,
-    color: COLORS.gold,
+    color: COLORS.goldLight,
   },
   taskName: {
     fontFamily: SERIF,
-    fontSize: 19,
+    fontSize: 19.5,
     color: COLORS.ivory,
   },
   taskSub: {
@@ -397,12 +396,14 @@ const styles = StyleSheet.create({
     borderRadius: 19,
     borderWidth: 1,
     borderColor: "rgba(217, 189, 134, 0.35)",
+    backgroundColor: COLORS.bg,
     alignItems: "center",
     justifyContent: "center",
   },
   mkYes: {
-    backgroundColor: COLORS.gold,
-    borderColor: COLORS.gold,
+    backgroundColor: COLORS.goldLight,
+    borderColor: COLORS.goldBright,
+    ...GOLD_GLOW,
   },
   mkNo: {
     backgroundColor: COLORS.no,
@@ -413,17 +414,20 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   cta: {
-    backgroundColor: COLORS.gold,
-    borderRadius: 4,
-    paddingVertical: 14,
+    backgroundColor: COLORS.goldLight,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: COLORS.goldBright,
+    paddingVertical: 15,
     alignItems: "center",
     marginTop: 14,
+    ...GOLD_GLOW,
   },
   ctaText: {
     color: COLORS.darkText,
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 2.6,
+    fontSize: 11.5,
+    fontWeight: "700",
+    letterSpacing: 3,
   },
   textarea: {
     minHeight: 88,

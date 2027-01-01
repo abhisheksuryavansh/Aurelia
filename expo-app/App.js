@@ -41,7 +41,7 @@ import ReportScreen from "./src/screens/ReportScreen";
 import TasksScreen from "./src/screens/TasksScreen";
 import TimerScreen from "./src/screens/TimerScreen";
 import YearScreen from "./src/screens/YearScreen";
-import { COLORS, SERIF } from "./src/theme";
+import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF } from "./src/theme";
 
 const TABS = [
   { key: "today", label: "Home" },
@@ -533,44 +533,47 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.line,
+    backgroundColor: "#08120e",
   },
   logo: {
     fontFamily: SERIF,
-    fontSize: 20,
-    letterSpacing: 8,
-    color: COLORS.gold,
+    fontSize: 21,
+    letterSpacing: 8.5,
+    color: COLORS.goldLight,
   },
   subLogo: {
-    fontSize: 8.5,
-    letterSpacing: 4,
+    fontSize: 8,
+    letterSpacing: 4.2,
     color: COLORS.mute,
     marginTop: 2,
   },
   whoBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 9,
     borderWidth: 1,
-    borderColor: COLORS.line,
+    borderColor: COLORS.lineBright,
+    backgroundColor: COLORS.card,
     borderRadius: 40,
     paddingVertical: 4,
     paddingLeft: 4,
     paddingRight: 14,
-    maxWidth: 170,
+    maxWidth: 175,
+    ...LUXURY_SHADOW,
   },
   whoText: {
-    color: COLORS.gold,
-    fontSize: 11,
-    letterSpacing: 1.8,
+    color: COLORS.goldLight,
+    fontSize: 10.5,
+    letterSpacing: 1.9,
     textTransform: "uppercase",
   },
   scrollContent: {
     paddingHorizontal: 16,
-    paddingBottom: 100,
+    paddingBottom: 108,
   },
   navWrap: {
     position: "absolute",
@@ -582,13 +585,14 @@ const styles = StyleSheet.create({
   },
   nav: {
     flexDirection: "row",
-    width: "92%",
-    maxWidth: 420,
-    backgroundColor: "#08110ef2",
+    width: "90%",
+    maxWidth: 400,
+    backgroundColor: "rgba(8, 17, 13, 0.96)",
     borderWidth: 1,
-    borderColor: COLORS.line,
+    borderColor: COLORS.lineBright,
     borderRadius: 50,
     padding: 6,
+    ...LUXURY_SHADOW,
   },
   navBtn: {
     flex: 1,
@@ -598,7 +602,8 @@ const styles = StyleSheet.create({
     borderRadius: 40,
   },
   navBtnOn: {
-    backgroundColor: COLORS.gold,
+    backgroundColor: COLORS.goldLight,
+    ...GOLD_GLOW,
   },
   splash: {
     flex: 1,
