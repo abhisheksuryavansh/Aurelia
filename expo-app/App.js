@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Modal,
   Platform,
   ScrollView,
@@ -19,6 +20,7 @@ import {
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
 import { apiFetch, saveToken } from "./src/api";
+import { syncTaskReminders } from "./src/reminders";
 import {
   LAST,
   STARTERS,
@@ -181,6 +183,38 @@ function AureliaMain() {
       if (sub) sub.remove();
     };
   }, [stepKey]);
+
+  const sentRemindersRef = useRef(new Set());
+
+  useEffect(() => {
+    if (demo || !userEmail) return;
+    syncTaskReminders(S.tasks);
+  }, [S.tasks, demo, userEmail]);
+
+  useEffect(() => {
+    if (demo || !userEmail) return;
+    const id = setInterval(() => {
+      const now = new Date();
+      const d = iso(now);
+      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const due = S.tasks.filter(
+        (t) =>
+          t.time &&
+          t.time === hhmm &&
+          !(S.marks[d] || {})[t.id] &&
+          !sentRemindersRef.current.has(`${d}-${t.id}-${t.time}`),
+      );
+      if (due.length) {
+        due.forEach((t) => sentRemindersRef.current.add(`${d}-${t.id}-${t.time}`));
+        const msg =
+          due.length === 1
+            ? `${due[0].name} is due now. Complete it and mark it in Aurelia!`
+            : `${due.length} tasks are due now: ${due.map((t) => t.name).join(", ")}`;
+        Alert.alert("Aurelia Reminder", msg);
+      }
+    }, 20000);
+    return () => clearInterval(id);
+  }, [S.tasks, S.marks, demo, userEmail]);
 
   const saveTimer = useRef(null);
 
@@ -537,7 +571,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.line,
-    backgroundColor: "#08120e",
+    backgroundColor: "#0e1008",
   },
   logo: {
     fontFamily: SERIF,
@@ -587,7 +621,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     width: "90%",
     maxWidth: 400,
-    backgroundColor: "rgba(8, 17, 13, 0.96)",
+    backgroundColor: "rgba(16, 19, 10, 0.96)",
     borderWidth: 1,
     borderColor: COLORS.lineBright,
     borderRadius: 50,

@@ -319,7 +319,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.line,
     borderRadius: 4,
-    backgroundColor: "#0d1a15",
+    backgroundColor: "#1b1f12",
   },
   menuText: {
     color: COLORS.ivory,

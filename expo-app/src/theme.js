@@ -1,23 +1,23 @@
 import { Platform } from "react-native";
 
 export const COLORS = {
-  bg: "#060e0b",
-  card: "#0c1813",
-  card2: "#10211a",
-  cardHighlight: "#142920",
-  gold: "#d9bd86",
-  goldLight: "#f4e2b8",
-  goldBright: "#faecc7",
-  gold2: "#9e7b40",
-  ivory: "#f6f0e4",
-  mute: "#8c9c92",
-  line: "rgba(217, 189, 134, 0.24)",
-  lineSoft: "rgba(217, 189, 134, 0.12)",
-  lineBright: "rgba(244, 226, 184, 0.45)",
-  no: "#a4525c",
-  err: "#e79aa3",
-  darkText: "#0d1a14",
-  unmarked: "#34483e",
+  bg: "#0b0d06",
+  card: "#14170d",
+  card2: "#1b1f12",
+  cardHighlight: "#222816",
+  gold: "#d9f44a",
+  goldLight: "#e3f76c",
+  goldBright: "#eefc94",
+  gold2: "#9db52a",
+  ivory: "#f5f7ee",
+  mute: "#8d947b",
+  line: "rgba(217, 244, 74, 0.18)",
+  lineSoft: "rgba(217, 244, 74, 0.1)",
+  lineBright: "rgba(217, 244, 74, 0.45)",
+  no: "#d96b6b",
+  err: "#f29494",
+  darkText: "#0d0f08",
+  unmarked: "#3b422a",
 };
 
 export const SERIF = Platform.select({
@@ -35,9 +35,9 @@ export const LUXURY_SHADOW = {
 };
 
 export const GOLD_GLOW = {
-  shadowColor: "#d9bd86",
+  shadowColor: "#d9f44a",
   shadowOffset: { width: 0, height: 4 },
-  shadowOpacity: 0.22,
+  shadowOpacity: 0.24,
   shadowRadius: 12,
   elevation: 6,
 };

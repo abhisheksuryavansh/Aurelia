@@ -13,21 +13,20 @@ import { COLORS, GOLD_GLOW, SERIF } from "../theme";
 export default function MonogramAvatar({ name, big = false }) {
   const letter = ((name || "A").trim()[0] || "A").toUpperCase();
   const size = big ? 102 : 34;
-  const fontSize = big ? 48 : 16;
 
   return (
     <View style={[styles.wrap, big && styles.wrapBig, { width: size, height: size }]}>
       <Svg width={size} height={size} viewBox="0 0 100 100">
         <Defs>
           <RadialGradient id="sealBg" cx="35%" cy="25%" r="75%">
-            <Stop offset="0%" stopColor="#264b3b" />
-            <Stop offset="60%" stopColor="#0f2019" />
-            <Stop offset="100%" stopColor="#060d0a" />
+            <Stop offset="0%" stopColor="#2a3116" />
+            <Stop offset="65%" stopColor="#14170d" />
+            <Stop offset="100%" stopColor="#090b05" />
           </RadialGradient>
-          <LinearGradient id="sealGold" x1="0%" y1="0%" x2="100%" y2="100%">
-            <Stop offset="0%" stopColor="#faecc7" />
-            <Stop offset="50%" stopColor="#d9bd86" />
-            <Stop offset="100%" stopColor="#9e7b40" />
+          <LinearGradient id="sealLime" x1="0%" y1="0%" x2="100%" y2="100%">
+            <Stop offset="0%" stopColor="#eefc94" />
+            <Stop offset="55%" stopColor="#d9f44a" />
+            <Stop offset="100%" stopColor="#9db52a" />
           </LinearGradient>
         </Defs>
         <Circle
@@ -35,7 +34,7 @@ export default function MonogramAvatar({ name, big = false }) {
           cy={50}
           r={48}
           fill="url(#sealBg)"
-          stroke="url(#sealGold)"
+          stroke="url(#sealLime)"
           strokeWidth={big ? 2.2 : 3}
         />
         <Circle
@@ -44,14 +43,14 @@ export default function MonogramAvatar({ name, big = false }) {
           r={41}
           fill="none"
           stroke={COLORS.gold}
-          strokeOpacity={0.4}
+          strokeOpacity={0.35}
           strokeWidth={1.2}
         />
         <SvgText
           x={50}
           y={big ? 66 : 64}
           textAnchor="middle"
-          fill="url(#sealGold)"
+          fill="url(#sealLime)"
           fontSize={big ? 46 : 48}
           fontFamily={SERIF}
           fontWeight="500"

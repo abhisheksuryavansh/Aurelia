@@ -6,11 +6,11 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0b1612",
+    "backgroundColor": "#0b0d06",
     "splash": {
       "image": "./assets/icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0b1612"
+      "backgroundColor": "#0b0d06"
     },
     "ios": {
       "supportsTablet": true,
@@ -19,11 +19,12 @@
     "android": {
       "package": "com.aurelia.habittracker",
       "permissions": [
-        "android.permission.ACTIVITY_RECOGNITION"
+        "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.POST_NOTIFICATIONS"
       ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#0b1612"
+        "backgroundColor": "#0b0d06"
       }
     },
     "web": {
@@ -37,7 +38,8 @@
     },
     "plugins": [
       "expo-asset",
-      "expo-font"
+      "expo-font",
+      "expo-notifications"
     ],
     "owner": "abhisheksuryavanshi"
   }

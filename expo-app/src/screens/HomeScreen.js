@@ -361,7 +361,7 @@ const styles = StyleSheet.create({
   },
   taskDone: {
     borderColor: COLORS.lineBright,
-    backgroundColor: "#142318",
+    backgroundColor: "#1d2211",
   },
   taskMiss: {
     borderColor: "rgba(164, 82, 92, 0.55)",
