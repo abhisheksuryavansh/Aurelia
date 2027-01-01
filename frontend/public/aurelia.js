@@ -77,25 +77,26 @@ function ratioCard(d){
   return `<div class="card"><div class="eyebrow">Your score</div><h3>Day, night, week, month, year</h3><div class="scroll"><table style="text-align:right"><tr><th style="text-align:left">Period</th><th>All tasks</th><th>Day ☀</th><th>Night ☾</th></tr>${periods(d).map(([l,a,b])=>{const r=range(a,b);return`<tr><td style="text-align:left">${l}</td><td style="color:var(--gold)">${r.total?`${r.y}/${r.total} · ${r.pct}%`:'–'}</td><td>${part(a,b,'Day')}</td><td>${part(a,b,'Night')}</td></tr>`}).join('')}</table></div></div>`;
 }
 function ring(y,total,label){
-  const p=total?y/total:0,C=2*Math.PI*62;let ticks='';for(let i=0;i<60;i++)ticks+=`<path d="M75 3v${i%5?3:6}" stroke="#d9bd86" stroke-opacity="${i/60<p?.9:.22}" transform="rotate(${i*6} 75 75)"/>`;
-  return `<svg viewBox="0 0 150 150" role="img" aria-label="${y} of ${total} completed">${ticks}<circle cx="75" cy="75" r="62" fill="none" stroke="#d9bd8622" stroke-width="3"/><circle cx="75" cy="75" r="62" fill="none" stroke="#d9bd86" stroke-width="3" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="82" text-anchor="middle" fill="#f4eee2" font-size="36" font-family="Cormorant Garamond,serif">${Math.round(p*100)}%</text><text x="75" y="102" text-anchor="middle" fill="#9aa89f" font-size="8" letter-spacing="3">${label}</text></svg>`;
+  const p=total?y/total:0,C=2*Math.PI*60;let ticks='';for(let i=0;i<60;i++)ticks+=`<path d="M75 3v${i%5?3:6}" stroke="#d9f44a" stroke-opacity="${i/60<p?.95:.22}" stroke-width="${i%5?1.2:1.7}" stroke-linecap="round" transform="rotate(${i*6} 75 75)"/>`;
+  return `<svg viewBox="0 0 150 150" role="img" aria-label="${y} of ${total} completed"><defs><linearGradient id="limeArc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#eefc94"/><stop offset="55%" stop-color="#d9f44a"/><stop offset="100%" stop-color="#9db52a"/></linearGradient></defs>${ticks}<circle cx="75" cy="75" r="60" fill="none" stroke="rgba(217, 244, 74, 0.16)" stroke-width="3.2"/><circle cx="75" cy="75" r="60" fill="none" stroke="url(#limeArc)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="82" text-anchor="middle" fill="#f5f7ee" font-size="34" font-family="Cormorant Garamond,serif">${Math.round(p*100)}%</text><text x="75" y="102" text-anchor="middle" fill="#8d947b" font-size="8" letter-spacing="2.8">${label}</text></svg>`;
 }
 const kpis=a=>`<div class="kpis">${a.map(([v,l])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>`;
 function todayView(){
   const s=score(sel),future=sel>today(),left=Math.ceil((day(FIRST)-day(today()))/864e5),h0=new Date().getHours();
   const hello=h0<12?'Good morning':h0<17?'Good afternoon':'Good evening';
-  const title=!s.total?'Plan your day':s.y===s.total?'Perfect day!':s.y?`${s.total-s.y} to go. You have this`:'Let’s start your day';
-  let h=`<section class="hero"><div class="txt"><div class="eyebrow">${hello}${S.name?', '+esc(S.name):''}</div><h1>${title}</h1><p class="q">“${thought(sel)}”</p></div>${ring(s.y,s.total,'COMPLETE')}</section>`;
-  if(demo)h+=`<div class="note">You are viewing a <b>preview</b> with sample data, set on 18 March 2027. Nothing here is saved. <button class="link" data-a="demo">Exit preview</button></div>`;
+  const title=!s.total?'Plan your day':s.y===s.total?'Perfect day!':s.y?`${s.total-s.y} left today`:'Start your day';
+  const sub=s.total?`${s.y} of ${s.total} done`:'Add a habit below';
+  let h=`<div class="hero-outer"><section class="hero bg-img bg-hero"><div class="txt"><div class="eyebrow">${hello}${S.name?', '+esc(S.name):''}</div><h1>${title}</h1><p class="hero-sub">${sub}</p></div>${ring(s.y,s.total,'COMPLETE')}</section></div>`;
+  if(demo)h+=`<div class="note">Viewing preview mode (18 Mar 2027). Nothing here is saved. <button class="link" data-a="demo">Exit preview</button></div>`;
   else if(left>0)h+=`<div class="note"><b>${left} days</b> until your 2027 begins. Add your tasks now. <button class="link" data-a="demo">See a preview</button></div>`;
   if(saveFailed)h+=`<div class="note" role="alert">Your latest changes could not be saved to your account. Check your connection before leaving this page.</div>`;
   h+=kpis(periods(sel).map(([l,a,b])=>{const r=range(a,b);return[r.total?r.pct+'%':'–',l]}));
   h+=`<div class="strip"><button class="arrow" data-a="prev" aria-label="Previous day">‹</button><div><h2>${nice(sel)}</h2><input type="date" id="pick" min="${FIRST}" max="${LAST}" value="${sel}" aria-label="Choose a date"></div><button class="arrow" data-a="next" aria-label="Next day">›</button></div>`;
   const list=S.tasks.filter(t=>sched(t,sel)).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
   if(!list.length){h+=`<div class="card" style="text-align:center"><h3>No tasks yet</h3><p class="mute">Add your own, or pick one of these.</p><div class="starters">${STARTERS.map(([n],i)=>S.tasks.some(t=>t.name===n)?'':`<button class="pill" data-a="starter" data-i="${i}">+ ${n}</button>`).join('')}</div></div>`}
-  list.forEach(t=>{const m=mark(sel,t);h+=`<div class="card task ${m===1?'done':m===-1?'miss':''}"><span class="seal" aria-hidden="true">${t.cat[0]}</span><button class="nm" data-a="edit" data-id="${t.id}"><b>${esc(t.name)}</b><small>${t.time?'⏰ '+clock(t.time):t.part} · ${t.cat} · ${rep(t)} · Edit</small></button><button class="mk y ${m===1?'on':''}" data-a="y" data-id="${t.id}" ${future?'disabled':''} aria-label="Done" aria-pressed="${m===1}">✓</button><button class="mk n ${m===-1?'on':''}" data-a="n" data-id="${t.id}" ${future?'disabled':''} aria-label="Missed" aria-pressed="${m===-1}">✕</button></div>`});
+  list.forEach(t=>{const m=mark(sel,t);h+=`<div class="card task ${m===1?'done':m===-1?'miss':''}"><span class="seal" aria-hidden="true">${t.cat[0]}</span><button class="nm" data-a="edit" data-id="${t.id}"><b>${esc(t.name)}</b><small>${t.time?'⏰ '+clock(t.time)+' · ':''}${t.cat}</small></button><button class="mk y ${m===1?'on':''}" data-a="y" data-id="${t.id}" ${future?'disabled':''} aria-label="Done" aria-pressed="${m===1}">✓</button><button class="mk n ${m===-1?'on':''}" data-a="n" data-id="${t.id}" ${future?'disabled':''} aria-label="Missed" aria-pressed="${m===-1}">✕</button></div>`});
   if(future&&list.length)h+=`<p class="mute" style="margin-top:10px;text-align:center">You can mark this day once it arrives.</p>`;
-  h+=`<button class="cta" data-a="new">Add a new task</button>${ratioCard(sel)}<div class="card"><div class="eyebrow">My note</div><h3>Write about your day</h3><textarea id="memo" maxlength="600" aria-label="Note for this day" placeholder="What went well today?">${esc(S.notes[sel]||'')}</textarea></div>`;
+  h+=`<button class="cta" data-a="new">Add a new task</button><div class="card"><div class="eyebrow">My note</div><h3>Write about your day</h3><textarea id="memo" maxlength="600" aria-label="Note for this day" placeholder="What went well today?">${esc(S.notes[sel]||'')}</textarea></div>`;
   return h;
 }
 const monthHead=()=>`<div class="strip"><button class="arrow" data-a="mprev" aria-label="Previous month">‹</button><h2>${MON[month]} 2027</h2><button class="arrow" data-a="mnext" aria-label="Next month">›</button></div>`;
@@ -103,41 +104,42 @@ function journalView(){
   const n=new Date(2027,month+1,0).getDate(),ds=Array.from({length:n},(_,i)=>`2027-${pad(month+1)}-${pad(i+1)}`),list=S.tasks.filter(t=>ds.some(d=>sched(t,d)));
   if(!list.length)return monthHead()+`<div class="card" style="text-align:center"><h3>Nothing planned this month</h3></div><button class="cta" data-a="new">Add a new task</button>`;
   const end=ds[n-1]<upto()?ds[n-1]:upto();
-  let h=monthHead()+`<div class="card"><div class="eyebrow">Habit chart</div><h3>The month at a glance</h3><p class="mute">Tap a circle: done, missed, clear.</p><div class="scroll"><table><tr><th class="l">Task</th>${ds.map((d,i)=>`<th>${i+1}</th>`).join('')}<th>%</th></tr>`;
+  let h=monthHead()+`<div class="card bg-img bg-tasks"><div class="eyebrow">Habit chart</div><h3>The month at a glance</h3><p class="mute">Tap a circle: done, missed, clear.</p><div class="scroll"><table><tr><th class="l">Task</th>${ds.map((d,i)=>`<th>${i+1}</th>`).join('')}<th>%</th></tr>`;
   list.forEach(t=>{const r=range(ds[0],end,t);h+=`<tr><td class="l">${esc(t.name)}</td>`+ds.map(d=>{if(!sched(t,d))return'<td><button class="off" disabled></button></td>';const m=mark(d,t);return`<td><button class="${m===1?'y':m===-1?'n':''}" data-a="cell" data-id="${t.id}" data-d="${d}" aria-label="${esc(t.name)}, ${d}" ${d>today()?'disabled':''}>${m===1?'✓':m===-1?'✕':''}</button></td>`}).join('')+`<td>${r.total?r.pct+'%':'–'}</td></tr>`});
   return h+`</table></div></div><button class="cta" data-a="new">Add a new task</button>`;
 }
 function yearView(){
-  let h=`<div class="card"><div class="eyebrow">The year</div><h3>Your 2027</h3><p class="mute">The darker the gold, the more you completed. Red marks a missed day. Tap any date to open it.</p></div><div class="months">`;
+  let h=`<div class="card bg-img bg-year"><div class="eyebrow">The year</div><h3>Your 2027</h3><p class="mute">The brighter the gold, the more you completed. Red marks a missed day. Tap any date to open it.</p></div><div class="months">`;
   for(let m=0;m<12;m++){const first=new Date(2027,m,1).getDay(),n=new Date(2027,m+1,0).getDate();
-    h+=`<div class="card"><h3>${MON[m]}</h3><div class="cal">${WD.map(w=>`<i>${w[0]}</i>`).join('')}${'<i></i>'.repeat(first)}`;
-    for(let i=1;i<=n;i++){const d=`2027-${pad(m+1)}-${pad(i)}`,s=score(d),r=s.total?s.y/s.total:0;h+=`<button data-a="go" data-d="${d}" aria-label="${nice(d)}" class="${d===today()?'now':''}" style="${r?`background:rgba(217,189,134,${.25+r*.75});color:${r>.4?'#14241c':'#f4eee2'}`:s.n?'background:#a4525c':''}">${i}</button>`}
+    h+=`<div class="card month-card m-${m}"><h3>${MON[m]}</h3><div class="cal">${WD.map(w=>`<i>${w[0]}</i>`).join('')}${'<i></i>'.repeat(first)}`;
+    for(let i=1;i<=n;i++){const d=`2027-${pad(m+1)}-${pad(i)}`,s=score(d),r=s.total?s.y/s.total:0;h+=`<button data-a="go" data-d="${d}" aria-label="${nice(d)}" class="${d===today()?'now':''}" style="${r?`background:rgba(217,244,74,${.25+r*.75});color:${r>.4?'#0d0f08':'#f5f7ee'}`:s.n?'background:#d96b6b;color:#f5f7ee':''}">${i}</button>`}
     h+='</div></div>'}
   return h+'</div>';
 }
 function bars(items){ // [label, pct]
   const w=360,step=w/items.length;
-  return `<svg class="chart" viewBox="0 0 ${w} 170">${items.map(([l,p],i)=>{const x=i*step+step*.22,bw=step*.56,bh=p==null?0:p*1.2;return`<rect x="${x}" y="20" width="${bw}" height="120" fill="#d9bd8612"/><rect x="${x}" y="${140-bh}" width="${bw}" height="${bh}" fill="#d9bd86"><title>${l}: ${p==null?'no data':p+'%'}</title></rect><text x="${x+bw/2}" y="14" text-anchor="middle">${p==null?'':p}</text><text x="${x+bw/2}" y="160" text-anchor="middle">${l}</text>`}).join('')}</svg>`;
+  return `<svg class="chart" viewBox="0 0 ${w} 170">${items.map(([l,p],i)=>{const x=i*step+step*.22,bw=step*.56,bh=p==null?0:p*1.2;return`<rect x="${x}" y="20" width="${bw}" height="120" fill="rgba(217, 244, 74, 0.08)" rx="2"/><rect x="${x}" y="${140-bh}" width="${bw}" height="${bh}" fill="#d9f44a" rx="2"><title>${l}: ${p==null?'no data':p+'%'}</title></rect><text x="${x+bw/2}" y="14" text-anchor="middle">${p==null?'':p}</text><text x="${x+bw/2}" y="160" text-anchor="middle">${l}</text>`}).join('')}</svg>`;
 }
 function trend(){
   const pts=[];for(let i=29;i>=0;i--){const d=add(upto(),-i);if(d<FIRST)continue;const s=score(d);if(s.total)pts.push([d,s.y*100/s.total])}
   if(pts.length<2)return'<p class="mute">Your trend line appears after two days of tasks.</p>';
   const xy=pts.map((p,i)=>[34+i*(318/(pts.length-1)),130-p[1]*1.15]),line=xy.map(p=>p.join(',')).join(' ');
-  return `<svg class="chart" viewBox="0 0 360 158">${[0,50,100].map(v=>`<path d="M34 ${130-v*1.15}H352" stroke="#d9bd8622"/><text x="0" y="${134-v*1.15}">${v}%</text>`).join('')}<polygon points="34,130 ${line} 352,130" fill="#d9bd8620"/><polyline points="${line}" fill="none" stroke="#f0dcae" stroke-width="2"/><text x="34" y="152">${pts[0][0].slice(8)} ${MON[day(pts[0][0]).getMonth()].slice(0,3)}</text><text x="352" y="152" text-anchor="end">${pts.at(-1)[0].slice(8)} ${MON[day(pts.at(-1)[0]).getMonth()].slice(0,3)}</text></svg>`;
+  return `<svg class="chart" viewBox="0 0 360 158">${[0,50,100].map(v=>`<path d="M34 ${130-v*1.15}H352" stroke="rgba(217, 244, 74, 0.16)"/><text x="0" y="${134-v*1.15}">${v}%</text>`).join('')}<polygon points="34,130 ${line} 352,130" fill="rgba(217, 244, 74, 0.14)"/><polyline points="${line}" fill="none" stroke="#eefc94" stroke-width="2"/><text x="34" y="152">${pts[0][0].slice(8)} ${MON[day(pts[0][0]).getMonth()].slice(0,3)}</text><text x="352" y="152" text-anchor="end">${pts.at(-1)[0].slice(8)} ${MON[day(pts.at(-1)[0]).getMonth()].slice(0,3)}</text></svg>`;
 }
 function insightsView(){
   const end=upto(),a=range(FIRST,end),st=streak(),open=a.total-a.y-a.n;
   let perfect=0;const wk=Array.from({length:7},()=>[0,0]);
   for(let d=FIRST;d<=end;d=add(d,1)){const s=score(d);if(s.total&&s.y===s.total)perfect++;const w=wk[day(d).getDay()];w[0]+=s.y;w[1]+=s.total}
   let off=0;const C=2*Math.PI*50;
-  const arcs=[[a.y,'#d9bd86'],[a.n,'#a4525c'],[open,'#3d5248']].map(([v,c])=>{const len=a.total?C*v/a.total:0,s=`<circle cx="70" cy="70" r="50" fill="none" stroke="${c}" stroke-width="18" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=len;return s}).join('');
-  let h=`<section class="hero"><div class="txt"><div class="eyebrow">Report</div><h1>Your progress</h1><p class="q">See how far you have come.</p></div>${ring(a.y,a.total,'YEAR RATIO')}</section>`;
-  h+=kpis([[st.cur,'Streak'],[st.best,'Best'],[perfect,'Perfect days'],[a.total,'Planned']]);
-  h+=ratioCard(upto());
-  h+=`<div class="two"><div class="card"><h3>Done and missed</h3><div class="donut"><svg viewBox="0 0 140 140" role="img" aria-label="Completion split"><circle cx="70" cy="70" r="50" fill="none" stroke="#d9bd8615" stroke-width="18"/>${arcs}</svg><div class="key"><p><i style="background:#d9bd86"></i>Done ${a.y}</p><p><i style="background:#a4525c"></i>Missed ${a.n}</p><p><i style="background:#3d5248"></i>Unmarked ${open}</p></div></div></div>`;
+  const arcs=[[a.y,'#d9f44a'],[a.n,'#d96b6b'],[open,'#3b422a']].map(([v,c])=>{const len=a.total?C*v/a.total:0,s=`<circle cx="70" cy="70" r="50" fill="none" stroke="${c}" stroke-width="18" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=len;return s}).join('');
+  let h=`<div class="hero-outer"><section class="hero bg-img bg-report"><div class="txt"><div class="eyebrow">Report</div><h1>Your progress</h1><p class="q">See how far you have come.</p></div>${ring(a.y,a.total,'YEAR RATIO')}</section></div>`;
+  h+=kpis([[st.cur,'Streak'],[st.best,'Best'],[perfect,'Perfect'],[a.total,'Planned']]);
+  h+=`<div class="split-kpis">${periods(upto()).filter(([l])=>l!=='Day').map(([l,from,to])=>{const r=range(from,to);return`<div class="card-split"><div class="eyebrow">${l}</div><b class="num">${r.total?r.pct+'%':'–'}</b><span class="mute">${r.total?`${r.y}/${r.total} done`:'No tasks'}</span></div>`}).join('')}</div>`;
+  h+=`<div class="two"><div class="card bg-img bg-tasks"><h3>Done and missed</h3><div class="donut"><svg viewBox="0 0 140 140" role="img" aria-label="Completion split"><circle cx="70" cy="70" r="50" fill="none" stroke="rgba(217, 244, 74, 0.12)" stroke-width="18"/>${arcs}</svg><div class="key"><p><i style="background:#d9f44a"></i>Done ${a.y}</p><p><i style="background:#d96b6b"></i>Missed ${a.n}</p><p><i style="background:#3b422a"></i>Unmarked ${open}</p></div></div></div>`;
   h+=`<div class="card"><h3>Last 30 days</h3>${trend()}</div>`;
   h+=`<div class="card"><h3>Month by month (%)</h3>${bars(MON.map((m,i)=>{const s=`2027-${pad(i+1)}-01`,e=iso(new Date(2027,i+1,0,12)),r=s>end?null:range(s,e<end?e:end);return[m.slice(0,3),r&&r.total?r.pct:null]}))}</div>`;
   h+=`<div class="card"><h3>Your best weekdays (%)</h3>${bars(wk.map((w,i)=>[WD[i].slice(0,3),w[1]?Math.round(w[0]*100/w[1]):null]))}</div></div>`;
+  h+=ratioCard(upto());
   h+=`<div class="card"><h3>Each task</h3>${S.tasks.length?'':'<p class="mute">No tasks yet.</p>'}`;
   S.tasks.forEach(t=>{const r=range(FIRST,end,t),k=streak(t);h+=`<div class="row"><span>${esc(t.name)} <span class="mute">· streak ${k.cur}, best ${k.best}</span></span><span>${r.y}/${r.total} · ${r.pct}%</span></div><div class="bar"><i style="width:${r.pct}%"></i></div>`});
   return h+`</div>`;
@@ -197,7 +199,7 @@ function timerView(){
   const isSw=T.mode==='stopwatch',ms=isSw?swMs():cdMs();
   const pct=T.cdTotal?Math.max(0,Math.min(100,ms*100/T.cdTotal)):0;
   const curMin=Math.floor(T.cdTotal/60000),curSec=Math.floor((T.cdTotal%60000)/1000);
-  let h=`<section class="hero"><div class="txt"><div class="eyebrow">Focus &amp; Flow</div><h1>Timer</h1><p class="q">“Guard your minutes and the hours will take care of themselves.”</p></div></section>`;
+  let h=`<section class="hero bg-img bg-timer"><div class="txt"><div class="eyebrow">Focus &amp; Flow</div><h1>Timer</h1><p class="q">“Guard your minutes and the hours will take care of themselves.”</p></div></section>`;
   h+=`<div class="chips" style="justify-content:center;margin-top:16px"><button type="button" id="tm-sw" class="${isSw?'on':''}">Stopwatch</button><button type="button" id="tm-cd" class="${!isSw?'on':''}">Countdown</button></div>`;
   if(isSw){
     h+=`<div class="card timer-face"><div class="eyebrow">Stopwatch</div><div class="timer-display" id="tm-disp">${fmtSw(ms)}</div>
@@ -250,7 +252,7 @@ function bindTimer(){
     $('#cd-rst').onclick=()=>{T.cdRun=false;T.cdLeft=T.cdTotal;render()};
   }
 }
-function celebrate(){for(let i=0;i<70;i++){const p=document.createElement('i');p.className='fleck';p.style.cssText=`left:${Math.random()*100}vw;background:${['#f0dcae','#d9bd86','#a8854c','#f4eee2'][i%4]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.7}s`;document.body.append(p);setTimeout(()=>p.remove(),5000)}}
+function celebrate(){for(let i=0;i<70;i++){const p=document.createElement('i');p.className='fleck';p.style.cssText=`left:${Math.random()*100}vw;background:${['#eefc94','#d9f44a','#9db52a','#f5f7ee'][i%4]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.7}s`;document.body.append(p);setTimeout(()=>p.remove(),5000)}}
 function setMark(d,id,v){
   if(d>today())return;const b=score(d);S.marks[d]=S.marks[d]||{};if(v)S.marks[d][id]=v;else delete S.marks[d][id];
   save();const s=score(d);if(s.total&&s.y===s.total&&b.y<b.total)celebrate();render();
@@ -271,7 +273,8 @@ function gate(){
   ${authMode==='register'&&hasLegacyData?`<label class="import-option"><input type="checkbox" id="import-local-data"> Import existing data from this browser (${legacyData.tasks.length} tasks)</label>`:''}
   <div class="err" id="le" role="alert"></div><button class="cta" type="submit">${authMode==='register'?'Create account':authMode==='reset'?'Reset password':'Sign in'}</button></form>
   <p class="mute" style="margin-top:14px">Your app data is saved to your Aurelia account. Passwords are never stored as plain text.</p></div>
-  <button class="pill" type="button" id="gate-support" style="margin-top:16px">Customer Support</button>`;
+  <div class="acts" style="justify-content:center;margin-top:16px"><button class="pill" type="button" id="gate-demo">Preview Demo</button><button class="pill" type="button" id="gate-support">Customer Support</button></div>`;
+  $('#gate-demo').onclick=toggleDemo;
   $('#gate-support').onclick=supportSheet;
   $('#gate').querySelectorAll('[data-auth-mode]').forEach(button=>button.onclick=()=>{authMode=button.dataset.authMode;gate()});
   const sendOtpBtn=$('#send-otp');
@@ -425,7 +428,7 @@ let shownOn='';
 function showThought(){
   const d=iso(new Date());shownOn=d;$('.splash')?.remove();
   const el=document.createElement('div');el.className='splash';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Thought of the day');
-  el.innerHTML=`<div><div class="eyebrow">Thought of the day</div><h2>“${thought(d)}”</h2><p class="mute">${nice(d)}</p><button class="cta">Start my day</button></div>`;
+  el.innerHTML=`<div class="bg-img bg-splash"><div class="eyebrow">Thought of the day</div><h2>“${thought(d)}”</h2><p class="mute">${nice(d)}</p><button class="cta">Start my day</button></div>`;
   document.body.append(el);const b=el.querySelector('button');b.onclick=()=>el.remove();b.focus();
 }
 const sent=new Set();
