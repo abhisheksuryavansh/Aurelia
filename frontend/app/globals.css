@@ -183,10 +183,12 @@ button { cursor: pointer; border: 0; background: none; }
 .dock-btn.danger { color: var(--err); }
 
 @media (min-width: 900px) {
+  body.in-app {
+    padding-left: 248px;
+  }
   body.in-app .wrap {
-    margin-left: 248px;
-    max-width: min(720px, calc(100vw - 272px));
-    margin-right: auto;
+    margin: 0 auto;
+    max-width: 720px;
     padding-left: 24px;
     padding-right: 24px;
   }
