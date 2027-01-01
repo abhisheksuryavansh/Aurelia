@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { ImageBackground, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Rect, Text as SvgText } from "react-native-svg";
 import {
   FIRST,
@@ -127,14 +127,19 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
   return (
     <View>
       <View style={styles.heroOuter}>
-        <View style={styles.hero}>
+        <ImageBackground
+          source={require("../../assets/hero-bg.jpg")}
+          style={styles.hero}
+          imageStyle={styles.heroImg}
+        >
+          <View style={styles.heroScrim} />
           <View style={{ flex: 1 }}>
             <Text style={styles.eyebrow}>REPORT</Text>
             <Text style={styles.heroTitle}>Your progress</Text>
             <Text style={styles.quote}>See how far you have come.</Text>
           </View>
           <ProgressRing done={a.y} total={a.total} label="YEAR RATIO" size={114} />
-        </View>
+        </ImageBackground>
       </View>
 
       <View style={styles.kpis}>
@@ -277,6 +282,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.line,
     backgroundColor: COLORS.card2,
+    overflow: "hidden",
+  },
+  heroImg: {
+    borderRadius: 8,
+    opacity: 0.72,
+  },
+  heroScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(11, 13, 6, 0.42)",
   },
   eyebrow: {
     fontSize: 9.5,

@@ -1,5 +1,6 @@
 import React from "react";
 import {
+  ImageBackground,
   StyleSheet,
   Text,
   TextInput,
@@ -59,7 +60,12 @@ export default function HomeScreen({
   return (
     <View>
       <View style={styles.heroOuter}>
-        <View style={styles.hero}>
+        <ImageBackground
+          source={require("../../assets/hero-bg.jpg")}
+          style={styles.hero}
+          imageStyle={styles.heroImg}
+        >
+          <View style={styles.heroScrim} />
           <View style={{ flex: 1 }}>
             <Text style={styles.eyebrow}>
               {hello}
@@ -69,7 +75,7 @@ export default function HomeScreen({
             <Text style={styles.quote}>“{thought(sel)}”</Text>
           </View>
           <ProgressRing done={s.y} total={s.total} label="COMPLETE" size={114} />
-        </View>
+        </ImageBackground>
       </View>
 
       {demo ? (
@@ -220,6 +226,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.line,
     backgroundColor: COLORS.card2,
+    overflow: "hidden",
+  },
+  heroImg: {
+    borderRadius: 8,
+    opacity: 0.72,
+  },
+  heroScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(11, 13, 6, 0.42)",
   },
   eyebrow: {
     fontSize: 9.5,

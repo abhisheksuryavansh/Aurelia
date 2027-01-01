@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  ImageBackground,
   Modal,
   Platform,
   ScrollView,
@@ -526,7 +527,12 @@ function AureliaMain() {
 
       <Modal visible={thoughtOpen} transparent animationType="fade">
         <View style={styles.splash}>
-          <View style={styles.splashBox}>
+          <ImageBackground
+            source={require("./assets/hero-bg.jpg")}
+            style={styles.splashBox}
+            imageStyle={styles.splashImg}
+          >
+            <View style={styles.splashScrim} />
             <Text style={styles.eyebrow}>THOUGHT OF THE DAY</Text>
             <Text style={styles.splashQuote}>“{thought(iso(new Date()))}”</Text>
             <Text style={styles.mute}>{nice(iso(new Date()))}</Text>
@@ -536,7 +542,7 @@ function AureliaMain() {
             >
               <Text style={styles.ctaText}>START MY DAY</Text>
             </TouchableOpacity>
-          </View>
+          </ImageBackground>
         </View>
       </Modal>
     </SafeAreaView>
@@ -650,10 +656,21 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 400,
     borderWidth: 1,
-    borderColor: COLORS.line,
+    borderColor: COLORS.lineBright,
+    borderRadius: 12,
     backgroundColor: COLORS.card,
     padding: 30,
     alignItems: "center",
+    overflow: "hidden",
+    ...LUXURY_SHADOW,
+  },
+  splashImg: {
+    borderRadius: 12,
+    opacity: 0.65,
+  },
+  splashScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(11, 13, 6, 0.5)",
   },
   eyebrow: {
     fontSize: 10,
