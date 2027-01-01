@@ -9,9 +9,18 @@ export default function Home() {
           <button className="pill" id="who" type="button">
             Profile
           </button>
-          <div className="logo" style={{ textAlign: "right" }}>
-            AURELIA
-            <small>THE HABIT TRACKER</small>
+          <div className="brand-lockup">
+            <div className="logo" style={{ textAlign: "right" }}>
+              AURELIA
+              <small>THE HABIT TRACKER</small>
+            </div>
+            <img
+              src="/icon.png"
+              alt="Aurelia logo"
+              className="brand-icon"
+              width={36}
+              height={36}
+            />
           </div>
         </header>
         <main id="view" />

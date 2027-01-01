@@ -26,6 +26,8 @@ function clean(o){
 }
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}};
+const SUN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+const MOON_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
 const getTheme=()=>get('aurelia.theme')==='bright'?'bright':'dark';
 const applyTheme=t=>{document.documentElement.dataset.theme=t;put('aurelia.theme',t)};
 applyTheme(getTheme());
@@ -80,8 +82,8 @@ function ratioCard(d){
   return `<div class="card"><div class="eyebrow">Your score</div><h3>Day, night, week, month, year</h3><div class="scroll"><table style="text-align:right"><tr><th style="text-align:left">Period</th><th>All tasks</th><th>Day ☀</th><th>Night ☾</th></tr>${periods(d).map(([l,a,b])=>{const r=range(a,b);return`<tr><td style="text-align:left">${l}</td><td style="color:var(--gold)">${r.total?`${r.y}/${r.total} · ${r.pct}%`:'–'}</td><td>${part(a,b,'Day')}</td><td>${part(a,b,'Night')}</td></tr>`}).join('')}</table></div></div>`;
 }
 function ring(y,total,label){
-  const p=total?y/total:0,C=2*Math.PI*60;let ticks='';for(let i=0;i<60;i++)ticks+=`<path d="M75 3v${i%5?3:6}" stroke="#d9f44a" stroke-opacity="${i/60<p?.95:.22}" stroke-width="${i%5?1.2:1.7}" stroke-linecap="round" transform="rotate(${i*6} 75 75)"/>`;
-  return `<svg viewBox="0 0 150 150" role="img" aria-label="${y} of ${total} completed"><defs><linearGradient id="limeArc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#eefc94"/><stop offset="55%" stop-color="#d9f44a"/><stop offset="100%" stop-color="#9db52a"/></linearGradient></defs>${ticks}<circle cx="75" cy="75" r="60" fill="none" stroke="rgba(217, 244, 74, 0.16)" stroke-width="3.2"/><circle cx="75" cy="75" r="60" fill="none" stroke="url(#limeArc)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="82" text-anchor="middle" fill="var(--ivory)" font-size="34" font-family="Cormorant Garamond,serif">${Math.round(p*100)}%</text><text x="75" y="102" text-anchor="middle" fill="var(--mute)" font-size="8" letter-spacing="2.8">${label}</text></svg>`;
+  const p=total?y/total:0,C=2*Math.PI*60;let ticks='';for(let i=0;i<60;i++)ticks+=`<path d="M75 3v${i%5?3:6}" stroke="var(--gold)" stroke-opacity="${i/60<p?.95:.28}" stroke-width="${i%5?1.2:1.7}" stroke-linecap="round" transform="rotate(${i*6} 75 75)"/>`;
+  return `<svg viewBox="0 0 150 150" role="img" aria-label="${y} of ${total} completed"><defs><linearGradient id="limeArc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="var(--gold-bright)"/><stop offset="55%" stop-color="var(--gold)"/><stop offset="100%" stop-color="var(--gold2)"/></linearGradient></defs>${ticks}<circle cx="75" cy="75" r="60" fill="none" stroke="var(--ring-track)" stroke-width="3.2"/><circle cx="75" cy="75" r="60" fill="none" stroke="url(#limeArc)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="82" text-anchor="middle" fill="var(--ivory)" font-size="34" font-family="Cormorant Garamond,serif">${Math.round(p*100)}%</text><text x="75" y="102" text-anchor="middle" fill="var(--mute)" font-size="8" letter-spacing="2.8">${label}</text></svg>`;
 }
 const kpis=a=>`<div class="kpis">${a.map(([v,l])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>`;
 function todayView(){
@@ -112,33 +114,34 @@ function journalView(){
   return h+`</table></div></div><button class="cta" data-a="new">Add a new task</button>`;
 }
 function yearView(){
+  const isBright=getTheme()==='bright';
   let h=`<div class="card bg-img bg-year"><div class="eyebrow">The year</div><h3>Your 2027</h3><p class="mute">The brighter the gold, the more you completed. Red marks a missed day. Tap any date to open it.</p></div><div class="months">`;
   for(let m=0;m<12;m++){const first=new Date(2027,m,1).getDay(),n=new Date(2027,m+1,0).getDate();
     h+=`<div class="card month-card m-${m}"><h3>${MON[m]}</h3><div class="cal">${WD.map(w=>`<i>${w[0]}</i>`).join('')}${'<i></i>'.repeat(first)}`;
-    for(let i=1;i<=n;i++){const d=`2027-${pad(m+1)}-${pad(i)}`,s=score(d),r=s.total?s.y/s.total:0;h+=`<button data-a="go" data-d="${d}" aria-label="${nice(d)}" class="${d===today()?'now':''}" style="${r?`background:rgba(217,244,74,${.25+r*.75});color:${r>.4?'#0d0f08':'#f5f7ee'}`:s.n?'background:#d96b6b;color:#f5f7ee':''}">${i}</button>`}
+    for(let i=1;i<=n;i++){const d=`2027-${pad(m+1)}-${pad(i)}`,s=score(d),r=s.total?s.y/s.total:0;const bg=r?(isBright?`background:rgba(93,120,0,${.24+r*.76});color:${r>.45?'#ffffff':'#141908'}`:`background:rgba(217,244,74,${.25+r*.75});color:${r>.4?'#0d0f08':'#f5f7ee'}`):s.n?'background:var(--no);color:#ffffff':'';h+=`<button data-a="go" data-d="${d}" aria-label="${nice(d)}" class="${d===today()?'now':''}" style="${bg}">${i}</button>`}
     h+='</div></div>'}
   return h+'</div>';
 }
 function bars(items){ // [label, pct]
   const w=360,step=w/items.length;
-  return `<svg class="chart" viewBox="0 0 ${w} 170">${items.map(([l,p],i)=>{const x=i*step+step*.22,bw=step*.56,bh=p==null?0:p*1.2;return`<rect x="${x}" y="20" width="${bw}" height="120" fill="rgba(217, 244, 74, 0.08)" rx="2"/><rect x="${x}" y="${140-bh}" width="${bw}" height="${bh}" fill="#d9f44a" rx="2"><title>${l}: ${p==null?'no data':p+'%'}</title></rect><text x="${x+bw/2}" y="14" text-anchor="middle">${p==null?'':p}</text><text x="${x+bw/2}" y="160" text-anchor="middle">${l}</text>`}).join('')}</svg>`;
+  return `<svg class="chart" viewBox="0 0 ${w} 170">${items.map(([l,p],i)=>{const x=i*step+step*.22,bw=step*.56,bh=p==null?0:p*1.2;return`<rect x="${x}" y="20" width="${bw}" height="120" fill="var(--bar-bg)" rx="2"/><rect x="${x}" y="${140-bh}" width="${bw}" height="${bh}" fill="var(--gold)" rx="2"><title>${l}: ${p==null?'no data':p+'%'}</title></rect><text x="${x+bw/2}" y="14" text-anchor="middle">${p==null?'':p}</text><text x="${x+bw/2}" y="160" text-anchor="middle">${l}</text>`}).join('')}</svg>`;
 }
 function trend(){
   const pts=[];for(let i=29;i>=0;i--){const d=add(upto(),-i);if(d<FIRST)continue;const s=score(d);if(s.total)pts.push([d,s.y*100/s.total])}
   if(pts.length<2)return'<p class="mute">Your trend line appears after two days of tasks.</p>';
   const xy=pts.map((p,i)=>[34+i*(318/(pts.length-1)),130-p[1]*1.15]),line=xy.map(p=>p.join(',')).join(' ');
-  return `<svg class="chart" viewBox="0 0 360 158">${[0,50,100].map(v=>`<path d="M34 ${130-v*1.15}H352" stroke="rgba(217, 244, 74, 0.16)"/><text x="0" y="${134-v*1.15}">${v}%</text>`).join('')}<polygon points="34,130 ${line} 352,130" fill="rgba(217, 244, 74, 0.14)"/><polyline points="${line}" fill="none" stroke="#eefc94" stroke-width="2"/><text x="34" y="152">${pts[0][0].slice(8)} ${MON[day(pts[0][0]).getMonth()].slice(0,3)}</text><text x="352" y="152" text-anchor="end">${pts.at(-1)[0].slice(8)} ${MON[day(pts.at(-1)[0]).getMonth()].slice(0,3)}</text></svg>`;
+  return `<svg class="chart" viewBox="0 0 360 158">${[0,50,100].map(v=>`<path d="M34 ${130-v*1.15}H352" stroke="var(--line)"/><text x="0" y="${134-v*1.15}">${v}%</text>`).join('')}<polygon points="34,130 ${line} 352,130" fill="var(--trend-fill)"/><polyline points="${line}" fill="none" stroke="var(--gold-bright)" stroke-width="2.2"/><text x="34" y="152">${pts[0][0].slice(8)} ${MON[day(pts[0][0]).getMonth()].slice(0,3)}</text><text x="352" y="152" text-anchor="end">${pts.at(-1)[0].slice(8)} ${MON[day(pts.at(-1)[0]).getMonth()].slice(0,3)}</text></svg>`;
 }
 function insightsView(){
   const end=upto(),a=range(FIRST,end),st=streak(),open=a.total-a.y-a.n;
   let perfect=0;const wk=Array.from({length:7},()=>[0,0]);
   for(let d=FIRST;d<=end;d=add(d,1)){const s=score(d);if(s.total&&s.y===s.total)perfect++;const w=wk[day(d).getDay()];w[0]+=s.y;w[1]+=s.total}
   let off=0;const C=2*Math.PI*50;
-  const arcs=[[a.y,'#d9f44a'],[a.n,'#d96b6b'],[open,'#3b422a']].map(([v,c])=>{const len=a.total?C*v/a.total:0,s=`<circle cx="70" cy="70" r="50" fill="none" stroke="${c}" stroke-width="18" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=len;return s}).join('');
+  const arcs=[[a.y,'var(--gold)'],[a.n,'var(--no)'],[open,'var(--unmarked)']].map(([v,c])=>{const len=a.total?C*v/a.total:0,s=`<circle cx="70" cy="70" r="50" fill="none" stroke="${c}" stroke-width="18" stroke-dasharray="${len} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)"/>`;off+=len;return s}).join('');
   let h=`<div class="hero-outer"><section class="hero bg-img bg-report"><div class="txt"><div class="eyebrow">Report</div><h1>Your progress</h1><p class="q">See how far you have come.</p></div>${ring(a.y,a.total,'YEAR RATIO')}</section></div>`;
   h+=kpis([[st.cur,'Streak'],[st.best,'Best'],[perfect,'Perfect'],[a.total,'Planned']]);
   h+=`<div class="split-kpis">${periods(upto()).filter(([l])=>l!=='Day').map(([l,from,to])=>{const r=range(from,to);return`<div class="card-split"><div class="eyebrow">${l}</div><b class="num">${r.total?r.pct+'%':'–'}</b><span class="mute">${r.total?`${r.y}/${r.total} done`:'No tasks'}</span></div>`}).join('')}</div>`;
-  h+=`<div class="two"><div class="card bg-img bg-tasks"><h3>Done and missed</h3><div class="donut"><svg viewBox="0 0 140 140" role="img" aria-label="Completion split"><circle cx="70" cy="70" r="50" fill="none" stroke="rgba(217, 244, 74, 0.12)" stroke-width="18"/>${arcs}</svg><div class="key"><p><i style="background:#d9f44a"></i>Done ${a.y}</p><p><i style="background:#d96b6b"></i>Missed ${a.n}</p><p><i style="background:#3b422a"></i>Unmarked ${open}</p></div></div></div>`;
+  h+=`<div class="two"><div class="card bg-img bg-tasks"><h3>Done and missed</h3><div class="donut"><svg viewBox="0 0 140 140" role="img" aria-label="Completion split"><circle cx="70" cy="70" r="50" fill="none" stroke="var(--ring-track)" stroke-width="18"/>${arcs}</svg><div class="key"><p><i style="background:var(--gold)"></i>Done ${a.y}</p><p><i style="background:var(--no)"></i>Missed ${a.n}</p><p><i style="background:var(--unmarked)"></i>Unmarked ${open}</p></div></div></div>`;
   h+=`<div class="card"><h3>Last 30 days</h3>${trend()}</div>`;
   h+=`<div class="card"><h3>Month by month (%)</h3>${bars(MON.map((m,i)=>{const s=`2027-${pad(i+1)}-01`,e=iso(new Date(2027,i+1,0,12)),r=s>end?null:range(s,e<end?e:end);return[m.slice(0,3),r&&r.total?r.pct:null]}))}</div>`;
   h+=`<div class="card"><h3>Your best weekdays (%)</h3>${bars(wk.map((w,i)=>[WD[i].slice(0,3),w[1]?Math.round(w[0]*100/w[1]):null]))}</div></div>`;
@@ -222,7 +225,7 @@ function timerView(){
     <div class="acts" style="justify-content:center;margin-top:16px"><button class="cta" id="cd-go" style="width:auto;min-width:140px;margin-top:0">${T.cdRun?'Pause':'Start'}</button><button class="pill" id="cd-rst">Reset</button></div></div>`;
   }else{
     h+=`<div class="card timer-face"><div class="eyebrow">Daily Step Counter</div>
-    <div class="step-row"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.5 3.5C6.8 3.5 5.5 5.2 5.5 7.4c0 1.9.9 3.6 2.2 3.9 1.4.3 2.7-1.1 2.7-3.4 0-2.3-.7-4.4-1.9-4.4ZM7.8 13.2c-1.2 0-2.1.8-2.1 2 0 1.3.9 2.3 2.1 2.3s2.1-1 2.1-2.3c0-1.2-.9-2-2.1-2ZM15.5 6.5c-1.2 0-1.9 2.1-1.9 4.4 0 2.3 1.3 3.7 2.7 3.4 1.3-.3 2.2-2 2.2-3.9 0-2.2-1.3-3.9-3-3.9ZM16.2 16.2c-1.2 0-2.1.8-2.1 2 0 1.3.9 2.3 2.1 2.3s2.1-1 2.1-2.3c0-1.2-.9-2-2.1-2Z" fill="#e3f76c"/></svg><span class="timer-display" style="margin:0">${steps.toLocaleString()}</span></div>
+    <div class="step-row"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.5 3.5C6.8 3.5 5.5 5.2 5.5 7.4c0 1.9.9 3.6 2.2 3.9 1.4.3 2.7-1.1 2.7-3.4 0-2.3-.7-4.4-1.9-4.4ZM7.8 13.2c-1.2 0-2.1.8-2.1 2 0 1.3.9 2.3 2.1 2.3s2.1-1 2.1-2.3c0-1.2-.9-2-2.1-2ZM15.5 6.5c-1.2 0-1.9 2.1-1.9 4.4 0 2.3 1.3 3.7 2.7 3.4 1.3-.3 2.2-2 2.2-3.9 0-2.2-1.3-3.9-3-3.9ZM16.2 16.2c-1.2 0-2.1.8-2.1 2 0 1.3.9 2.3 2.1 2.3s2.1-1 2.1-2.3c0-1.2-.9-2-2.1-2Z" fill="var(--gold-light)"/></svg><span class="timer-display" style="margin:0">${steps.toLocaleString()}</span></div>
     <p class="mute">${stepPct}% of ${stepGoal.toLocaleString()} steps goal</p>
     <div class="bar" style="max-width:340px;margin:12px auto 0"><i style="width:${Math.min(100,(steps*100)/stepGoal)}%"></i></div>
     <div class="step-stats"><div class="stat-box"><b class="num">${(steps*0.00076).toFixed(2)}</b><span>KM</span></div><div class="stat-box"><b class="num">${Math.round(steps*0.04)}</b><span>KCAL</span></div></div>
@@ -296,7 +299,7 @@ const avatar=(o,big)=>`<span class="avatar ${big?'big':''}" aria-hidden="true"><
 const hide=p=>'•••• '+p.slice(-4);
 function gate(){
   if(authMode==='migrate')authMode='register';
-  $('#gate').innerHTML=`<div class="logo">AURELIA<small>THE HABIT TRACKER</small></div><h1>Welcome</h1><p class="mute">Your best year starts here.</p>
+  $('#gate').innerHTML=`<img src="/icon.png" alt="Aurelia logo" class="gate-logo"><div class="logo">AURELIA<small>THE HABIT TRACKER</small></div><h1>Welcome</h1><p class="mute">Your best year starts here.</p>
   <div class="acts" style="justify-content:center"><button class="pill ${authMode==='register'?'on':''}" type="button" data-auth-mode="register">Create account</button><button class="pill ${authMode==='login'?'on':''}" type="button" data-auth-mode="login">Sign in</button><button class="pill ${authMode==='reset'?'on':''}" type="button" data-auth-mode="reset">Reset password</button></div>
   <div class="card"><form id="login" novalidate>
   <label for="email">Email address</label><input type="email" id="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required>
@@ -360,20 +363,44 @@ function gate(){
   };
 }
 function enter(){tab='today';sel=clamp(today());month=day(sel).getMonth();render();scrollTo(0,0);if(shownOn!==iso(new Date()))showThought();checkReminders()}
+function themeSegHtml(){
+  const cur=getTheme();
+  return `<label>Theme</label><div class="theme-seg" role="group" aria-label="Theme"><button type="button" data-set-theme="dark" class="${cur==='dark'?'on':''}">${MOON_SVG}<span>Dark</span></button><button type="button" data-set-theme="bright" class="${cur==='bright'?'on':''}">${SUN_SVG}<span>Light</span></button></div>`;
+}
+function bindThemeSeg(){
+  $('#sheet').querySelectorAll('[data-set-theme]').forEach(b=>b.onclick=()=>{
+    applyTheme(b.dataset.setTheme);
+    $('#sheet').querySelectorAll('[data-set-theme]').forEach(x=>x.classList.toggle('on',x.dataset.setTheme===getTheme()));
+    render();
+  });
+}
 function profileSheet(){
-  if(demo)return toggleDemo();
+  if(demo){
+    openSheet(`<div style="text-align:center">${avatar(S,1)}<h2 style="margin-top:12px">${esc(S.name||'Preview')}</h2><p class="mute">Preview mode · changes are not saved</p></div>
+    ${themeSegHtml()}
+    <div class="menu-list">
+      <button class="menu-item" type="button" id="sup">Customer Support<span>›</span></button>
+      <button class="menu-item danger" type="button" id="exit-demo">Exit preview mode<span>›</span></button>
+      <button class="menu-item" type="button" id="x">Close<span>×</span></button>
+    </div>`);
+    bindThemeSeg();
+    $('#sup').onclick=supportSheet;
+    $('#exit-demo').onclick=()=>{close();toggleDemo()};
+    $('#x').onclick=close;
+    return;
+  }
   openSheet(`<div style="text-align:center">${avatar(S,1)}</div>
   <label for="pn">Your name</label><input type="text" id="pn" maxlength="30" value="${esc(S.name)}"><label>Email address</label><p>${esc(user)}</p>
+  ${themeSegHtml()}
   <div class="err" id="pe" role="alert"></div><p class="mute" id="pok" style="margin-top:8px;color:var(--gold)"></p><button class="cta" id="ok">Save</button>
   <div class="menu-list">
-    <button class="menu-item" type="button" id="theme-btn">Appearance: ${getTheme()==='bright'?'Bright ☀':'Dark ☾'}<span>⇄</span></button>
     <button class="menu-item" type="button" id="shr">Share with friends<span>›</span></button>
     <button class="menu-item" type="button" id="sup">Customer Support<span>›</span></button>
     <button class="menu-item" type="button" id="al">Turn on alerts<span>›</span></button>
     <button class="menu-item danger" type="button" id="out">Sign out<span>›</span></button>
     <button class="menu-item" type="button" id="x">Close<span>×</span></button>
   </div>`);
-  $('#theme-btn').onclick=()=>{const next=getTheme()==='bright'?'dark':'bright';applyTheme(next);$('#theme-btn').innerHTML=`Appearance: ${next==='bright'?'Bright ☀':'Dark ☾'}<span>⇄</span>`};
+  bindThemeSeg();
   $('#shr').onclick=async()=>{
     const url=location.origin,msg='Track your daily rituals, habits, and 2027 goals with Aurelia 2027.';
     const ok=$('#pok'),err=$('#pe');if(ok)ok.textContent='';if(err)err.textContent='';

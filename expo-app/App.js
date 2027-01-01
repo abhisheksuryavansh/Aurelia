@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   Alert,
+  Image,
   ImageBackground,
   Modal,
   Platform,
@@ -322,20 +323,16 @@ function AureliaMain() {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.whoBtn}
-          onPress={() => {
-            if (demo) {
-              setDemo(false);
-              setS(blank());
-              return;
-            }
-            setProfileOpen(true);
-          }}
+          onPress={() => setProfileOpen(true)}
         >
           <MonogramAvatar name={S.name} />
         </TouchableOpacity>
-        <View style={{ alignItems: "flex-end" }}>
-          <Text style={styles.logo}>AURELIA</Text>
-          <Text style={styles.subLogo}>THE HABIT TRACKER</Text>
+        <View style={styles.brandLockup}>
+          <View style={{ alignItems: "flex-end" }}>
+            <Text style={styles.logo}>AURELIA</Text>
+            <Text style={styles.subLogo}>THE HABIT TRACKER</Text>
+          </View>
+          <Image source={require("./assets/icon.png")} style={styles.brandIcon} />
         </View>
       </View>
 
@@ -597,10 +594,42 @@ const createStyles = (COLORS) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 18,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.line,
     backgroundColor: COLORS.headerBg,
+  },
+  hdrLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  themeBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: COLORS.lineBright,
+    backgroundColor: COLORS.card,
+    alignItems: "center",
+    justifyContent: "center",
+    ...LUXURY_SHADOW,
+  },
+  themeBtnTxt: {
+    color: COLORS.goldLight,
+    fontSize: 16,
+  },
+  brandLockup: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  brandIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: COLORS.lineBright,
   },
   logo: {
     fontFamily: SERIF,

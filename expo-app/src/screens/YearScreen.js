@@ -5,7 +5,8 @@ import MonthBackdrop from "../components/MonthBackdrop";
 import { COLORS, SERIF, useTheme } from "../theme";
 
 export default function YearScreen({ S, todayStr, onSelectDate }) {
-  const { colors: COLORS } = useTheme();
+  const { mode, colors: COLORS } = useTheme();
+  const isBright = mode === "bright";
   const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   return (
     <View>
@@ -46,10 +47,14 @@ export default function YearScreen({ S, todayStr, onSelectDate }) {
                 const r = s.total ? s.y / s.total : 0;
                 const isToday = dateStr === todayStr;
                 const bg = r
-                  ? `rgba(217, 189, 134, ${0.25 + r * 0.75})`
+                  ? isBright
+                    ? `rgba(93, 120, 0, ${0.24 + r * 0.76})`
+                    : `rgba(217, 244, 74, ${0.25 + r * 0.75})`
                   : s.n
                     ? COLORS.no
-                    : "transparent";
+                    : isBright
+                      ? "rgba(255, 255, 255, 0.72)"
+                      : "transparent";
                 return (
                   <TouchableOpacity
                     key={dateStr}
@@ -65,6 +70,7 @@ export default function YearScreen({ S, todayStr, onSelectDate }) {
                       style={[
                         styles.dayNum,
                         r > 0.4 && { color: COLORS.darkText, fontWeight: "600" },
+                        !r && s.n && { color: "#ffffff", fontWeight: "600" },
                       ]}
                     >
                       {d}

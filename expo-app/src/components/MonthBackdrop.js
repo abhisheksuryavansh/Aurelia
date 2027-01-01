@@ -27,13 +27,14 @@ const MONTH_TINTS = {
 };
 
 export default function MonthBackdrop({ monthIndex }) {
-  const { colors: COLORS } = useTheme();
-  const styles = useMemo(() => createStyles(COLORS), [COLORS]);
+  const { mode, colors: COLORS } = useTheme();
+  const isBright = mode === "bright";
+  const styles = useMemo(() => createStyles(COLORS, isBright), [COLORS, isBright]);
   const source = MONTH_IMGS[monthIndex] || MONTH_IMGS[0];
   const flipped = monthIndex === 11;
 
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+    <View style={styles.wrap} pointerEvents="none">
       <Image
         source={source}
         style={[styles.img, flipped && { transform: [{ scaleX: -1 }] }]}
@@ -42,17 +43,27 @@ export default function MonthBackdrop({ monthIndex }) {
       <View
         style={[
           styles.scrim,
-          MONTH_TINTS[monthIndex] ? { backgroundColor: MONTH_TINTS[monthIndex] } : null,
+          !isBright && MONTH_TINTS[monthIndex]
+            ? { backgroundColor: MONTH_TINTS[monthIndex] }
+            : null,
         ]}
       />
     </View>
   );
 }
 
-const createStyles = (COLORS) => StyleSheet.create({
-  img: {
+const createStyles = (COLORS, isBright) => StyleSheet.create({
+  wrap: {
     ...StyleSheet.absoluteFillObject,
-    opacity: 0.5,
+    overflow: "hidden",
+  },
+  img: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: "100%",
+    height: "100%",
+    opacity: isBright ? 0.72 : 0.58,
   },
   scrim: {
     ...StyleSheet.absoluteFillObject,

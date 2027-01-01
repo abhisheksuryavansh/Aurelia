@@ -130,13 +130,26 @@ export default function ProfileModal({
                   <Text style={styles.ctaText}>SAVE</Text>
                 </TouchableOpacity>
 
-                <View style={styles.menuList}>
-                  <TouchableOpacity style={styles.menuItem} onPress={onToggleTheme}>
-                    <Text style={styles.menuText}>
-                      APPEARANCE: {themeMode === "bright" ? "BRIGHT ☀" : "DARK ☾"}
+                <View style={styles.themeSeg}>
+                  <TouchableOpacity
+                    style={[styles.themeSegBtn, themeMode === "dark" && styles.themeSegOn]}
+                    onPress={() => themeMode !== "dark" && onToggleTheme()}
+                  >
+                    <Text style={[styles.themeSegTxt, themeMode === "dark" && styles.themeSegTxtOn]}>
+                      ☾  DARK
                     </Text>
-                    <Text style={styles.menuArrow}>⇄</Text>
                   </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.themeSegBtn, themeMode === "bright" && styles.themeSegOn]}
+                    onPress={() => themeMode !== "bright" && onToggleTheme()}
+                  >
+                    <Text style={[styles.themeSegTxt, themeMode === "bright" && styles.themeSegTxtOn]}>
+                      ☀  LIGHT
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={styles.menuList}>
                   <TouchableOpacity style={styles.menuItem} onPress={handleShare}>
                     <Text style={styles.menuText}>SHARE WITH FRIENDS</Text>
                     <Text style={styles.menuArrow}>›</Text>
@@ -313,8 +326,37 @@ const createStyles = (COLORS) => StyleSheet.create({
     fontWeight: "600",
     letterSpacing: 2.6,
   },
+  themeSeg: {
+    flexDirection: "row",
+    gap: 6,
+    padding: 5,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: COLORS.lineBright,
+    backgroundColor: COLORS.bg,
+    marginTop: 16,
+  },
+  themeSegBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: 7,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  themeSegOn: {
+    backgroundColor: COLORS.gold,
+  },
+  themeSegTxt: {
+    color: COLORS.mute,
+    fontSize: 12,
+    letterSpacing: 1.8,
+    fontWeight: "600",
+  },
+  themeSegTxtOn: {
+    color: COLORS.darkText,
+  },
   menuList: {
-    marginTop: 18,
+    marginTop: 16,
     paddingTop: 16,
     borderTopWidth: 1,
     borderTopColor: COLORS.line,
@@ -329,7 +371,7 @@ const createStyles = (COLORS) => StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.line,
     borderRadius: 4,
-    backgroundColor: "#1b1f12",
+    backgroundColor: COLORS.card2,
   },
   menuText: {
     color: COLORS.ivory,

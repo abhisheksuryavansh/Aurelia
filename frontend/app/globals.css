@@ -24,6 +24,9 @@
   --err: #f29494;
   --dark-text: #0d0f08;
   --unmarked: #3b422a;
+  --ring-track: rgba(217, 244, 74, 0.16);
+  --bar-bg: rgba(217, 244, 74, 0.08);
+  --trend-fill: rgba(217, 244, 74, 0.14);
   --serif: 'Cormorant Garamond', Georgia, serif;
   --shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
   --gold-glow: 0 4px 12px rgba(217, 244, 74, 0.24);
@@ -64,10 +67,84 @@ header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 18px;
+  padding: 12px 18px;
   margin: 0 -16px;
   border-bottom: 1px solid var(--line);
   background: var(--header-bg);
+  gap: 12px;
+}
+.hdr-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.theme-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line-bright);
+  background: var(--card);
+  color: var(--gold-light);
+  display: grid;
+  place-items: center;
+  box-shadow: var(--shadow);
+  transition: border-color 0.2s, background 0.2s, transform 0.15s;
+}
+.theme-btn:hover { border-color: var(--gold); background: var(--card2); transform: translateY(-1px); }
+.theme-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--line-bright);
+  object-fit: cover;
+  box-shadow: var(--gold-glow);
+  flex: none;
+}
+.gate-logo {
+  width: 82px;
+  height: 82px;
+  border-radius: 20px;
+  border: 1.5px solid var(--line-bright);
+  object-fit: cover;
+  box-shadow: var(--gold-glow);
+  margin: 0 auto 14px;
+  display: block;
+}
+.theme-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 10px;
+  border: 1px solid var(--line-bright);
+  background: var(--bg);
+  margin-top: 8px;
+}
+.theme-seg button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.theme-seg button svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.theme-seg button.on {
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+  color: var(--dark-text);
+  font-weight: 600;
+  box-shadow: var(--gold-glow);
 }
 .logo {
   font-family: var(--serif);
@@ -349,7 +426,7 @@ td button {
   display: block;
 }
 td button.y { background: var(--gold); color: var(--dark-text); border-color: var(--gold); }
-td button.n { background: var(--no); color: var(--ivory); border-color: var(--no); }
+td button.n { background: var(--no); color: #ffffff; border-color: var(--no); }
 td button.off { border: 0; cursor: default; }
 td button:disabled { opacity: 0.35; }
 td button.off:disabled { opacity: 0; }
@@ -597,42 +674,105 @@ td button.off:disabled { opacity: 0; }
   --bg: #f4f6ec;
   --header-bg: #eef2e1;
   --card: #ffffff;
-  --card2: #edf2dc;
-  --card-highlight: #e4eccb;
-  --gold: #6a800a;
-  --gold-light: #596d06;
-  --gold-bright: #839d10;
-  --gold2: #4a5b05;
-  --ivory: #161b0b;
-  --mute: #5d6649;
-  --line: rgba(89, 109, 6, 0.22);
-  --line-soft: rgba(89, 109, 6, 0.12);
-  --line-bright: rgba(89, 109, 6, 0.48);
-  --ok: #6a800a;
-  --no: #c85252;
+  --card2: #ebf1d8;
+  --card-highlight: #e3f0b8;
+  --gold: #5d7800;
+  --gold-light: #4a6100;
+  --gold-bright: #82a800;
+  --gold2: #3d5200;
+  --ivory: #141908;
+  --mute: #4f593b;
+  --line: rgba(74, 97, 0, 0.24);
+  --line-soft: rgba(74, 97, 0, 0.14);
+  --line-bright: rgba(74, 97, 0, 0.56);
+  --ok: #5d7800;
+  --no: #c94646;
   --err: #b83b3b;
   --dark-text: #ffffff;
-  --unmarked: #c8d1b0;
-  --shadow: 0 8px 20px rgba(22, 27, 11, 0.08);
-  --gold-glow: 0 4px 12px rgba(106, 128, 10, 0.24);
+  --unmarked: #b5c294;
+  --ring-track: rgba(93, 120, 0, 0.18);
+  --bar-bg: rgba(93, 120, 0, 0.12);
+  --trend-fill: rgba(130, 168, 0, 0.2);
+  --shadow: 0 8px 22px rgba(20, 25, 8, 0.09);
+  --gold-glow: 0 4px 14px rgba(93, 120, 0, 0.3);
   color-scheme: light;
 }
 [data-theme="bright"] body {
-  background: radial-gradient(ellipse at 50% -10%, #e5ecd1, var(--bg) 55%) fixed, var(--bg);
+  background: radial-gradient(ellipse at 50% -10%, #e1ebbf, var(--bg) 55%) fixed, var(--bg);
 }
 [data-theme="bright"] .card {
-  background: linear-gradient(180deg, var(--card), #f8faf2);
+  background: linear-gradient(180deg, var(--card), #f7faef);
+}
+[data-theme="bright"] .card.bg-img {
+  background: #edf2dc;
 }
 [data-theme="bright"] nav {
   background: rgba(244, 246, 236, 0.96);
 }
-[data-theme="bright"] .bg-img::after,
+[data-theme="bright"] .bg-img::before {
+  opacity: 0.84;
+}
+[data-theme="bright"] .bg-img::after {
+  background: linear-gradient(135deg, rgba(248, 250, 242, 0.62), rgba(244, 246, 236, 0.36));
+}
+[data-theme="bright"] .bg-tasks::before {
+  opacity: 0.56;
+}
+[data-theme="bright"] .bg-tasks::after {
+  background: rgba(255, 255, 255, 0.52);
+}
+[data-theme="bright"] .month-card::before {
+  opacity: 0.72;
+}
 [data-theme="bright"] .month-card::after {
-  background: rgba(244, 246, 236, 0.72);
+  background: rgba(255, 255, 255, 0.42);
+}
+[data-theme="bright"] .bg-img .txt,
+[data-theme="bright"] .bg-img h3,
+[data-theme="bright"] .month-card h3 {
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.75);
 }
 [data-theme="bright"] .hero p.q {
-  color: #394228;
+  color: #2f381e;
 }
 [data-theme="bright"] .splash {
   background: rgba(244, 246, 236, 0.94);
+}
+[data-theme="bright"] td button {
+  background: rgba(255, 255, 255, 0.86);
+  border: 1.5px solid rgba(74, 97, 0, 0.55);
+  color: var(--ivory);
+}
+[data-theme="bright"] td button:disabled {
+  opacity: 0.58;
+  background: rgba(238, 242, 225, 0.78);
+  border-color: rgba(74, 97, 0, 0.38);
+}
+[data-theme="bright"] td button.y {
+  background: var(--gold);
+  color: #ffffff;
+  border-color: var(--gold);
+  opacity: 1;
+}
+[data-theme="bright"] td button.n {
+  background: var(--no);
+  color: #ffffff;
+  border-color: var(--no);
+  opacity: 1;
+}
+[data-theme="bright"] td button.off {
+  background: transparent;
+  border: 0;
+}
+[data-theme="bright"] .cal button {
+  background: rgba(255, 255, 255, 0.74);
+  border-color: rgba(74, 97, 0, 0.38);
+  color: var(--ivory);
+}
+[data-theme="bright"] .cal button.now {
+  border: 2px solid var(--gold-light);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
+}
+[data-theme="bright"] .bar {
+  background: rgba(93, 120, 0, 0.16);
 }

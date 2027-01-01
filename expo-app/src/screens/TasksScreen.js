@@ -83,7 +83,7 @@ export default function TasksScreen({
                             styles.cellBtn,
                             m === 1 && styles.cellYes,
                             m === -1 && styles.cellNo,
-                            disabled && { opacity: 0.3 },
+                            disabled && { opacity: 0.55 },
                           ]}
                           onPress={() =>
                             onToggleMark(d, t.id, m === 0 ? 1 : m === 1 ? -1 : 0)
@@ -93,6 +93,7 @@ export default function TasksScreen({
                             style={[
                               styles.cellTxt,
                               m === 1 && { color: COLORS.darkText },
+                              m === -1 && { color: "#ffffff" },
                             ]}
                           >
                             {m === 1 ? "✓" : m === -1 ? "✕" : ""}
@@ -205,8 +206,9 @@ const createStyles = (COLORS) => StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "rgba(217, 189, 134, 0.3)",
+    borderWidth: 1.5,
+    borderColor: COLORS.lineBright,
+    backgroundColor: COLORS.card,
     alignItems: "center",
     justifyContent: "center",
     marginHorizontal: 3,
