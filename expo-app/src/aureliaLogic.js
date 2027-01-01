@@ -88,6 +88,12 @@ export const isDate = (s) => /^\d{4}-\d\d-\d\d$/.test(s);
 export const isTime = (s) => /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 export const partOf = (time) => (time >= "06:00" && time < "18:00" ? "Day" : "Night");
 
+export const clock = (t) => {
+  if (!t || !isTime(t)) return "";
+  const [h, m] = t.split(":").map(Number);
+  return `${h % 12 || 12}:${pad(m)} ${h < 12 ? "AM" : "PM"}`;
+};
+
 export const blank = () => ({ name: "", photo: "", tasks: [], marks: {}, notes: {} });
 
 export function cleanData(o) {

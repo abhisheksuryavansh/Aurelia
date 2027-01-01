@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { CATS, FIRST, LAST, WD, uid } from "../aureliaLogic";
+import { CATS, FIRST, LAST, WD, pad, partOf, uid } from "../aureliaLogic";
 import { COLORS, SERIF } from "../theme";
 
 export default function TaskModal({
@@ -23,7 +23,9 @@ export default function TaskModal({
   const [cat, setCat] = useState(CATS[0]);
   const [repeat, setRepeat] = useState("daily");
   const [days, setDays] = useState([1, 2, 3, 4, 5]);
-  const [part, setPart] = useState("Day");
+  const [hour, setHour] = useState("");
+  const [minute, setMinute] = useState("");
+  const [ampm, setAmpm] = useState("AM");
   const [err, setErr] = useState("");
 
   useEffect(() => {
@@ -32,7 +34,16 @@ export default function TaskModal({
       setCat(task ? task.cat : CATS[0]);
       setRepeat(task ? task.repeat : "daily");
       setDays(task ? task.days : [1, 2, 3, 4, 5]);
-      setPart(task ? task.part : "Day");
+      if (task?.time) {
+        const [h, m] = task.time.split(":").map(Number);
+        setHour(String(h % 12 || 12));
+        setMinute(pad(m));
+        setAmpm(h >= 12 ? "PM" : "AM");
+      } else {
+        setHour("");
+        setMinute("");
+        setAmpm("AM");
+      }
       setErr("");
     }
   }, [visible, task]);
@@ -48,6 +59,16 @@ export default function TaskModal({
     if (repeat === "days" && !days.length) {
       return setErr("Choose at least one weekday.");
     }
+    let timeVal = "";
+    if (hour || minute) {
+      const hNum = parseInt(hour, 10);
+      const mNum = minute === "" ? 0 : parseInt(minute, 10);
+      if (!hNum || hNum < 1 || hNum > 12 || isNaN(mNum) || mNum < 0 || mNum > 59) {
+        return setErr("Enter a valid reminder time (Hour 1–12, Minute 00–59).");
+      }
+      const h24 = (hNum % 12) + (ampm === "PM" ? 12 : 0);
+      timeVal = `${pad(h24)}:${pad(mNum)}`;
+    }
     const start = task ? task.start : selectedDate || FIRST;
     onSave({
       id: task ? task.id : uid(),
@@ -57,8 +78,8 @@ export default function TaskModal({
       end: task && task.end >= start ? task.end : LAST,
       repeat,
       days: [...days].sort(),
-      time: task?.time || "",
-      part,
+      time: timeVal,
+      part: timeVal ? partOf(timeVal) : task?.part || "Day",
     });
     onClose();
   };
@@ -136,19 +157,49 @@ export default function TaskModal({
               </View>
             ) : null}
 
-            <Text style={styles.label}>DAY OR NIGHT TASK</Text>
-            <View style={styles.chips}>
-              {["Day", "Night"].map((x) => (
+            <Text style={styles.label}>REMIND ME AT (OPTIONAL)</Text>
+            <View style={styles.timeRow}>
+              <TextInput
+                style={[styles.input, styles.timeInput]}
+                value={hour}
+                onChangeText={(v) => setHour(v.replace(/\D/g, "").slice(0, 2))}
+                keyboardType="number-pad"
+                maxLength={2}
+                placeholder="HH"
+                placeholderTextColor={COLORS.mute}
+              />
+              <Text style={styles.colon}>:</Text>
+              <TextInput
+                style={[styles.input, styles.timeInput]}
+                value={minute}
+                onChangeText={(v) => setMinute(v.replace(/\D/g, "").slice(0, 2))}
+                keyboardType="number-pad"
+                maxLength={2}
+                placeholder="MM"
+                placeholderTextColor={COLORS.mute}
+              />
+              {["AM", "PM"].map((p) => (
                 <TouchableOpacity
-                  key={x}
-                  style={[styles.chip, part === x && styles.chipOn]}
-                  onPress={() => setPart(x)}
+                  key={p}
+                  style={[styles.chip, ampm === p && styles.chipOn]}
+                  onPress={() => setAmpm(p)}
                 >
-                  <Text style={[styles.chipText, part === x && styles.chipTextOn]}>
-                    {x}
+                  <Text style={[styles.chipText, ampm === p && styles.chipTextOn]}>
+                    {p}
                   </Text>
                 </TouchableOpacity>
               ))}
+              {hour || minute ? (
+                <TouchableOpacity
+                  style={styles.clearBtn}
+                  onPress={() => {
+                    setHour("");
+                    setMinute("");
+                  }}
+                >
+                  <Text style={styles.clearTxt}>Clear</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
 
             {err ? <Text style={styles.err}>{err}</Text> : null}
@@ -246,6 +297,31 @@ const styles = StyleSheet.create({
   chipTextOn: {
     color: COLORS.darkText,
     fontWeight: "500",
+  },
+  timeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flexWrap: "wrap",
+  },
+  timeInput: {
+    width: 58,
+    textAlign: "center",
+    paddingHorizontal: 8,
+  },
+  colon: {
+    color: COLORS.gold,
+    fontSize: 18,
+    fontWeight: "600",
+  },
+  clearBtn: {
+    paddingHorizontal: 8,
+    paddingVertical: 6,
+  },
+  clearTxt: {
+    color: COLORS.mute,
+    fontSize: 12,
+    textDecorationLine: "underline",
   },
   err: {
     color: COLORS.err,

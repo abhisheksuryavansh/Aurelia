@@ -12,6 +12,7 @@ import {
   STARTERS,
   add,
   clamp,
+  clock,
   day,
   mark,
   nice,
@@ -155,7 +156,7 @@ export default function HomeScreen({
                   {t.name}
                 </Text>
                 <Text style={styles.taskSub}>
-                  {t.part} · {t.cat} · {rep(t)} · Edit
+                  {t.time ? `⏰ ${clock(t.time)} · ` : ""}{t.cat} · {rep(t)} · Edit
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
