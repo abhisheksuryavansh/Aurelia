@@ -156,28 +156,21 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
         ))}
       </View>
 
-      <View style={styles.card}>
-        <Text style={styles.eyebrow}>YOUR SCORE</Text>
-        <Text style={styles.cardTitle}>Day, night, week, month, year</Text>
-        <View style={styles.tblHead}>
-          <Text style={[styles.tblCell, { flex: 1, textAlign: "left" }]}>Period</Text>
-          <Text style={styles.tblCell}>All</Text>
-          <Text style={styles.tblCell}>Day ☀</Text>
-          <Text style={styles.tblCell}>Night ☾</Text>
-        </View>
-        {periods(uptoStr, uptoStr).map(([l, from, to]) => {
-          const r = range(S, from, to);
-          return (
-            <View key={l} style={styles.tblRow}>
-              <Text style={[styles.tblVal, { flex: 1, textAlign: "left" }]}>{l}</Text>
-              <Text style={[styles.tblVal, { color: COLORS.gold }]}>
-                {r.total ? `${r.y}/${r.total} · ${r.pct}%` : "–"}
-              </Text>
-              <Text style={styles.tblVal}>{partScore(from, to, "Day")}</Text>
-              <Text style={styles.tblVal}>{partScore(from, to, "Night")}</Text>
-            </View>
-          );
-        })}
+      <View style={styles.kpis}>
+        {periods(uptoStr, uptoStr)
+          .filter(([l]) => l !== "Day")
+          .map(([l, from, to]) => {
+            const r = range(S, from, to);
+            return (
+              <View key={l} style={styles.cardSplit}>
+                <Text style={styles.eyebrow}>{l.toUpperCase()}</Text>
+                <Text style={styles.splitVal}>{r.total ? `${r.pct}%` : "–"}</Text>
+                <Text style={styles.mute}>
+                  {r.total ? `${r.y}/${r.total} done` : "No tasks"}
+                </Text>
+              </View>
+            );
+          })}
       </View>
 
       <View style={styles.card}>
@@ -353,29 +346,22 @@ const styles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 10,
   },
-  tblHead: {
-    flexDirection: "row",
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.line,
-    paddingBottom: 6,
+  cardSplit: {
+    flex: 1,
+    backgroundColor: COLORS.card,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    borderTopColor: COLORS.lineBright,
+    borderRadius: 8,
+    padding: 14,
+    alignItems: "center",
+    ...LUXURY_SHADOW,
   },
-  tblCell: {
-    flex: 1.2,
-    textAlign: "right",
-    color: COLORS.mute,
-    fontSize: 11.5,
-  },
-  tblRow: {
-    flexDirection: "row",
-    paddingVertical: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(217, 189, 134, 0.08)",
-  },
-  tblVal: {
-    flex: 1.2,
-    textAlign: "right",
-    color: COLORS.ivory,
-    fontSize: 11.5,
+  splitVal: {
+    fontFamily: SERIF,
+    fontSize: 24,
+    color: COLORS.goldLight,
+    marginVertical: 4,
   },
   donutWrap: {
     flexDirection: "row",

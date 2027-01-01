@@ -1,6 +1,7 @@
 import React from "react";
 import { ImageBackground, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { MON, WD, pad, score } from "../aureliaLogic";
+import MonthBackdrop from "../components/MonthBackdrop";
 import { COLORS, SERIF } from "../theme";
 
 export default function YearScreen({ S, todayStr, onSelectDate }) {
@@ -27,7 +28,8 @@ export default function YearScreen({ S, todayStr, onSelectDate }) {
         for (let d = 1; d <= daysInMonth; d++) cells.push(d);
 
         return (
-          <View key={monthName} style={styles.card}>
+          <View key={monthName} style={[styles.card, { overflow: "hidden" }]}>
+            <MonthBackdrop monthIndex={m} />
             <Text style={styles.monthTitle}>{monthName}</Text>
             <View style={styles.grid}>
               {WD.map((w) => (
