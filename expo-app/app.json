@@ -13,9 +13,11 @@
       "backgroundColor": "#0b1612"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.aurelia.habittracker"
     },
     "android": {
+      "package": "com.aurelia.habittracker",
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#0b1612"
@@ -24,8 +26,16 @@
     "web": {
       "favicon": "./assets/icon.png"
     },
+    "extra": {
+      "apiUrl": "https://aurelia-the-habit-tracer.onrender.com",
+      "eas": {
+        "projectId": "d68a10cf-3fb4-4d84-b131-71bbeffb901d"
+      }
+    },
     "plugins": [
-      "expo-asset"
-    ]
+      "expo-asset",
+      "expo-font"
+    ],
+    "owner": "abhisheksuryavanshi"
   }
 }

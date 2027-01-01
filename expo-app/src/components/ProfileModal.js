@@ -9,7 +9,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
 import { apiFetch } from "../api";
 import { COLORS, SERIF } from "../theme";
 import MonogramAvatar from "./MonogramAvatar";
@@ -130,7 +129,7 @@ export default function ProfileModal({
                 <View style={styles.menuList}>
                   <TouchableOpacity style={styles.menuItem} onPress={handleShare}>
                     <Text style={styles.menuText}>SHARE WITH FRIENDS</Text>
-                    <Ionicons name="chevron-forward" size={16} color={COLORS.gold} />
+                    <Text style={styles.menuArrow}>›</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.menuItem}
@@ -141,18 +140,18 @@ export default function ProfileModal({
                     }}
                   >
                     <Text style={styles.menuText}>CUSTOMER SUPPORT</Text>
-                    <Ionicons name="chevron-forward" size={16} color={COLORS.gold} />
+                    <Text style={styles.menuArrow}>›</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.menuItem}
                     onPress={onSignOut}
                   >
                     <Text style={[styles.menuText, { color: COLORS.err }]}>SIGN OUT</Text>
-                    <Ionicons name="chevron-forward" size={16} color={COLORS.err} />
+                    <Text style={[styles.menuArrow, { color: COLORS.err }]}>›</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.menuItem} onPress={onClose}>
                     <Text style={styles.menuText}>CLOSE</Text>
-                    <Ionicons name="close" size={16} color={COLORS.gold} />
+                    <Text style={styles.menuArrow}>×</Text>
                   </TouchableOpacity>
                 </View>
               </>
@@ -326,6 +325,11 @@ const styles = StyleSheet.create({
     color: COLORS.ivory,
     fontSize: 12,
     letterSpacing: 1.8,
+  },
+  menuArrow: {
+    color: COLORS.gold,
+    fontSize: 18,
+    lineHeight: 18,
   },
   pill: {
     borderWidth: 1,

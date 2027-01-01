@@ -6,13 +6,13 @@ export default function Home() {
       <div className="gate" id="gate" hidden />
       <div className="wrap" id="app">
         <header>
-          <div className="logo">
-            AURELIA
-            <small>THE HABIT TRACKER</small>
-          </div>
           <button className="pill" id="who" type="button">
             Profile
           </button>
+          <div className="logo" style={{ textAlign: "right" }}>
+            AURELIA
+            <small>THE HABIT TRACKER</small>
+          </div>
         </header>
         <main id="view" />
       </div>

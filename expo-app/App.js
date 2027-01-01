@@ -9,8 +9,12 @@ import {
   View,
 } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { Ionicons } from "@expo/vector-icons";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { apiFetch, saveToken } from "./src/api";
 import {
   LAST,
@@ -37,14 +41,55 @@ import YearScreen from "./src/screens/YearScreen";
 import { COLORS, SERIF } from "./src/theme";
 
 const TABS = [
-  { key: "today", icon: "home-outline", label: "Home" },
-  { key: "journal", icon: "checkbox-outline", label: "Tasks" },
-  { key: "year", icon: "calendar-outline", label: "Year" },
-  { key: "insights", icon: "bar-chart-outline", label: "Report" },
-  { key: "timer", icon: "stopwatch-outline", label: "Timer" },
+  { key: "today", label: "Home" },
+  { key: "journal", label: "Tasks" },
+  { key: "year", label: "Year" },
+  { key: "insights", label: "Report" },
+  { key: "timer", label: "Timer" },
 ];
 
+function NavIcon({ name, color }) {
+  const props = {
+    stroke: color,
+    strokeWidth: 1.8,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    fill: "none",
+  };
+  return (
+    <Svg width={20} height={20} viewBox="0 0 24 24">
+      {name === "today" ? (
+        <>
+          <Path d="M3 10.5 12 3l9 7.5" {...props} />
+          <Path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" {...props} />
+        </>
+      ) : name === "journal" ? (
+        <>
+          <Path d="M9 6h11M9 12h11M9 18h11" {...props} />
+          <Path d="m4 6 1.2 1.2L7 5.2M4 12l1.2 1.2L7 11.2M4 18l1.2 1.2L7 17.2" {...props} />
+        </>
+      ) : name === "year" ? (
+        <>
+          <Rect x="3" y="4" width="18" height="17" rx="2" {...props} />
+          <Path d="M8 2v4M16 2v4M3 9h18M8 13h2M14 13h2M8 17h2M14 17h2" {...props} />
+        </>
+      ) : name === "insights" ? (
+        <>
+          <Path d="M4 20h16" {...props} />
+          <Path d="M7 16v-5M12 16V7M17 16v-8" {...props} />
+        </>
+      ) : (
+        <>
+          <Circle cx="12" cy="13" r="8" {...props} />
+          <Path d="M12 9v4l2.5 2.5M9 2h6M12 2v3" {...props} />
+        </>
+      )}
+    </Svg>
+  );
+}
+
 function AureliaMain() {
+  const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [userEmail, setUserEmail] = useState("");
   const [demo, setDemo] = useState(false);
@@ -162,10 +207,6 @@ function AureliaMain() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.logo}>AURELIA</Text>
-          <Text style={styles.subLogo}>THE HABIT TRACKER</Text>
-        </View>
         <TouchableOpacity
           style={styles.whoBtn}
           onPress={() => {
@@ -182,6 +223,10 @@ function AureliaMain() {
             {S.name || "Profile"}
           </Text>
         </TouchableOpacity>
+        <View style={{ alignItems: "flex-end" }}>
+          <Text style={styles.logo}>AURELIA</Text>
+          <Text style={styles.subLogo}>THE HABIT TRACKER</Text>
+        </View>
       </View>
 
       <ScrollView
@@ -288,7 +333,7 @@ function AureliaMain() {
         {tab === "timer" ? <TimerScreen /> : null}
       </ScrollView>
 
-      <View style={styles.navWrap}>
+      <View style={[styles.navWrap, { bottom: Math.max(14, insets.bottom + 8) }]}>
         <View style={styles.nav}>
           {TABS.map((item) => {
             const active = tab === item.key;
@@ -299,9 +344,8 @@ function AureliaMain() {
                 style={[styles.navBtn, active && styles.navBtnOn]}
                 onPress={() => setTab(item.key)}
               >
-                <Ionicons
-                  name={item.icon}
-                  size={20}
+                <NavIcon
+                  name={item.key}
                   color={active ? COLORS.darkText : COLORS.mute}
                 />
               </TouchableOpacity>
