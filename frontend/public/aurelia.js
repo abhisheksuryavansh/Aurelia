@@ -196,29 +196,45 @@ function updateTimerDom(){
 }
 setInterval(()=>{if(T.swRun||T.cdRun)updateTimerDom()},50);
 function timerView(){
-  const isSw=T.mode==='stopwatch',ms=isSw?swMs():cdMs();
+  const isSw=T.mode==='stopwatch',isCd=T.mode==='countdown',ms=isSw?swMs():cdMs();
   const pct=T.cdTotal?Math.max(0,Math.min(100,ms*100/T.cdTotal)):0;
   const curMin=Math.floor(T.cdTotal/60000),curSec=Math.floor((T.cdTotal%60000)/1000);
-  let h=`<section class="hero bg-img bg-timer"><div class="txt"><div class="eyebrow">Focus &amp; Flow</div><h1>Timer</h1><p class="q">“Guard your minutes and the hours will take care of themselves.”</p></div></section>`;
-  h+=`<div class="chips" style="justify-content:center;margin-top:16px"><button type="button" id="tm-sw" class="${isSw?'on':''}">Stopwatch</button><button type="button" id="tm-cd" class="${!isSw?'on':''}">Countdown</button></div>`;
+  const stepKey='aurelia.steps.'+iso(new Date());
+  const steps=Math.max(0,parseInt(get(stepKey)||'0',10)||0);
+  const stepGoal=Math.max(100,parseInt(get('aurelia.steps.goal')||'10000',10)||10000);
+  const stepPct=Math.min(100,Math.round((steps*100)/stepGoal));
+  let h=`<section class="hero bg-img bg-timer"><div class="txt"><div class="eyebrow">Focus &amp; Flow</div><h1>Timer &amp; Steps</h1><p class="q">“Guard your minutes and the hours will take care of themselves.”</p></div></section>`;
+  h+=`<div class="chips" style="justify-content:center;margin-top:16px"><button type="button" id="tm-sw" class="${isSw?'on':''}">Stopwatch</button><button type="button" id="tm-cd" class="${isCd?'on':''}">Countdown</button><button type="button" id="tm-st" class="${!isSw&&!isCd?'on':''}">Steps</button></div>`;
   if(isSw){
     h+=`<div class="card timer-face"><div class="eyebrow">Stopwatch</div><div class="timer-display" id="tm-disp">${fmtSw(ms)}</div>
     <div class="acts" style="justify-content:center"><button class="cta" id="sw-go" style="width:auto;min-width:140px;margin-top:0">${T.swRun?'Pause':'Start'}</button><button class="pill" id="sw-lap" ${!T.swRun&&!ms?'disabled':''}>Lap</button><button class="pill" id="sw-rst" ${!ms&&!T.laps.length?'disabled':''}>Reset</button></div></div>`;
     if(T.laps.length){
       h+=`<div class="card"><div class="eyebrow">Laps</div><div class="lap-list">${T.laps.map((l,i)=>`<div class="lap-row"><span>Lap ${T.laps.length-i}</span><span class="mute">+${fmtSw(l.split)}</span><span style="color:var(--gold)">${fmtSw(l.total)}</span></div>`).join('')}</div></div>`;
     }
-  }else{
+  }else if(isCd){
     h+=`<div class="card timer-face"><div class="eyebrow">Countdown</div><div class="timer-display" id="tm-disp">${fmtCd(ms)}</div>
     <div class="bar" style="max-width:320px;margin:0 auto 16px"><i id="tm-bar" style="width:${pct}%"></i></div>
     <div class="chips" style="justify-content:center;margin-bottom:14px">${[5,10,15,25,45].map(m=>`<button type="button" class="cd-pre ${T.cdTotal===m*60000?'on':''}" data-min="${m}">${m} min</button>`).join('')}</div>
     <div class="timer-inputs"><div><label for="cd-m">Minutes</label><input type="number" id="cd-m" min="0" max="999" value="${curMin}" ${T.cdRun?'disabled':''}></div><div><label for="cd-s">Seconds</label><input type="number" id="cd-s" min="0" max="59" value="${curSec}" ${T.cdRun?'disabled':''}></div></div>
     <div class="acts" style="justify-content:center;margin-top:16px"><button class="cta" id="cd-go" style="width:auto;min-width:140px;margin-top:0">${T.cdRun?'Pause':'Start'}</button><button class="pill" id="cd-rst">Reset</button></div></div>`;
+  }else{
+    h+=`<div class="card timer-face"><div class="eyebrow">Daily Step Counter</div>
+    <div class="step-row"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8.5 3.5C6.8 3.5 5.5 5.2 5.5 7.4c0 1.9.9 3.6 2.2 3.9 1.4.3 2.7-1.1 2.7-3.4 0-2.3-.7-4.4-1.9-4.4ZM7.8 13.2c-1.2 0-2.1.8-2.1 2 0 1.3.9 2.3 2.1 2.3s2.1-1 2.1-2.3c0-1.2-.9-2-2.1-2ZM15.5 6.5c-1.2 0-1.9 2.1-1.9 4.4 0 2.3 1.3 3.7 2.7 3.4 1.3-.3 2.2-2 2.2-3.9 0-2.2-1.3-3.9-3-3.9ZM16.2 16.2c-1.2 0-2.1.8-2.1 2 0 1.3.9 2.3 2.1 2.3s2.1-1 2.1-2.3c0-1.2-.9-2-2.1-2Z" fill="#e3f76c"/></svg><span class="timer-display" style="margin:0">${steps.toLocaleString()}</span></div>
+    <p class="mute">${stepPct}% of ${stepGoal.toLocaleString()} steps goal</p>
+    <div class="bar" style="max-width:340px;margin:12px auto 0"><i style="width:${Math.min(100,(steps*100)/stepGoal)}%"></i></div>
+    <div class="step-stats"><div class="stat-box"><b class="num">${(steps*0.00076).toFixed(2)}</b><span>KM</span></div><div class="stat-box"><b class="num">${Math.round(steps*0.04)}</b><span>KCAL</span></div></div>
+    <div class="acts" style="justify-content:center;margin-top:14px">${[500,1000,2500].map(n=>`<button type="button" class="pill st-add" data-add="${n}">+${n.toLocaleString()}</button>`).join('')}</div>
+    <div class="chips" style="justify-content:center;margin-top:14px">${[5000,8000,10000,12000].map(g=>`<button type="button" class="st-goal ${stepGoal===g?'on':''}" data-goal="${g}">${g/1000}k</button>`).join('')}</div>
+    <div class="goal-input-row"><input type="number" id="st-goal-in" min="100" max="999999" value="${stepGoal}" placeholder="Custom goal (e.g. 7500)"><button type="button" class="pill" id="st-set-goal">Set Goal</button></div>
+    <p class="mute" style="margin-top:12px">Tap +500 / +1,000 / +2,500 to log steps on web</p>
+    <button type="button" class="pill" id="st-rst" style="margin-top:12px">Reset Today</button></div>`;
   }
   return h;
 }
 function bindTimer(){
   $('#tm-sw').onclick=()=>{T.mode='stopwatch';render()};
   $('#tm-cd').onclick=()=>{T.mode='countdown';render()};
+  $('#tm-st').onclick=()=>{T.mode='steps';render()};
   if(T.mode==='stopwatch'){
     $('#sw-go').onclick=()=>{
       if(T.swRun){T.swBase=swMs();T.swRun=false}
@@ -231,7 +247,7 @@ function bindTimer(){
       T.laps.unshift({total,split:total-prev});render();
     };
     $('#sw-rst').onclick=()=>{T.swRun=false;T.swBase=0;T.swStart=0;T.laps=[];render()};
-  }else{
+  }else if(T.mode==='countdown'){
     const applyCustom=()=>{
       const m=Math.max(0,Math.min(999,parseInt($('#cd-m').value,10)||0));
       const s=Math.max(0,Math.min(59,parseInt($('#cd-s').value,10)||0));
@@ -250,6 +266,20 @@ function bindTimer(){
       render();
     };
     $('#cd-rst').onclick=()=>{T.cdRun=false;T.cdLeft=T.cdTotal;render()};
+  }else{
+    const stepKey='aurelia.steps.'+iso(new Date());
+    document.querySelectorAll('.st-add').forEach(b=>b.onclick=()=>{
+      const cur=Math.max(0,parseInt(get(stepKey)||'0',10)||0);
+      put(stepKey,String(cur+(+b.dataset.add)));render();
+    });
+    document.querySelectorAll('.st-goal').forEach(b=>b.onclick=()=>{
+      put('aurelia.steps.goal',b.dataset.goal);render();
+    });
+    $('#st-set-goal').onclick=()=>{
+      const g=parseInt($('#st-goal-in').value,10);
+      if(g>=100){put('aurelia.steps.goal',String(g));render()}
+    };
+    $('#st-rst').onclick=()=>{put(stepKey,'0');render()};
   }
 }
 function celebrate(){for(let i=0;i<70;i++){const p=document.createElement('i');p.className='fleck';p.style.cssText=`left:${Math.random()*100}vw;background:${['#eefc94','#d9f44a','#9db52a','#f5f7ee'][i%4]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.7}s`;document.body.append(p);setTimeout(()=>p.remove(),5000)}}

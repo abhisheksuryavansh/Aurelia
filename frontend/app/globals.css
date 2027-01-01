@@ -584,3 +584,11 @@ td button.off:disabled { opacity: 0; }
   .seal { display: none; }
   .logo { font-size: 19px; }
 }
+
+.step-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 12px 0 6px; }
+.step-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 320px; margin: 16px auto 0; }
+.stat-box { border: 1px solid var(--line); border-radius: 6px; padding: 12px; background: var(--card2); text-align: center; }
+.stat-box b { display: block; font-size: 24px; color: var(--gold-light); }
+.stat-box span { font-size: 9.5px; letter-spacing: 0.2em; color: var(--mute); }
+.goal-input-row { display: flex; gap: 8px; max-width: 340px; margin: 12px auto 0; align-items: center; }
+.goal-input-row input { flex: 1; padding: 10px 12px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); color: var(--ivory); font-size: 14px; }
