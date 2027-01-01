@@ -9,8 +9,20 @@ import {
   Vibration,
   View,
 } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import { pad } from "../aureliaLogic";
 import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF } from "../theme";
+
+function FootprintsIcon({ size = 34, color = COLORS.goldLight }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M8.5 3.5C6.8 3.5 5.5 5.2 5.5 7.4c0 1.9.9 3.6 2.2 3.9 1.4.3 2.7-1.1 2.7-3.4 0-2.3-.7-4.4-1.9-4.4ZM7.8 13.2c-1.2 0-2.1.8-2.1 2 0 1.3.9 2.3 2.1 2.3s2.1-1 2.1-2.3c0-1.2-.9-2-2.1-2ZM15.5 6.5c-1.2 0-1.9 2.1-1.9 4.4 0 2.3 1.3 3.7 2.7 3.4 1.3-.3 2.2-2 2.2-3.9 0-2.2-1.3-3.9-3-3.9ZM16.2 16.2c-1.2 0-2.1.8-2.1 2 0 1.3.9 2.3 2.1 2.3s2.1-1 2.1-2.3c0-1.2-.9-2-2.1-2Z"
+        fill={color}
+      />
+    </Svg>
+  );
+}
 
 const fmtSw = (ms) => {
   const t = Math.max(0, Math.floor(ms / 10));
@@ -48,6 +60,7 @@ export default function TimerScreen({
   const [cdEnd, setCdEnd] = useState(0);
   const [minIn, setMinIn] = useState("25");
   const [secIn, setSecIn] = useState("0");
+  const [customGoal, setCustomGoal] = useState(String(stepGoal));
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -257,7 +270,12 @@ export default function TimerScreen({
       ) : (
         <View style={[styles.card, { alignItems: "center" }]}>
           <Text style={styles.eyebrow}>DAILY STEP COUNTER</Text>
-          <Text style={styles.display}>{steps.toLocaleString()}</Text>
+          <View style={styles.stepRow}>
+            <FootprintsIcon size={36} color={COLORS.goldLight} />
+            <Text style={[styles.display, { marginVertical: 0 }]}>
+              {steps.toLocaleString()}
+            </Text>
+          </View>
           <Text style={styles.mute}>
             {Math.min(100, Math.round((steps * 100) / stepGoal))}% of{" "}
             {stepGoal.toLocaleString()} steps goal
@@ -287,13 +305,36 @@ export default function TimerScreen({
               <TouchableOpacity
                 key={g}
                 style={[styles.chip, stepGoal === g && styles.chipOn]}
-                onPress={() => onChangeGoal?.(g)}
+                onPress={() => {
+                  setCustomGoal(String(g));
+                  onChangeGoal?.(g);
+                }}
               >
                 <Text style={[styles.chipText, stepGoal === g && styles.chipTextOn]}>
                   {g / 1000}k
                 </Text>
               </TouchableOpacity>
             ))}
+          </View>
+
+          <View style={styles.goalInputRow}>
+            <TextInput
+              style={[styles.input, { flex: 1 }]}
+              value={customGoal}
+              onChangeText={(v) => setCustomGoal(v.replace(/\D/g, "").slice(0, 6))}
+              keyboardType="number-pad"
+              placeholder="Custom goal (e.g. 7500)"
+              placeholderTextColor={COLORS.mute}
+            />
+            <TouchableOpacity
+              style={styles.pill}
+              onPress={() => {
+                const g = parseInt(customGoal, 10);
+                if (g >= 100) onChangeGoal?.(g);
+              }}
+            >
+              <Text style={styles.pillText}>SET GOAL</Text>
+            </TouchableOpacity>
           </View>
 
           <Text style={[styles.mute, { marginTop: 12, textAlign: "center" }]}>
@@ -479,6 +520,20 @@ const styles = StyleSheet.create({
     marginTop: 16,
     width: "100%",
     maxWidth: 260,
+  },
+  stepRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginVertical: 14,
+  },
+  goalInputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    width: "100%",
+    maxWidth: 260,
+    marginTop: 12,
   },
   statBox: {
     flex: 1,

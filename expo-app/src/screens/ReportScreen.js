@@ -173,7 +173,12 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
           })}
       </View>
 
-      <View style={styles.card}>
+      <ImageBackground
+        source={require("../../assets/tasks-bg.jpg")}
+        style={[styles.card, { overflow: "hidden" }]}
+        imageStyle={styles.donutBgImg}
+      >
+        <View style={styles.heroScrim} />
         <Text style={styles.cardTitle}>Done and missed</Text>
         <View style={styles.donutWrap}>
           <Svg width={120} height={120} viewBox="0 0 130 130">
@@ -199,7 +204,7 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
             </Text>
           </View>
         </View>
-      </View>
+      </ImageBackground>
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Month by month (%)</Text>
@@ -284,6 +289,10 @@ const styles = StyleSheet.create({
   heroScrim: {
     ...StyleSheet.absoluteFillObject,
     backgroundColor: "rgba(11, 13, 6, 0.42)",
+  },
+  donutBgImg: {
+    borderRadius: 8,
+    opacity: 0.45,
   },
   eyebrow: {
     fontSize: 9.5,
