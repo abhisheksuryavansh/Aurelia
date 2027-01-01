@@ -137,6 +137,20 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
         </View>
       </View>
 
+      <View style={styles.streakBanner}>
+        <Text style={styles.streakTrophy}>🏆</Text>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.streakTitle}>
+            {st.cur > 0 ? "Perfect Streak!" : "Start Your Winning Streak"}
+          </Text>
+          <Text style={styles.mute}>
+            {st.cur > 0
+              ? `${st.cur} day${st.cur > 1 ? "s" : ""} in a row · Best record ${st.best}`
+              : "Complete all today’s habits to ignite your streak"}
+          </Text>
+        </View>
+      </View>
+
       <View style={styles.kpis}>
         {[
           [st.cur, "Streak"],
@@ -294,6 +308,26 @@ const styles = StyleSheet.create({
     fontStyle: "italic",
     fontSize: 14.5,
     color: "#ced6cb",
+  },
+  streakBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    marginTop: 12,
+    padding: 14,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: COLORS.lineBright,
+    backgroundColor: COLORS.cardHighlight,
+    ...LUXURY_SHADOW,
+  },
+  streakTrophy: {
+    fontSize: 26,
+  },
+  streakTitle: {
+    fontFamily: SERIF,
+    fontSize: 20,
+    color: COLORS.goldLight,
   },
   kpis: {
     flexDirection: "row",
