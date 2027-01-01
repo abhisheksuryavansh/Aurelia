@@ -33,7 +33,6 @@ import {
   uid,
 } from "./src/aureliaLogic";
 import MonogramAvatar from "./src/components/MonogramAvatar";
-import { AureliaLotus, MountainBackdrop } from "./src/components/AureliaEmblem";
 import ProfileModal from "./src/components/ProfileModal";
 import TaskModal from "./src/components/TaskModal";
 import AuthScreen from "./src/screens/AuthScreen";
@@ -300,12 +299,9 @@ function AureliaMain() {
             {S.name || "Profile"}
           </Text>
         </TouchableOpacity>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <View style={{ alignItems: "flex-end" }}>
-            <Text style={styles.logo}>AURELIA</Text>
-            <Text style={styles.subLogo}>THE HABIT TRACKER</Text>
-          </View>
-          <AureliaLotus size={24} />
+        <View style={{ alignItems: "flex-end" }}>
+          <Text style={styles.logo}>AURELIA</Text>
+          <Text style={styles.subLogo}>THE HABIT TRACKER</Text>
         </View>
       </View>
 
@@ -497,18 +493,14 @@ function AureliaMain() {
       <Modal visible={thoughtOpen} transparent animationType="fade">
         <View style={styles.splash}>
           <View style={styles.splashBox}>
-            <View style={styles.splashBackdrop} pointerEvents="none">
-              <MountainBackdrop width={380} height={220} />
-            </View>
-            <AureliaLotus size={34} />
-            <Text style={[styles.eyebrow, { marginTop: 12 }]}>THOUGHT OF THE DAY</Text>
+            <Text style={styles.eyebrow}>THOUGHT OF THE DAY</Text>
             <Text style={styles.splashQuote}>“{thought(iso(new Date()))}”</Text>
             <Text style={styles.mute}>{nice(iso(new Date()))}</Text>
             <TouchableOpacity
               style={styles.cta}
               onPress={() => setThoughtOpen(false)}
             >
-              <Text style={styles.ctaText}>KEEP GOING ✦</Text>
+              <Text style={styles.ctaText}>START MY DAY</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -624,17 +616,10 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 400,
     borderWidth: 1,
-    borderColor: COLORS.lineBright,
-    borderRadius: 14,
+    borderColor: COLORS.line,
     backgroundColor: COLORS.card,
     padding: 30,
     alignItems: "center",
-    overflow: "hidden",
-    ...LUXURY_SHADOW,
-  },
-  splashBackdrop: {
-    ...StyleSheet.absoluteFillObject,
-    opacity: 0.9,
   },
   eyebrow: {
     fontSize: 10,

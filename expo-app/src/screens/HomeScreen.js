@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import {
   StyleSheet,
   Text,
@@ -7,9 +7,9 @@ import {
   View,
 } from "react-native";
 import {
-  MON,
+  FIRST,
+  LAST,
   STARTERS,
-  WD,
   add,
   clamp,
   day,
@@ -21,10 +21,8 @@ import {
   sched,
   score,
   thought,
-  weekStart,
 } from "../aureliaLogic";
 import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF } from "../theme";
-import { MountainBackdrop } from "../components/AureliaEmblem";
 import ProgressRing from "../components/ProgressRing";
 
 export default function HomeScreen({
@@ -41,7 +39,6 @@ export default function HomeScreen({
   onAddStarter,
   onChangeNote,
 }) {
-  const [partFilter, setPartFilter] = useState("All");
   const s = score(S, sel);
   const future = sel > todayStr;
   const h0 = new Date().getHours();
@@ -54,20 +51,14 @@ export default function HomeScreen({
         ? `${s.total - s.y} to go. You have this`
         : "Let’s start your day";
 
-  const ws = weekStart(sel);
-  const weekDays = Array.from({ length: 7 }, (_, i) => clamp(add(ws, i)));
-
   const list = S.tasks
-    .filter((t) => sched(t, sel) && (partFilter === "All" || t.part === partFilter))
+    .filter((t) => sched(t, sel))
     .sort((a, b) => (a.time || "99").localeCompare(b.time || "99"));
 
   return (
     <View>
       <View style={styles.heroOuter}>
         <View style={styles.hero}>
-          <View style={styles.heroBg} pointerEvents="none">
-            <MountainBackdrop width={380} height={180} />
-          </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.eyebrow}>
               {hello}
@@ -75,9 +66,6 @@ export default function HomeScreen({
             </Text>
             <Text style={styles.heroTitle}>{title}</Text>
             <Text style={styles.quote}>“{thought(sel)}”</Text>
-            <Text style={styles.habitCount}>
-              {s.y} / {s.total} Habits Completed
-            </Text>
           </View>
           <ProgressRing done={s.y} total={s.total} label="COMPLETE" size={114} />
         </View>
@@ -106,67 +94,23 @@ export default function HomeScreen({
         })}
       </View>
 
-      <View style={styles.weekCard}>
-        <View style={styles.strip}>
-          <TouchableOpacity
-            style={styles.arrow}
-            onPress={() => setSel(clamp(add(sel, -1)))}
-          >
-            <Text style={styles.arrowText}>‹</Text>
-          </TouchableOpacity>
-          <View style={{ alignItems: "center" }}>
-            <Text style={styles.stripTitle}>{nice(sel)}</Text>
-            <Text style={styles.mute}>
-              {MON[day(sel).getMonth()]} 2027
-            </Text>
-          </View>
-          <TouchableOpacity
-            style={styles.arrow}
-            onPress={() => setSel(clamp(add(sel, 1)))}
-          >
-            <Text style={styles.arrowText}>›</Text>
-          </TouchableOpacity>
+      <View style={styles.strip}>
+        <TouchableOpacity
+          style={styles.arrow}
+          onPress={() => setSel(clamp(add(sel, -1)))}
+        >
+          <Text style={styles.arrowText}>‹</Text>
+        </TouchableOpacity>
+        <View style={{ alignItems: "center" }}>
+          <Text style={styles.stripTitle}>{nice(sel)}</Text>
+          <Text style={styles.mute}>{sel}</Text>
         </View>
-
-        <View style={styles.weekStrip}>
-          {weekDays.map((d) => {
-            const dt = day(d);
-            const active = d === sel;
-            return (
-              <TouchableOpacity
-                key={d}
-                style={[styles.dayPill, active && styles.dayPillOn]}
-                onPress={() => setSel(d)}
-              >
-                <Text style={[styles.dayWd, active && styles.dayTextOn]}>
-                  {WD[dt.getDay()].slice(0, 3)}
-                </Text>
-                <Text style={[styles.dayNum, active && styles.dayTextOn]}>
-                  {dt.getDate()}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        <View style={styles.partRow}>
-          {["All", "Day", "Night"].map((p) => (
-            <TouchableOpacity
-              key={p}
-              style={[styles.partChip, partFilter === p && styles.partChipOn]}
-              onPress={() => setPartFilter(p)}
-            >
-              <Text
-                style={[
-                  styles.partChipTxt,
-                  partFilter === p && styles.partChipTxtOn,
-                ]}
-              >
-                {p === "Day" ? "Day ☀" : p === "Night" ? "Night ☾" : "All Habits"}
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <TouchableOpacity
+          style={styles.arrow}
+          onPress={() => setSel(clamp(add(sel, 1)))}
+        >
+          <Text style={styles.arrowText}>›</Text>
+        </TouchableOpacity>
       </View>
 
       {!list.length ? (
@@ -275,85 +219,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: COLORS.line,
     backgroundColor: COLORS.card2,
-    overflow: "hidden",
-  },
-  heroBg: {
-    ...StyleSheet.absoluteFillObject,
-    opacity: 0.92,
-  },
-  habitCount: {
-    marginTop: 8,
-    fontSize: 11.5,
-    letterSpacing: 1.2,
-    color: COLORS.goldLight,
-  },
-  weekCard: {
-    marginTop: 16,
-    backgroundColor: COLORS.card,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    borderRadius: 10,
-    padding: 14,
-    ...LUXURY_SHADOW,
-  },
-  weekStrip: {
-    flexDirection: "row",
-    gap: 6,
-    marginTop: 12,
-  },
-  dayPill: {
-    flex: 1,
-    alignItems: "center",
-    paddingVertical: 9,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: COLORS.lineSoft,
-    backgroundColor: COLORS.bg,
-  },
-  dayPillOn: {
-    backgroundColor: COLORS.goldLight,
-    borderColor: COLORS.goldBright,
-    ...GOLD_GLOW,
-  },
-  dayWd: {
-    fontSize: 10,
-    color: COLORS.mute,
-  },
-  dayNum: {
-    fontFamily: SERIF,
-    fontSize: 15,
-    color: COLORS.ivory,
-    marginTop: 2,
-  },
-  dayTextOn: {
-    color: COLORS.darkText,
-    fontWeight: "700",
-  },
-  partRow: {
-    flexDirection: "row",
-    gap: 8,
-    marginTop: 12,
-  },
-  partChip: {
-    flex: 1,
-    alignItems: "center",
-    paddingVertical: 7,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: COLORS.line,
-    backgroundColor: COLORS.bg,
-  },
-  partChipOn: {
-    borderColor: COLORS.goldBright,
-    backgroundColor: COLORS.cardHighlight,
-  },
-  partChipTxt: {
-    fontSize: 11.5,
-    color: COLORS.mute,
-  },
-  partChipTxtOn: {
-    color: COLORS.goldLight,
-    fontWeight: "600",
   },
   eyebrow: {
     fontSize: 9.5,
@@ -424,6 +289,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    marginTop: 22,
+    marginBottom: 6,
   },
   stripTitle: {
     fontFamily: SERIF,
