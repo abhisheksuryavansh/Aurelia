@@ -1,7 +1,7 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Aurelia 2027",
+  title: "Aurelia — The Habit Tracker",
   description:
     "A luxury habit tracker and planner for daily rituals, reflections, and progress through 2027.",
   manifest: "/manifest.json",

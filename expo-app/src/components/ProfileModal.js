@@ -1,0 +1,343 @@
+import React, { useEffect, useState } from "react";
+import {
+  Modal,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { apiFetch } from "../api";
+import { COLORS, SERIF } from "../theme";
+import MonogramAvatar from "./MonogramAvatar";
+
+export default function ProfileModal({
+  visible,
+  userEmail,
+  userName,
+  onSaveName,
+  onSignOut,
+  onClose,
+}) {
+  const [name, setName] = useState(userName || "");
+  const [mode, setMode] = useState("profile"); // profile | support
+  const [supName, setSupName] = useState(userName || "");
+  const [supEmail, setSupEmail] = useState(userEmail || "");
+  const [supSubject, setSupSubject] = useState("");
+  const [supMsg, setSupMsg] = useState("");
+  const [err, setErr] = useState("");
+  const [okMsg, setOkMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (visible) {
+      setName(userName || "");
+      setSupName(userName || "");
+      setSupEmail(userEmail || "");
+      setMode("profile");
+      setErr("");
+      setOkMsg("");
+    }
+  }, [visible, userName, userEmail]);
+
+  const handleShare = async () => {
+    setErr("");
+    setOkMsg("");
+    try {
+      const res = await Share.share({
+        title: "Aurelia — The Habit Tracker",
+        message:
+          "Track your daily rituals, habits, and 2027 goals with Aurelia — The Habit Tracker: https://aurelia-the-habit-tracer.onrender.com",
+        url: "https://aurelia-the-habit-tracer.onrender.com",
+      });
+      if (res.action === Share.sharedAction) {
+        setOkMsg("Thanks for sharing Aurelia!");
+      }
+    } catch {
+      setErr("Could not open share sheet.");
+    }
+  };
+
+  const handleSupportSubmit = async () => {
+    setErr("");
+    setOkMsg("");
+    if (!supName.trim()) return setErr("Please enter your name.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supEmail.trim())) {
+      return setErr("Please enter a valid email address.");
+    }
+    if (supSubject.trim().length < 2) return setErr("Please enter a subject.");
+    if (supMsg.trim().length < 5) {
+      return setErr("Please enter a message (at least 5 characters).");
+    }
+    setBusy(true);
+    try {
+      const { ok, data } = await apiFetch("/api/support", {
+        method: "POST",
+        body: JSON.stringify({
+          name: supName.trim(),
+          email: supEmail.trim().toLowerCase(),
+          subject: supSubject.trim(),
+          message: supMsg.trim(),
+        }),
+      });
+      if (!ok) return setErr(data.error || "Could not send support request.");
+      setOkMsg(`Message received (Ticket ${data.ticketId}).`);
+      setSupSubject("");
+      setSupMsg("");
+    } catch {
+      setErr("Could not reach Aurelia. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      <View style={styles.veil}>
+        <View style={styles.sheet}>
+          <ScrollView showsVerticalScrollIndicator={false}>
+            {mode === "profile" ? (
+              <>
+                <MonogramAvatar name={name || userName} big />
+                <Text style={styles.label}>YOUR NAME</Text>
+                <TextInput
+                  style={styles.input}
+                  value={name}
+                  onChangeText={setName}
+                  maxLength={30}
+                  placeholder="Your name"
+                  placeholderTextColor={COLORS.mute}
+                />
+                <Text style={styles.label}>EMAIL ADDRESS</Text>
+                <Text style={styles.emailText}>{userEmail}</Text>
+
+                {err ? <Text style={styles.err}>{err}</Text> : null}
+                {okMsg ? <Text style={styles.ok}>{okMsg}</Text> : null}
+
+                <TouchableOpacity
+                  style={styles.cta}
+                  onPress={() => {
+                    onSaveName(name.trim());
+                    onClose();
+                  }}
+                >
+                  <Text style={styles.ctaText}>SAVE</Text>
+                </TouchableOpacity>
+
+                <View style={styles.menuList}>
+                  <TouchableOpacity style={styles.menuItem} onPress={handleShare}>
+                    <Text style={styles.menuText}>SHARE WITH FRIENDS</Text>
+                    <Ionicons name="chevron-forward" size={16} color={COLORS.gold} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={() => {
+                      setErr("");
+                      setOkMsg("");
+                      setMode("support");
+                    }}
+                  >
+                    <Text style={styles.menuText}>CUSTOMER SUPPORT</Text>
+                    <Ionicons name="chevron-forward" size={16} color={COLORS.gold} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.menuItem}
+                    onPress={onSignOut}
+                  >
+                    <Text style={[styles.menuText, { color: COLORS.err }]}>SIGN OUT</Text>
+                    <Ionicons name="chevron-forward" size={16} color={COLORS.err} />
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.menuItem} onPress={onClose}>
+                    <Text style={styles.menuText}>CLOSE</Text>
+                    <Ionicons name="close" size={16} color={COLORS.gold} />
+                  </TouchableOpacity>
+                </View>
+              </>
+            ) : (
+              <>
+                <Text style={styles.title}>Customer Support</Text>
+                <Text style={styles.mute}>
+                  Need help with your account, OTP, or feedback? Send us a note.
+                </Text>
+                <Text style={styles.label}>YOUR NAME</Text>
+                <TextInput
+                  style={styles.input}
+                  value={supName}
+                  onChangeText={setSupName}
+                  maxLength={60}
+                  placeholder="Your name"
+                  placeholderTextColor={COLORS.mute}
+                />
+                <Text style={styles.label}>EMAIL ADDRESS</Text>
+                <TextInput
+                  style={styles.input}
+                  value={supEmail}
+                  onChangeText={setSupEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  placeholder="you@example.com"
+                  placeholderTextColor={COLORS.mute}
+                />
+                <Text style={styles.label}>SUBJECT</Text>
+                <TextInput
+                  style={styles.input}
+                  value={supSubject}
+                  onChangeText={setSupSubject}
+                  maxLength={120}
+                  placeholder="How can we help?"
+                  placeholderTextColor={COLORS.mute}
+                />
+                <Text style={styles.label}>MESSAGE</Text>
+                <TextInput
+                  style={[styles.input, styles.textarea]}
+                  value={supMsg}
+                  onChangeText={setSupMsg}
+                  maxLength={2000}
+                  multiline
+                  placeholder="Describe your issue or question..."
+                  placeholderTextColor={COLORS.mute}
+                />
+                {err ? <Text style={styles.err}>{err}</Text> : null}
+                {okMsg ? <Text style={styles.ok}>{okMsg}</Text> : null}
+                <TouchableOpacity
+                  style={[styles.cta, busy && { opacity: 0.6 }]}
+                  disabled={busy}
+                  onPress={handleSupportSubmit}
+                >
+                  <Text style={styles.ctaText}>
+                    {busy ? "SENDING..." : "SEND MESSAGE"}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.pill}
+                  onPress={() => {
+                    setErr("");
+                    setOkMsg("");
+                    setMode("profile");
+                  }}
+                >
+                  <Text style={styles.pillText}>BACK</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  veil: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.68)",
+    justifyContent: "flex-end",
+  },
+  sheet: {
+    backgroundColor: COLORS.card,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    padding: 22,
+    maxHeight: "90%",
+  },
+  title: {
+    fontFamily: SERIF,
+    fontSize: 28,
+    color: COLORS.ivory,
+    marginBottom: 6,
+  },
+  mute: {
+    color: COLORS.mute,
+    fontSize: 13,
+    marginBottom: 8,
+  },
+  label: {
+    marginTop: 14,
+    marginBottom: 6,
+    fontSize: 10.5,
+    letterSpacing: 2.2,
+    color: COLORS.mute,
+  },
+  emailText: {
+    color: COLORS.ivory,
+    fontSize: 15,
+  },
+  input: {
+    backgroundColor: COLORS.bg,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    borderRadius: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    color: COLORS.ivory,
+    fontSize: 15,
+  },
+  textarea: {
+    minHeight: 100,
+    textAlignVertical: "top",
+  },
+  err: {
+    color: COLORS.err,
+    fontSize: 13,
+    marginTop: 10,
+  },
+  ok: {
+    color: COLORS.gold,
+    fontSize: 13,
+    marginTop: 10,
+  },
+  cta: {
+    backgroundColor: COLORS.gold,
+    borderRadius: 4,
+    paddingVertical: 14,
+    alignItems: "center",
+    marginTop: 16,
+  },
+  ctaText: {
+    color: COLORS.darkText,
+    fontSize: 12,
+    fontWeight: "600",
+    letterSpacing: 2.6,
+  },
+  menuList: {
+    marginTop: 18,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.line,
+    gap: 8,
+  },
+  menuItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    borderRadius: 4,
+    backgroundColor: "#0d1a15",
+  },
+  menuText: {
+    color: COLORS.ivory,
+    fontSize: 12,
+    letterSpacing: 1.8,
+  },
+  pill: {
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    borderRadius: 40,
+    paddingVertical: 10,
+    alignItems: "center",
+    marginTop: 12,
+  },
+  pillText: {
+    color: COLORS.gold,
+    fontSize: 11,
+    letterSpacing: 2,
+  },
+});

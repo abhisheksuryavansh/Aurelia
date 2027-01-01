@@ -1,0 +1,285 @@
+import React, { useEffect, useState } from "react";
+import {
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { CATS, FIRST, LAST, WD, uid } from "../aureliaLogic";
+import { COLORS, SERIF } from "../theme";
+
+export default function TaskModal({
+  visible,
+  task,
+  selectedDate,
+  onSave,
+  onDelete,
+  onClose,
+}) {
+  const [name, setName] = useState("");
+  const [cat, setCat] = useState(CATS[0]);
+  const [repeat, setRepeat] = useState("daily");
+  const [days, setDays] = useState([1, 2, 3, 4, 5]);
+  const [part, setPart] = useState("Day");
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    if (visible) {
+      setName(task ? task.name : "");
+      setCat(task ? task.cat : CATS[0]);
+      setRepeat(task ? task.repeat : "daily");
+      setDays(task ? task.days : [1, 2, 3, 4, 5]);
+      setPart(task ? task.part : "Day");
+      setErr("");
+    }
+  }, [visible, task]);
+
+  const toggleDay = (idx) => {
+    setDays((prev) =>
+      prev.includes(idx) ? prev.filter((d) => d !== idx) : [...prev, idx].sort(),
+    );
+  };
+
+  const handleSave = () => {
+    if (!name.trim()) return setErr("Please enter a task name.");
+    if (repeat === "days" && !days.length) {
+      return setErr("Choose at least one weekday.");
+    }
+    const start = task ? task.start : selectedDate || FIRST;
+    onSave({
+      id: task ? task.id : uid(),
+      name: name.trim().slice(0, 80),
+      cat,
+      start,
+      end: task && task.end >= start ? task.end : LAST,
+      repeat,
+      days: [...days].sort(),
+      time: task?.time || "",
+      part,
+    });
+    onClose();
+  };
+
+  return (
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+      <View style={styles.veil}>
+        <View style={styles.sheet}>
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <Text style={styles.eyebrow}>{task ? "CHANGE" : "ADD"}</Text>
+            <Text style={styles.title}>{task ? "Edit task" : "New task"}</Text>
+
+            <Text style={styles.label}>TASK</Text>
+            <TextInput
+              style={styles.input}
+              value={name}
+              onChangeText={setName}
+              maxLength={80}
+              placeholder="e.g. Twenty minutes of yoga"
+              placeholderTextColor={COLORS.mute}
+            />
+
+            <Text style={styles.label}>CATEGORY</Text>
+            <View style={styles.chips}>
+              {CATS.map((c) => (
+                <TouchableOpacity
+                  key={c}
+                  style={[styles.chip, cat === c && styles.chipOn]}
+                  onPress={() => setCat(c)}
+                >
+                  <Text style={[styles.chipText, cat === c && styles.chipTextOn]}>
+                    {c}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            <Text style={styles.label}>REPEAT</Text>
+            <View style={styles.chips}>
+              {[
+                ["daily", "Every day"],
+                ["once", "One time"],
+                ["days", "Weekdays"],
+              ].map(([k, l]) => (
+                <TouchableOpacity
+                  key={k}
+                  style={[styles.chip, repeat === k && styles.chipOn]}
+                  onPress={() => setRepeat(k)}
+                >
+                  <Text style={[styles.chipText, repeat === k && styles.chipTextOn]}>
+                    {l}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {repeat === "days" ? (
+              <View style={[styles.chips, { marginTop: 10 }]}>
+                {WD.map((w, i) => (
+                  <TouchableOpacity
+                    key={w}
+                    style={[styles.chip, days.includes(i) && styles.chipOn]}
+                    onPress={() => toggleDay(i)}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        days.includes(i) && styles.chipTextOn,
+                      ]}
+                    >
+                      {w.slice(0, 3)}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            ) : null}
+
+            <Text style={styles.label}>DAY OR NIGHT TASK</Text>
+            <View style={styles.chips}>
+              {["Day", "Night"].map((x) => (
+                <TouchableOpacity
+                  key={x}
+                  style={[styles.chip, part === x && styles.chipOn]}
+                  onPress={() => setPart(x)}
+                >
+                  <Text style={[styles.chipText, part === x && styles.chipTextOn]}>
+                    {x}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {err ? <Text style={styles.err}>{err}</Text> : null}
+
+            <TouchableOpacity style={styles.cta} onPress={handleSave}>
+              <Text style={styles.ctaText}>SAVE TASK</Text>
+            </TouchableOpacity>
+
+            <View style={styles.acts}>
+              <TouchableOpacity style={styles.pill} onPress={onClose}>
+                <Text style={styles.pillText}>CANCEL</Text>
+              </TouchableOpacity>
+              {task ? (
+                <TouchableOpacity
+                  style={[styles.pill, { borderColor: COLORS.no }]}
+                  onPress={() => {
+                    onDelete(task.id);
+                    onClose();
+                  }}
+                >
+                  <Text style={[styles.pillText, { color: COLORS.err }]}>DELETE</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  veil: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.68)",
+    justifyContent: "flex-end",
+  },
+  sheet: {
+    backgroundColor: COLORS.card,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    padding: 22,
+    maxHeight: "90%",
+  },
+  eyebrow: {
+    fontSize: 10,
+    letterSpacing: 3,
+    color: COLORS.gold,
+  },
+  title: {
+    fontFamily: SERIF,
+    fontSize: 28,
+    color: COLORS.ivory,
+    marginTop: 4,
+  },
+  label: {
+    marginTop: 14,
+    marginBottom: 6,
+    fontSize: 10.5,
+    letterSpacing: 2.2,
+    color: COLORS.mute,
+  },
+  input: {
+    backgroundColor: COLORS.bg,
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    borderRadius: 4,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    color: COLORS.ivory,
+    fontSize: 15,
+  },
+  chips: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  chip: {
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    borderRadius: 30,
+    paddingHorizontal: 13,
+    paddingVertical: 6,
+  },
+  chipOn: {
+    backgroundColor: COLORS.gold,
+    borderColor: COLORS.gold,
+  },
+  chipText: {
+    color: COLORS.ivory,
+    fontSize: 13,
+  },
+  chipTextOn: {
+    color: COLORS.darkText,
+    fontWeight: "500",
+  },
+  err: {
+    color: COLORS.err,
+    fontSize: 13,
+    marginTop: 10,
+  },
+  cta: {
+    backgroundColor: COLORS.gold,
+    borderRadius: 4,
+    paddingVertical: 14,
+    alignItems: "center",
+    marginTop: 16,
+  },
+  ctaText: {
+    color: COLORS.darkText,
+    fontSize: 12,
+    fontWeight: "600",
+    letterSpacing: 2.6,
+  },
+  acts: {
+    flexDirection: "row",
+    gap: 10,
+    marginTop: 12,
+  },
+  pill: {
+    borderWidth: 1,
+    borderColor: COLORS.line,
+    borderRadius: 40,
+    paddingHorizontal: 18,
+    paddingVertical: 9,
+  },
+  pillText: {
+    color: COLORS.gold,
+    fontSize: 11,
+    letterSpacing: 1.8,
+  },
+});

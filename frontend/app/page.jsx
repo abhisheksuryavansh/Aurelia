@@ -8,7 +8,7 @@ export default function Home() {
         <header>
           <div className="logo">
             AURELIA
-            <small>THE 2027 EDITION</small>
+            <small>THE HABIT TRACKER</small>
           </div>
           <button className="pill" id="who" type="button">
             Profile

@@ -1,0 +1,31 @@
+{
+  "name": "aurelia-2027-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aurelia 2027 Desktop App",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win"
+  },
+  "build": {
+    "appId": "com.aurelia2027.app",
+    "productName": "Aurelia The Habit Tracker",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "../frontend/public/icon.png"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ]
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  }
+}

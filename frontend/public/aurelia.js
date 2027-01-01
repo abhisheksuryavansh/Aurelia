@@ -140,16 +140,115 @@ function insightsView(){
   h+=`<div class="card"><h3>Your best weekdays (%)</h3>${bars(wk.map((w,i)=>[WD[i].slice(0,3),w[1]?Math.round(w[0]*100/w[1]):null]))}</div></div>`;
   h+=`<div class="card"><h3>Each task</h3>${S.tasks.length?'':'<p class="mute">No tasks yet.</p>'}`;
   S.tasks.forEach(t=>{const r=range(FIRST,end,t),k=streak(t);h+=`<div class="row"><span>${esc(t.name)} <span class="mute">· streak ${k.cur}, best ${k.best}</span></span><span>${r.y}/${r.total} · ${r.pct}%</span></div><div class="bar"><i style="width:${r.pct}%"></i></div>`});
-  return h+`</div><div class="card"><h3>Your data</h3><p class="mute">Saved to your Aurelia account. Take a backup sometimes.</p><div class="acts"><button class="pill" data-a="export">Export backup</button><button class="pill" data-a="import">Restore backup</button></div><div class="err" id="bk" role="status"></div></div>`;
+  return h+`</div>`;
 }
+const NAV_ICONS={
+  today:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>',
+  journal:'<path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1.2 1.2L7 5.2M4 12l1.2 1.2L7 11.2M4 18l1.2 1.2L7 17.2"/>',
+  year:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 9h18M8 13h2M14 13h2M8 17h2M14 17h2"/>',
+  insights:'<path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/>',
+  timer:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/>'
+};
 function render(){
   const out=!user&&!demo;$('#gate').hidden=!out;$('#app').hidden=out;$('#nav').style.display=out?'none':'';
   if(out)return gate();
-  $('#view').innerHTML={today:todayView,journal:journalView,year:yearView,insights:insightsView}[tab]();
+  $('#view').innerHTML={today:todayView,journal:journalView,timer:timerView,year:yearView,insights:insightsView}[tab]();
+  if(tab==='timer')bindTimer();
   const th=tab==='journal'&&$('#view .scroll');
   if(th&&today().startsWith('2027-'+pad(month+1))){const c=th.querySelectorAll('th')[+today().slice(8)];th.scrollLeft=Math.max(0,c.offsetLeft-th.clientWidth+80)}
   $('#who').innerHTML=avatar(S)+'<span>'+esc(S.name||'Profile')+'</span>';
-  $('#nav').innerHTML=[['today','Home'],['journal','Tasks'],['year','Year'],['insights','Report']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}">${l}</button>`).join('');
+  $('#nav').innerHTML=[['today','Home'],['journal','Tasks'],['year','Year'],['insights','Report'],['timer','Timer']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[k]}</svg></button>`).join('');
+}
+const T={mode:'stopwatch',swRun:false,swStart:0,swBase:0,laps:[],cdRun:false,cdEnd:0,cdTotal:25*60000,cdLeft:25*60000};
+const swMs=()=>T.swRun?T.swBase+(Date.now()-T.swStart):T.swBase;
+const cdMs=()=>T.cdRun?Math.max(0,T.cdEnd-Date.now()):T.cdLeft;
+const fmtSw=ms=>{const t=Math.max(0,Math.floor(ms/10)),cs=t%100,s=Math.floor(t/100)%60,m=Math.floor(t/6000)%60,h=Math.floor(t/360000);return(h?pad(h)+':':'')+pad(m)+':'+pad(s)+'.'+pad(cs)};
+const fmtCd=ms=>{const s=Math.ceil(Math.max(0,ms)/1000),sec=s%60,m=Math.floor(s/60)%60,h=Math.floor(s/3600);return(h?pad(h)+':':'')+pad(m)+':'+pad(sec)};
+function chime(){
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+    const ctx=new Ctx();
+    [0,0.22,0.44].forEach((delay,i)=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.type='sine';o.frequency.value=i===2?880:660;
+      g.gain.setValueAtTime(0.001,ctx.currentTime+delay);
+      g.gain.exponentialRampToValueAtTime(0.18,ctx.currentTime+delay+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+delay+0.35);
+      o.connect(g);g.connect(ctx.destination);o.start(ctx.currentTime+delay);o.stop(ctx.currentTime+delay+0.36);
+    });
+  }catch(e){}
+}
+function finishCountdown(){
+  T.cdRun=false;T.cdLeft=0;chime();
+  const text='Countdown finished!';
+  $('.alert')?.remove();const a=document.createElement('div');a.className='alert';a.setAttribute('role','alert');
+  a.innerHTML=`<div>⏰ ${text}</div><button>OK</button>`;a.lastChild.onclick=()=>a.remove();document.body.append(a);
+  try{if(window.Notification&&Notification.permission==='granted'){navigator.serviceWorker?.getRegistration().then(reg=>reg?reg.showNotification('Aurelia',{body:text,icon:'icon.png'}):new Notification('Aurelia',{body:text}))}}catch(e){}
+  if(tab==='timer')render();
+}
+function updateTimerDom(){
+  if(T.cdRun&&cdMs()<=0)return finishCountdown();
+  if(tab!=='timer')return;
+  const d=$('#tm-disp');if(d)d.textContent=T.mode==='stopwatch'?fmtSw(swMs()):fmtCd(cdMs());
+  const b=$('#tm-bar');if(b&&T.mode==='countdown'){const pct=T.cdTotal?Math.max(0,Math.min(100,cdMs()*100/T.cdTotal)):0;b.style.width=pct+'%'}
+}
+setInterval(()=>{if(T.swRun||T.cdRun)updateTimerDom()},50);
+function timerView(){
+  const isSw=T.mode==='stopwatch',ms=isSw?swMs():cdMs();
+  const pct=T.cdTotal?Math.max(0,Math.min(100,ms*100/T.cdTotal)):0;
+  const curMin=Math.floor(T.cdTotal/60000),curSec=Math.floor((T.cdTotal%60000)/1000);
+  let h=`<section class="hero"><div class="txt"><div class="eyebrow">Focus &amp; Flow</div><h1>Timer</h1><p class="q">“Guard your minutes and the hours will take care of themselves.”</p></div></section>`;
+  h+=`<div class="chips" style="justify-content:center;margin-top:16px"><button type="button" id="tm-sw" class="${isSw?'on':''}">Stopwatch</button><button type="button" id="tm-cd" class="${!isSw?'on':''}">Countdown</button></div>`;
+  if(isSw){
+    h+=`<div class="card timer-face"><div class="eyebrow">Stopwatch</div><div class="timer-display" id="tm-disp">${fmtSw(ms)}</div>
+    <div class="acts" style="justify-content:center"><button class="cta" id="sw-go" style="width:auto;min-width:140px;margin-top:0">${T.swRun?'Pause':'Start'}</button><button class="pill" id="sw-lap" ${!T.swRun&&!ms?'disabled':''}>Lap</button><button class="pill" id="sw-rst" ${!ms&&!T.laps.length?'disabled':''}>Reset</button></div></div>`;
+    if(T.laps.length){
+      h+=`<div class="card"><div class="eyebrow">Laps</div><div class="lap-list">${T.laps.map((l,i)=>`<div class="lap-row"><span>Lap ${T.laps.length-i}</span><span class="mute">+${fmtSw(l.split)}</span><span style="color:var(--gold)">${fmtSw(l.total)}</span></div>`).join('')}</div></div>`;
+    }
+  }else{
+    h+=`<div class="card timer-face"><div class="eyebrow">Countdown</div><div class="timer-display" id="tm-disp">${fmtCd(ms)}</div>
+    <div class="bar" style="max-width:320px;margin:0 auto 16px"><i id="tm-bar" style="width:${pct}%"></i></div>
+    <div class="chips" style="justify-content:center;margin-bottom:14px">${[5,10,15,25,45].map(m=>`<button type="button" class="cd-pre ${T.cdTotal===m*60000?'on':''}" data-min="${m}">${m} min</button>`).join('')}</div>
+    <div class="timer-inputs"><div><label for="cd-m">Minutes</label><input type="number" id="cd-m" min="0" max="999" value="${curMin}" ${T.cdRun?'disabled':''}></div><div><label for="cd-s">Seconds</label><input type="number" id="cd-s" min="0" max="59" value="${curSec}" ${T.cdRun?'disabled':''}></div></div>
+    <div class="acts" style="justify-content:center;margin-top:16px"><button class="cta" id="cd-go" style="width:auto;min-width:140px;margin-top:0">${T.cdRun?'Pause':'Start'}</button><button class="pill" id="cd-rst">Reset</button></div></div>`;
+  }
+  return h;
+}
+function bindTimer(){
+  $('#tm-sw').onclick=()=>{T.mode='stopwatch';render()};
+  $('#tm-cd').onclick=()=>{T.mode='countdown';render()};
+  if(T.mode==='stopwatch'){
+    $('#sw-go').onclick=()=>{
+      if(T.swRun){T.swBase=swMs();T.swRun=false}
+      else{T.swStart=Date.now();T.swRun=true}
+      render();
+    };
+    $('#sw-lap').onclick=()=>{
+      const total=swMs();if(!total)return;
+      const prev=T.laps[0]?T.laps[0].total:0;
+      T.laps.unshift({total,split:total-prev});render();
+    };
+    $('#sw-rst').onclick=()=>{T.swRun=false;T.swBase=0;T.swStart=0;T.laps=[];render()};
+  }else{
+    const applyCustom=()=>{
+      const m=Math.max(0,Math.min(999,parseInt($('#cd-m').value,10)||0));
+      const s=Math.max(0,Math.min(59,parseInt($('#cd-s').value,10)||0));
+      T.cdTotal=(m*60+s)*1000;T.cdLeft=T.cdTotal;updateTimerDom();
+    };
+    $('#cd-m').onchange=applyCustom;$('#cd-s').onchange=applyCustom;
+    document.querySelectorAll('.cd-pre').forEach(b=>b.onclick=()=>{
+      T.cdRun=false;T.cdTotal=(+b.dataset.min)*60000;T.cdLeft=T.cdTotal;render();
+    });
+    $('#cd-go').onclick=()=>{
+      if(T.cdRun){T.cdLeft=cdMs();T.cdRun=false}
+      else{
+        if(!T.cdLeft){applyCustom();if(!T.cdLeft)return}
+        T.cdEnd=Date.now()+T.cdLeft;T.cdRun=true;
+      }
+      render();
+    };
+    $('#cd-rst').onclick=()=>{T.cdRun=false;T.cdLeft=T.cdTotal;render()};
+  }
 }
 function celebrate(){for(let i=0;i<70;i++){const p=document.createElement('i');p.className='fleck';p.style.cssText=`left:${Math.random()*100}vw;background:${['#f0dcae','#d9bd86','#a8854c','#f4eee2'][i%4]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.7}s`;document.body.append(p);setTimeout(()=>p.remove(),5000)}}
 function setMark(d,id,v){
@@ -158,11 +257,11 @@ function setMark(d,id,v){
 }
 const close=()=>$('#veil').classList.remove('open');
 function openSheet(h){$('#sheet').innerHTML=h;$('#veil').classList.add('open');const f=$('#sheet input');if(f)f.focus()}
-const avatar=(o,big)=>`<span class="avatar ${big?'big':''}" aria-hidden="true">${esc(((o?.name||'A').trim()[0]||'A').toUpperCase())}</span>`;
+const avatar=(o,big)=>`<span class="avatar ${big?'big':''}" aria-hidden="true"><i>${esc(((o?.name||'A').trim()[0]||'A').toUpperCase())}</i></span>`;
 const hide=p=>'•••• '+p.slice(-4);
 function gate(){
   if(authMode==='migrate')authMode='register';
-  $('#gate').innerHTML=`<div class="logo">AURELIA<small>THE 2027 EDITION</small></div><h1>Welcome</h1><p class="mute">Your best year starts here.</p>
+  $('#gate').innerHTML=`<div class="logo">AURELIA<small>THE HABIT TRACKER</small></div><h1>Welcome</h1><p class="mute">Your best year starts here.</p>
   <div class="acts" style="justify-content:center"><button class="pill ${authMode==='register'?'on':''}" type="button" data-auth-mode="register">Create account</button><button class="pill ${authMode==='login'?'on':''}" type="button" data-auth-mode="login">Sign in</button><button class="pill ${authMode==='reset'?'on':''}" type="button" data-auth-mode="reset">Reset password</button></div>
   <div class="card"><form id="login" novalidate>
   <label for="email">Email address</label><input type="email" id="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required>
@@ -224,12 +323,34 @@ function gate(){
     enter();
   };
 }
-function enter(){tab='today';sel=clamp(today());month=day(sel).getMonth();render();scrollTo(0,0);checkReminders()}
+function enter(){tab='today';sel=clamp(today());month=day(sel).getMonth();render();scrollTo(0,0);if(shownOn!==iso(new Date()))showThought();checkReminders()}
 function profileSheet(){
   if(demo)return toggleDemo();
   openSheet(`<div style="text-align:center">${avatar(S,1)}</div>
   <label for="pn">Your name</label><input type="text" id="pn" maxlength="30" value="${esc(S.name)}"><label>Email address</label><p>${esc(user)}</p>
-  <div class="err" id="pe" role="alert"></div><button class="cta" id="ok">Save</button><div class="acts"><button class="pill" id="sup">Customer Support</button><button class="pill" id="al">Turn on alerts</button><button class="pill" id="out">Sign out</button><button class="pill" id="x">Close</button></div>`);
+  <div class="err" id="pe" role="alert"></div><p class="mute" id="pok" style="margin-top:8px;color:var(--gold)"></p><button class="cta" id="ok">Save</button>
+  <div class="menu-list">
+    <button class="menu-item" type="button" id="shr">Share with friends<span>›</span></button>
+    <button class="menu-item" type="button" id="sup">Customer Support<span>›</span></button>
+    <button class="menu-item" type="button" id="al">Turn on alerts<span>›</span></button>
+    <button class="menu-item danger" type="button" id="out">Sign out<span>›</span></button>
+    <button class="menu-item" type="button" id="x">Close<span>×</span></button>
+  </div>`);
+  $('#shr').onclick=async()=>{
+    const url=location.origin,msg='Track your daily rituals, habits, and 2027 goals with Aurelia 2027.';
+    const ok=$('#pok'),err=$('#pe');if(ok)ok.textContent='';if(err)err.textContent='';
+    if(navigator.share){
+      try{await navigator.share({title:'Aurelia 2027',text:msg,url});if(ok)ok.textContent='Thanks for sharing Aurelia 2027!';return}
+      catch(e){if(e&&e.name==='AbortError')return}
+    }
+    try{await navigator.clipboard.writeText(url);if(ok)ok.textContent='App link copied! Share it with your friends.'}
+    catch(e){
+      const ta=document.createElement('textarea');ta.value=url;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();
+      const copied=document.execCommand('copy');ta.remove();
+      if(copied&&ok)ok.textContent='App link copied! Share it with your friends.';
+      else if(err)err.textContent='Share this link: '+url;
+    }
+  };
   $('#sup').onclick=supportSheet;
   $('#ok').onclick=()=>{S.name=$('#pn').value.trim();save();close();render()};
   $('#al').onclick=askAlerts;
@@ -241,7 +362,7 @@ function profileSheet(){
       const response=await fetch('/api/auth/logout',{method:'POST'});
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||'Sign-out failed.');
-      user='';S=blank();saveVersion++;$('.alert')?.remove();close();render();
+      user='';S=blank();shownOn='';saveVersion++;$('.alert')?.remove();close();render();
     }catch(error){
       const message=$('#pe');if(message)message.textContent=error.message||'Could not sign out. Please try again.';
       button.disabled=false;
@@ -321,7 +442,7 @@ async function checkReminders(){
     reg?reg.showNotification('Aurelia',{body:text,icon:'icon.png'}):new Notification('Aurelia',{body:text})}}catch(e){}
 }
 setInterval(checkReminders,30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(shownOn!==iso(new Date()))showThought();checkReminders()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if((user||demo)&&shownOn!==iso(new Date()))showThought();checkReminders()}});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function taskSheet(t){
   let cat=t?t.cat:CATS[0],part=t?t.part:'Day';const days=new Set(t?t.days:[1,2,3,4,5]);
@@ -415,5 +536,5 @@ async function initialize(){
   }
   checkReminders();
 }
-render();showThought();initialize();
+render();initialize();
 if(/^https?:$/.test(location.protocol)&&!window.claude&&'serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

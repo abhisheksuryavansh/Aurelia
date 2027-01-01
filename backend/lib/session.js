@@ -20,7 +20,9 @@ export async function createSession(email) {
 }
 
 export async function getSession(req) {
-  const token = req.cookies?.[COOKIE_NAME];
+  const auth = req.get("authorization");
+  const bearer = auth && auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  const token = req.cookies?.[COOKIE_NAME] || bearer;
   if (!token) return null;
 
   try {
@@ -45,6 +47,7 @@ function getCookieOptions() {
 
 export function setSessionCookie(res, token) {
   res.cookie(COOKIE_NAME, token, getCookieOptions());
+  res.setHeader("X-Aurelia-Token", token);
 }
 
 export function clearSessionCookie(res) {

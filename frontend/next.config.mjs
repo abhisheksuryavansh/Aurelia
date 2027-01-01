@@ -1,8 +1,7 @@
 /** @type {import('next').NextConfig} */
-const backendUrl = (process.env.BACKEND_URL || "http://127.0.0.1:4000").replace(
-  /\/$/,
-  "",
-);
+const backendUrl = (
+  process.env.BACKEND_URL || "https://aurelia-the-habit-tracer.onrender.com"
+).replace(/\/$/, "");
 
 const nextConfig = {
   async rewrites() {
