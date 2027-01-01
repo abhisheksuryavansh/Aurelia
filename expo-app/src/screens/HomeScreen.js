@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import {
   ImageBackground,
   StyleSheet,
@@ -21,7 +21,7 @@ import {
   sched,
   score,
 } from "../aureliaLogic";
-import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF } from "../theme";
+import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF, useTheme } from "../theme";
 import ProgressRing from "../components/ProgressRing";
 
 export default function HomeScreen({
@@ -38,6 +38,8 @@ export default function HomeScreen({
   onAddStarter,
   onChangeNote,
 }) {
+  const { colors: COLORS } = useTheme();
+  const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   const s = score(S, sel);
   const future = sel > todayStr;
   const h0 = new Date().getHours();
@@ -205,7 +207,7 @@ export default function HomeScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS) => StyleSheet.create({
   heroOuter: {
     marginTop: 14,
     padding: 4,
@@ -232,7 +234,7 @@ const styles = StyleSheet.create({
   },
   heroScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(11, 13, 6, 0.42)",
+    backgroundColor: COLORS.scrim,
   },
   eyebrow: {
     fontSize: 9.5,
@@ -372,7 +374,7 @@ const styles = StyleSheet.create({
   },
   taskDone: {
     borderColor: COLORS.lineBright,
-    backgroundColor: "#1d2211",
+    backgroundColor: COLORS.taskDoneBg,
   },
   taskMiss: {
     borderColor: "rgba(164, 82, 92, 0.55)",

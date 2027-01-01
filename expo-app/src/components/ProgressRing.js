@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { View } from "react-native";
 import Svg, {
   Circle,
@@ -8,7 +8,7 @@ import Svg, {
   Stop,
   Text as SvgText,
 } from "react-native-svg";
-import { COLORS, SERIF } from "../theme";
+import { COLORS, SERIF, useTheme } from "../theme";
 
 export default function ProgressRing({
   done = 0,
@@ -16,6 +16,7 @@ export default function ProgressRing({
   label = "COMPLETE",
   size = 114,
 }) {
+  const { colors: COLORS } = useTheme();
   const p = total ? done / total : 0;
   const pct = Math.round(p * 100);
   const C = 2 * Math.PI * 60;

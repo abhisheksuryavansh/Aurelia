@@ -1,7 +1,7 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { MON, mark, pad, range, sched } from "../aureliaLogic";
-import { COLORS, SERIF } from "../theme";
+import { COLORS, SERIF, useTheme } from "../theme";
 
 export default function TasksScreen({
   S,
@@ -12,6 +12,8 @@ export default function TasksScreen({
   onToggleMark,
   onAddTask,
 }) {
+  const { colors: COLORS } = useTheme();
+  const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   const n = new Date(2027, month + 1, 0).getDate();
   const ds = Array.from({ length: n }, (_, i) => `2027-${pad(month + 1)}-${pad(i + 1)}`);
   const list = S.tasks.filter((t) => ds.some((d) => sched(t, d)));
@@ -116,7 +118,7 @@ export default function TasksScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS) => StyleSheet.create({
   strip: {
     flexDirection: "row",
     alignItems: "center",
@@ -156,7 +158,7 @@ const styles = StyleSheet.create({
   },
   cardScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(11, 13, 6, 0.52)",
+    backgroundColor: COLORS.scrim,
   },
   eyebrow: {
     fontSize: 10,

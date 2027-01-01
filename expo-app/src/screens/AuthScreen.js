@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   ScrollView,
   StyleSheet,
@@ -9,9 +9,11 @@ import {
 } from "react-native";
 import { apiFetch } from "../api";
 import { blank, cleanData } from "../aureliaLogic";
-import { COLORS, SERIF } from "../theme";
+import { COLORS, SERIF, useTheme } from "../theme";
 
 export default function AuthScreen({ onAuthenticated, onDemo }) {
+  const { colors: COLORS } = useTheme();
+  const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   const [authMode, setAuthMode] = useState("register"); // register | login | reset
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -230,7 +232,7 @@ export default function AuthScreen({ onAuthenticated, onDemo }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS) => StyleSheet.create({
   container: {
     paddingHorizontal: 20,
     paddingTop: 48,

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -44,7 +44,7 @@ import ReportScreen from "./src/screens/ReportScreen";
 import TasksScreen from "./src/screens/TasksScreen";
 import TimerScreen from "./src/screens/TimerScreen";
 import YearScreen from "./src/screens/YearScreen";
-import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF } from "./src/theme";
+import { BRIGHT_COLORS, COLORS as DEFAULT_COLORS, DARK_COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF, ThemeContext, useTheme } from "./src/theme";
 
 const TABS = [
   { key: "today", label: "Home" },
@@ -95,6 +95,8 @@ function NavIcon({ name, color }) {
 }
 
 function AureliaMain() {
+  const { mode: themeMode, colors: COLORS, toggleTheme } = useTheme();
+  const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(true);
   const [userEmail, setUserEmail] = useState("");
@@ -482,6 +484,8 @@ function AureliaMain() {
         visible={profileOpen}
         userEmail={userEmail}
         userName={S.name}
+        themeMode={themeMode}
+        onToggleTheme={toggleTheme}
         onSaveName={(newName) => {
           updateS((prev) => ({ ...prev, name: newName }));
         }}
@@ -547,15 +551,37 @@ function AureliaMain() {
 }
 
 export default function App() {
+  const [mode, setMode] = useState("dark");
+
+  useEffect(() => {
+    AsyncStorage.getItem("aurelia.theme")
+      .then((val) => {
+        if (val === "bright" || val === "dark") setMode(val);
+      })
+      .catch(() => {});
+  }, []);
+
+  const toggleTheme = useCallback(() => {
+    setMode((prev) => {
+      const next = prev === "bright" ? "dark" : "bright";
+      AsyncStorage.setItem("aurelia.theme", next).catch(() => {});
+      return next;
+    });
+  }, []);
+
+  const colors = mode === "bright" ? BRIGHT_COLORS : DARK_COLORS;
+
   return (
-    <SafeAreaProvider>
-      <StatusBar style="light" backgroundColor={COLORS.bg} />
-      <AureliaMain />
-    </SafeAreaProvider>
+    <ThemeContext.Provider value={{ mode, colors, toggleTheme }}>
+      <SafeAreaProvider>
+        <StatusBar style={mode === "bright" ? "dark" : "light"} backgroundColor={colors.bg} />
+        <AureliaMain />
+      </SafeAreaProvider>
+    </ThemeContext.Provider>
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS) => StyleSheet.create({
   safe: {
     flex: 1,
     backgroundColor: COLORS.bg,
@@ -574,7 +600,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderBottomWidth: 1,
     borderBottomColor: COLORS.line,
-    backgroundColor: "#0e1008",
+    backgroundColor: COLORS.headerBg,
   },
   logo: {
     fontFamily: SERIF,
@@ -621,7 +647,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     width: "90%",
     maxWidth: 400,
-    backgroundColor: "rgba(16, 19, 10, 0.96)",
+    backgroundColor: COLORS.navBg,
     borderWidth: 1,
     borderColor: COLORS.lineBright,
     borderRadius: 50,
@@ -641,7 +667,7 @@ const styles = StyleSheet.create({
   },
   splash: {
     flex: 1,
-    backgroundColor: "rgba(8, 17, 14, 0.96)",
+    backgroundColor: COLORS.splashBg,
     alignItems: "center",
     justifyContent: "center",
     padding: 24,
@@ -664,7 +690,7 @@ const styles = StyleSheet.create({
   },
   splashScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(11, 13, 6, 0.5)",
+    backgroundColor: COLORS.scrim,
   },
   eyebrow: {
     fontSize: 10,

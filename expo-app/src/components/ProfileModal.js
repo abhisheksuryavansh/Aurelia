@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Modal,
   ScrollView,
@@ -10,17 +10,21 @@ import {
   View,
 } from "react-native";
 import { apiFetch } from "../api";
-import { COLORS, SERIF } from "../theme";
+import { SERIF, useTheme } from "../theme";
 import MonogramAvatar from "./MonogramAvatar";
 
 export default function ProfileModal({
   visible,
   userEmail,
   userName,
+  themeMode = "dark",
+  onToggleTheme,
   onSaveName,
   onSignOut,
   onClose,
 }) {
+  const { colors: COLORS } = useTheme();
+  const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   const [name, setName] = useState(userName || "");
   const [mode, setMode] = useState("profile"); // profile | support
   const [supName, setSupName] = useState(userName || "");
@@ -127,6 +131,12 @@ export default function ProfileModal({
                 </TouchableOpacity>
 
                 <View style={styles.menuList}>
+                  <TouchableOpacity style={styles.menuItem} onPress={onToggleTheme}>
+                    <Text style={styles.menuText}>
+                      APPEARANCE: {themeMode === "bright" ? "BRIGHT ☀" : "DARK ☾"}
+                    </Text>
+                    <Text style={styles.menuArrow}>⇄</Text>
+                  </TouchableOpacity>
                   <TouchableOpacity style={styles.menuItem} onPress={handleShare}>
                     <Text style={styles.menuText}>SHARE WITH FRIENDS</Text>
                     <Text style={styles.menuArrow}>›</Text>
@@ -229,7 +239,7 @@ export default function ProfileModal({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS) => StyleSheet.create({
   veil: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.68)",

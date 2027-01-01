@@ -1,4 +1,5 @@
-import React from "react";
+import { useTheme } from "../theme";
+import React, { useMemo } from "react";
 import { Image, StyleSheet, View } from "react-native";
 
 const MONTH_IMGS = {
@@ -26,6 +27,8 @@ const MONTH_TINTS = {
 };
 
 export default function MonthBackdrop({ monthIndex }) {
+  const { colors: COLORS } = useTheme();
+  const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   const source = MONTH_IMGS[monthIndex] || MONTH_IMGS[0];
   const flipped = monthIndex === 11;
 
@@ -46,13 +49,13 @@ export default function MonthBackdrop({ monthIndex }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS) => StyleSheet.create({
   img: {
     ...StyleSheet.absoluteFillObject,
     opacity: 0.5,
   },
   scrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(11, 13, 6, 0.48)",
+    backgroundColor: COLORS.scrim,
   },
 });

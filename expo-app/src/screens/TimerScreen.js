@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useMemo, useEffect, useState } from "react";
 import {
   Alert,
   ImageBackground,
@@ -11,9 +11,9 @@ import {
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { pad } from "../aureliaLogic";
-import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF } from "../theme";
+import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF, useTheme } from "../theme";
 
-function FootprintsIcon({ size = 34, color = COLORS.goldLight }) {
+function FootprintsIcon({ size = 34, color }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Path
@@ -48,6 +48,8 @@ export default function TimerScreen({
   onChangeGoal,
   onResetSteps,
 }) {
+  const { colors: COLORS } = useTheme();
+  const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   const [mode, setMode] = useState("stopwatch");
   const [swRun, setSwRun] = useState(false);
   const [swBase, setSwBase] = useState(0);
@@ -353,7 +355,7 @@ export default function TimerScreen({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS) => StyleSheet.create({
   hero: {
     padding: 20,
     borderRadius: 8,
@@ -369,7 +371,7 @@ const styles = StyleSheet.create({
   },
   heroScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(11, 13, 6, 0.42)",
+    backgroundColor: COLORS.scrim,
   },
   eyebrow: {
     fontSize: 10,

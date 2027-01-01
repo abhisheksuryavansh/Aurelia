@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
-import { COLORS, GOLD_GLOW } from "../theme";
+import { COLORS, GOLD_GLOW, useTheme } from "../theme";
 
 const CURSIVE = Platform.select({
   ios: "Snell Roundhand",
@@ -9,6 +9,8 @@ const CURSIVE = Platform.select({
 });
 
 export default function MonogramAvatar({ name, big = false }) {
+  const { colors: COLORS } = useTheme();
+  const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   const letter = ((name || "A").trim()[0] || "A").toUpperCase();
   const size = big ? 98 : 34;
 
@@ -27,11 +29,11 @@ export default function MonogramAvatar({ name, big = false }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS) => StyleSheet.create({
   outer: {
     borderWidth: 1.4,
     borderColor: COLORS.goldLight,
-    backgroundColor: "#14170d",
+    backgroundColor: COLORS.card,
     alignItems: "center",
     justifyContent: "center",
   },

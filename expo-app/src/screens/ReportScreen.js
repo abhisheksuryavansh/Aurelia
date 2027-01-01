@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { ImageBackground, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Rect, Text as SvgText } from "react-native-svg";
 import {
@@ -14,7 +14,7 @@ import {
   streak,
 } from "../aureliaLogic";
 import ProgressRing from "../components/ProgressRing";
-import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF } from "../theme";
+import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF, useTheme } from "../theme";
 
 function BarChart({ items }) {
   const w = 320;
@@ -71,6 +71,8 @@ function BarChart({ items }) {
 }
 
 export default function ReportScreen({ S, todayStr, uptoStr }) {
+  const { colors: COLORS } = useTheme();
+  const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   const end = uptoStr;
   const a = range(S, FIRST, end);
   const st = streak(S, uptoStr, todayStr);
@@ -261,7 +263,7 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS) => StyleSheet.create({
   heroOuter: {
     marginTop: 14,
     padding: 4,
@@ -288,7 +290,7 @@ const styles = StyleSheet.create({
   },
   heroScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(11, 13, 6, 0.42)",
+    backgroundColor: COLORS.scrim,
   },
   donutBgImg: {
     borderRadius: 8,

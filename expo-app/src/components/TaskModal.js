@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useMemo, useEffect, useState } from "react";
 import {
   Modal,
   ScrollView,
@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import { CATS, FIRST, LAST, WD, pad, partOf, uid } from "../aureliaLogic";
-import { COLORS, SERIF } from "../theme";
+import { COLORS, SERIF, useTheme } from "../theme";
 
 export default function TaskModal({
   visible,
@@ -19,6 +19,8 @@ export default function TaskModal({
   onDelete,
   onClose,
 }) {
+  const { colors: COLORS } = useTheme();
+  const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   const [name, setName] = useState("");
   const [cat, setCat] = useState(CATS[0]);
   const [repeat, setRepeat] = useState("daily");
@@ -231,7 +233,7 @@ export default function TaskModal({
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS) => StyleSheet.create({
   veil: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.68)",

@@ -1,10 +1,12 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { ImageBackground, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { MON, WD, pad, score } from "../aureliaLogic";
 import MonthBackdrop from "../components/MonthBackdrop";
-import { COLORS, SERIF } from "../theme";
+import { COLORS, SERIF, useTheme } from "../theme";
 
 export default function YearScreen({ S, todayStr, onSelectDate }) {
+  const { colors: COLORS } = useTheme();
+  const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   return (
     <View>
       <ImageBackground
@@ -78,7 +80,7 @@ export default function YearScreen({ S, todayStr, onSelectDate }) {
   );
 }
 
-const styles = StyleSheet.create({
+const createStyles = (COLORS) => StyleSheet.create({
   card: {
     backgroundColor: COLORS.card,
     borderWidth: 1,
@@ -102,7 +104,7 @@ const styles = StyleSheet.create({
   },
   heroScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(11, 13, 6, 0.42)",
+    backgroundColor: COLORS.scrim,
   },
   eyebrow: {
     fontSize: 10,
