@@ -529,7 +529,7 @@ td button.off:disabled { opacity: 0; }
 .lap-row:last-child { border-bottom: 0; }
 
 .sheet textarea { width: 100%; padding: 13px 14px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); resize: vertical; min-height: 110px; }
-#who { display: flex; align-items: center; gap: 9px; padding: 4px 14px 4px 4px; }
+#who { display: inline-flex; align-items: center; justify-content: center; padding: 3px; border-radius: 50%; }
 .alert {
   position: fixed;
   left: 50%;
@@ -592,3 +592,47 @@ td button.off:disabled { opacity: 0; }
 .stat-box span { font-size: 9.5px; letter-spacing: 0.2em; color: var(--mute); }
 .goal-input-row { display: flex; gap: 8px; max-width: 340px; margin: 12px auto 0; align-items: center; }
 .goal-input-row input { flex: 1; padding: 10px 12px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); color: var(--ivory); font-size: 14px; }
+
+[data-theme="bright"] {
+  --bg: #f4f6ec;
+  --header-bg: #eef2e1;
+  --card: #ffffff;
+  --card2: #edf2dc;
+  --card-highlight: #e4eccb;
+  --gold: #6a800a;
+  --gold-light: #596d06;
+  --gold-bright: #839d10;
+  --gold2: #4a5b05;
+  --ivory: #161b0b;
+  --mute: #5d6649;
+  --line: rgba(89, 109, 6, 0.22);
+  --line-soft: rgba(89, 109, 6, 0.12);
+  --line-bright: rgba(89, 109, 6, 0.48);
+  --ok: #6a800a;
+  --no: #c85252;
+  --err: #b83b3b;
+  --dark-text: #ffffff;
+  --unmarked: #c8d1b0;
+  --shadow: 0 8px 20px rgba(22, 27, 11, 0.08);
+  --gold-glow: 0 4px 12px rgba(106, 128, 10, 0.24);
+  color-scheme: light;
+}
+[data-theme="bright"] body {
+  background: radial-gradient(ellipse at 50% -10%, #e5ecd1, var(--bg) 55%) fixed, var(--bg);
+}
+[data-theme="bright"] .card {
+  background: linear-gradient(180deg, var(--card), #f8faf2);
+}
+[data-theme="bright"] nav {
+  background: rgba(244, 246, 236, 0.96);
+}
+[data-theme="bright"] .bg-img::after,
+[data-theme="bright"] .month-card::after {
+  background: rgba(244, 246, 236, 0.72);
+}
+[data-theme="bright"] .hero p.q {
+  color: #394228;
+}
+[data-theme="bright"] .splash {
+  background: rgba(244, 246, 236, 0.94);
+}

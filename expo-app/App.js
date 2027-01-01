@@ -330,9 +330,6 @@ function AureliaMain() {
           }}
         >
           <MonogramAvatar name={S.name} />
-          <Text style={styles.whoText} numberOfLines={1}>
-            {S.name || "Profile"}
-          </Text>
         </TouchableOpacity>
         <View style={{ alignItems: "flex-end" }}>
           <Text style={styles.logo}>AURELIA</Text>
@@ -594,15 +591,12 @@ const styles = StyleSheet.create({
   whoBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
+    justifyContent: "center",
     borderWidth: 1,
     borderColor: COLORS.lineBright,
     backgroundColor: COLORS.card,
-    borderRadius: 40,
-    paddingVertical: 4,
-    paddingLeft: 4,
-    paddingRight: 14,
-    maxWidth: 175,
+    borderRadius: 999,
+    padding: 3,
     ...LUXURY_SHADOW,
   },
   whoText: {

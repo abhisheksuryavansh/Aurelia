@@ -26,6 +26,9 @@ function clean(o){
 }
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v);return true}catch(e){return false}};
+const getTheme=()=>get('aurelia.theme')==='bright'?'bright':'dark';
+const applyTheme=t=>{document.documentElement.dataset.theme=t;put('aurelia.theme',t)};
+applyTheme(getTheme());
 const parse=v=>{try{return clean(JSON.parse(v))}catch(e){return null}};
 const legacyPhone=get(SESSION)||'';
 const localAccountData=legacyPhone&&parse(get(USER+legacyPhone));
@@ -78,7 +81,7 @@ function ratioCard(d){
 }
 function ring(y,total,label){
   const p=total?y/total:0,C=2*Math.PI*60;let ticks='';for(let i=0;i<60;i++)ticks+=`<path d="M75 3v${i%5?3:6}" stroke="#d9f44a" stroke-opacity="${i/60<p?.95:.22}" stroke-width="${i%5?1.2:1.7}" stroke-linecap="round" transform="rotate(${i*6} 75 75)"/>`;
-  return `<svg viewBox="0 0 150 150" role="img" aria-label="${y} of ${total} completed"><defs><linearGradient id="limeArc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#eefc94"/><stop offset="55%" stop-color="#d9f44a"/><stop offset="100%" stop-color="#9db52a"/></linearGradient></defs>${ticks}<circle cx="75" cy="75" r="60" fill="none" stroke="rgba(217, 244, 74, 0.16)" stroke-width="3.2"/><circle cx="75" cy="75" r="60" fill="none" stroke="url(#limeArc)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="82" text-anchor="middle" fill="#f5f7ee" font-size="34" font-family="Cormorant Garamond,serif">${Math.round(p*100)}%</text><text x="75" y="102" text-anchor="middle" fill="#8d947b" font-size="8" letter-spacing="2.8">${label}</text></svg>`;
+  return `<svg viewBox="0 0 150 150" role="img" aria-label="${y} of ${total} completed"><defs><linearGradient id="limeArc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#eefc94"/><stop offset="55%" stop-color="#d9f44a"/><stop offset="100%" stop-color="#9db52a"/></linearGradient></defs>${ticks}<circle cx="75" cy="75" r="60" fill="none" stroke="rgba(217, 244, 74, 0.16)" stroke-width="3.2"/><circle cx="75" cy="75" r="60" fill="none" stroke="url(#limeArc)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${C*p} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="82" text-anchor="middle" fill="var(--ivory)" font-size="34" font-family="Cormorant Garamond,serif">${Math.round(p*100)}%</text><text x="75" y="102" text-anchor="middle" fill="var(--mute)" font-size="8" letter-spacing="2.8">${label}</text></svg>`;
 }
 const kpis=a=>`<div class="kpis">${a.map(([v,l])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>`;
 function todayView(){
@@ -158,7 +161,7 @@ function render(){
   if(tab==='timer')bindTimer();
   const th=tab==='journal'&&$('#view .scroll');
   if(th&&today().startsWith('2027-'+pad(month+1))){const c=th.querySelectorAll('th')[+today().slice(8)];th.scrollLeft=Math.max(0,c.offsetLeft-th.clientWidth+80)}
-  $('#who').innerHTML=avatar(S)+'<span>'+esc(S.name||'Profile')+'</span>';
+  $('#who').innerHTML=avatar(S);$('#who').setAttribute('aria-label',S.name||'Profile');$('#who').setAttribute('title',S.name||'Profile');
   $('#nav').innerHTML=[['today','Home'],['journal','Tasks'],['year','Year'],['insights','Report'],['timer','Timer']].map(([k,l])=>`<button data-tab="${k}" class="${tab===k?'on':''}" aria-label="${l}" title="${l}"><svg viewBox="0 0 24 24" aria-hidden="true">${NAV_ICONS[k]}</svg></button>`).join('');
 }
 const T={mode:'stopwatch',swRun:false,swStart:0,swBase:0,laps:[],cdRun:false,cdEnd:0,cdTotal:25*60000,cdLeft:25*60000};
@@ -363,12 +366,14 @@ function profileSheet(){
   <label for="pn">Your name</label><input type="text" id="pn" maxlength="30" value="${esc(S.name)}"><label>Email address</label><p>${esc(user)}</p>
   <div class="err" id="pe" role="alert"></div><p class="mute" id="pok" style="margin-top:8px;color:var(--gold)"></p><button class="cta" id="ok">Save</button>
   <div class="menu-list">
+    <button class="menu-item" type="button" id="theme-btn">Appearance: ${getTheme()==='bright'?'Bright ☀':'Dark ☾'}<span>⇄</span></button>
     <button class="menu-item" type="button" id="shr">Share with friends<span>›</span></button>
     <button class="menu-item" type="button" id="sup">Customer Support<span>›</span></button>
     <button class="menu-item" type="button" id="al">Turn on alerts<span>›</span></button>
     <button class="menu-item danger" type="button" id="out">Sign out<span>›</span></button>
     <button class="menu-item" type="button" id="x">Close<span>×</span></button>
   </div>`);
+  $('#theme-btn').onclick=()=>{const next=getTheme()==='bright'?'dark':'bright';applyTheme(next);$('#theme-btn').innerHTML=`Appearance: ${next==='bright'?'Bright ☀':'Dark ☾'}<span>⇄</span>`};
   $('#shr').onclick=async()=>{
     const url=location.origin,msg='Track your daily rituals, habits, and 2027 goals with Aurelia 2027.';
     const ok=$('#pok'),err=$('#pe');if(ok)ok.textContent='';if(err)err.textContent='';
