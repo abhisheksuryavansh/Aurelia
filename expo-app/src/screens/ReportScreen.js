@@ -128,7 +128,7 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
     <View>
       <View style={styles.heroOuter}>
         <ImageBackground
-          source={require("../../assets/hero-bg.jpg")}
+          source={require("../../assets/report-bg.jpg")}
           style={styles.hero}
           imageStyle={styles.heroImg}
         >

@@ -14,15 +14,12 @@ import {
   add,
   clamp,
   clock,
-  day,
   mark,
   nice,
   periods,
   range,
-  rep,
   sched,
   score,
-  thought,
 } from "../aureliaLogic";
 import { COLORS, GOLD_GLOW, LUXURY_SHADOW, SERIF } from "../theme";
 import ProgressRing from "../components/ProgressRing";
@@ -50,8 +47,8 @@ export default function HomeScreen({
     : s.y === s.total
       ? "Perfect day!"
       : s.y
-        ? `${s.total - s.y} to go. You have this`
-        : "Let’s start your day";
+        ? `${s.total - s.y} left today`
+        : "Start your day";
 
   const list = S.tasks
     .filter((t) => sched(t, sel))
@@ -72,9 +69,11 @@ export default function HomeScreen({
               {S.name ? `, ${S.name}` : ""}
             </Text>
             <Text style={styles.heroTitle}>{title}</Text>
-            <Text style={styles.quote}>“{thought(sel)}”</Text>
+            <Text style={styles.heroSub}>
+              {s.total ? `${s.y} of ${s.total} done` : "Add a habit below"}
+            </Text>
           </View>
-          <ProgressRing done={s.y} total={s.total} label="COMPLETE" size={114} />
+          <ProgressRing done={s.y} total={s.total} label="COMPLETE" size={112} />
         </ImageBackground>
       </View>
 
@@ -110,7 +109,6 @@ export default function HomeScreen({
         </TouchableOpacity>
         <View style={{ alignItems: "center" }}>
           <Text style={styles.stripTitle}>{nice(sel)}</Text>
-          <Text style={styles.mute}>{sel}</Text>
         </View>
         <TouchableOpacity
           style={styles.arrow}
@@ -162,7 +160,7 @@ export default function HomeScreen({
                   {t.name}
                 </Text>
                 <Text style={styles.taskSub}>
-                  {t.time ? `⏰ ${clock(t.time)} · ` : ""}{t.cat} · {rep(t)} · Edit
+                  {t.time ? `⏰ ${clock(t.time)} · ` : ""}{t.cat}
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
@@ -248,12 +246,10 @@ const styles = StyleSheet.create({
     color: COLORS.ivory,
     marginVertical: 6,
   },
-  quote: {
-    fontFamily: SERIF,
-    fontStyle: "italic",
-    fontSize: 14.5,
-    color: "#ced6cb",
-    lineHeight: 20,
+  heroSub: {
+    fontSize: 13,
+    color: COLORS.mute,
+    marginTop: 2,
   },
   note: {
     marginTop: 12,

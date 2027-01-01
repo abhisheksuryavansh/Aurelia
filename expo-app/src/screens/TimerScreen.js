@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import {
   Alert,
+  ImageBackground,
   StyleSheet,
   Text,
   TextInput,
@@ -77,13 +78,16 @@ export default function TimerScreen({
 
   return (
     <View>
-      <View style={styles.hero}>
+      <ImageBackground
+        source={require("../../assets/timer-bg.jpg")}
+        style={styles.hero}
+        imageStyle={styles.heroImg}
+      >
+        <View style={styles.heroScrim} />
         <Text style={styles.eyebrow}>FOCUS & FLOW</Text>
-        <Text style={styles.heroTitle}>Timer</Text>
-        <Text style={styles.quote}>
-          “Guard your minutes and the hours will take care of themselves.”
-        </Text>
-      </View>
+        <Text style={styles.heroTitle}>Timer & Steps</Text>
+        <Text style={styles.quote}>“Guard your minutes and the hours will take care of themselves.”</Text>
+      </ImageBackground>
 
       <View style={styles.chips}>
         {[
@@ -316,6 +320,15 @@ const styles = StyleSheet.create({
     borderColor: COLORS.line,
     backgroundColor: COLORS.card2,
     marginTop: 12,
+    overflow: "hidden",
+  },
+  heroImg: {
+    borderRadius: 8,
+    opacity: 0.72,
+  },
+  heroScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(11, 13, 6, 0.42)",
   },
   eyebrow: {
     fontSize: 10,

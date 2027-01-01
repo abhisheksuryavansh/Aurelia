@@ -1,19 +1,23 @@
 import React from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ImageBackground, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { MON, WD, pad, score } from "../aureliaLogic";
 import { COLORS, SERIF } from "../theme";
 
 export default function YearScreen({ S, todayStr, onSelectDate }) {
   return (
     <View>
-      <View style={styles.card}>
+      <ImageBackground
+        source={require("../../assets/year-bg.jpg")}
+        style={styles.heroCard}
+        imageStyle={styles.heroImg}
+      >
+        <View style={styles.heroScrim} />
         <Text style={styles.eyebrow}>THE YEAR</Text>
         <Text style={styles.title}>Your 2027</Text>
         <Text style={styles.mute}>
-          The brighter the gold, the more you completed. Red marks a missed day. Tap
-          any date to open it.
+          Tap any date to open it.
         </Text>
-      </View>
+      </ImageBackground>
 
       {MON.map((monthName, m) => {
         const firstDay = new Date(2027, m, 1).getDay();
@@ -80,6 +84,23 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     padding: 16,
     marginTop: 12,
+  },
+  heroCard: {
+    backgroundColor: COLORS.card2,
+    borderWidth: 1,
+    borderColor: COLORS.lineBright,
+    borderRadius: 8,
+    padding: 20,
+    marginTop: 12,
+    overflow: "hidden",
+  },
+  heroImg: {
+    borderRadius: 8,
+    opacity: 0.72,
+  },
+  heroScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(11, 13, 6, 0.42)",
   },
   eyebrow: {
     fontSize: 10,

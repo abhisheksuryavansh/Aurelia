@@ -1,5 +1,5 @@
 import React from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { MON, mark, pad, range, sched } from "../aureliaLogic";
 import { COLORS, SERIF } from "../theme";
 
@@ -40,7 +40,12 @@ export default function TasksScreen({
           <Text style={styles.cardTitle}>Nothing planned this month</Text>
         </View>
       ) : (
-        <View style={styles.card}>
+        <ImageBackground
+          source={require("../../assets/tasks-bg.jpg")}
+          style={styles.card}
+          imageStyle={styles.cardImg}
+        >
+          <View style={styles.cardScrim} />
           <Text style={styles.eyebrow}>HABIT CHART</Text>
           <Text style={styles.cardTitle}>The month at a glance</Text>
           <Text style={styles.mute}>Tap a circle: done, missed, clear.</Text>
@@ -101,7 +106,7 @@ export default function TasksScreen({
               })}
             </View>
           </ScrollView>
-        </View>
+        </ImageBackground>
       )}
 
       <TouchableOpacity style={styles.cta} onPress={onAddTask}>
@@ -143,6 +148,15 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     padding: 16,
     marginTop: 12,
+    overflow: "hidden",
+  },
+  cardImg: {
+    borderRadius: 6,
+    opacity: 0.42,
+  },
+  cardScrim: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(11, 13, 6, 0.52)",
   },
   eyebrow: {
     fontSize: 10,
