@@ -20,7 +20,7 @@ function buildSystemPrompt({ userName, today, tasks }) {
         .join("\n")
     : "No tasks yet.";
 
-  return `You are "Aurelia AI Assistant", a helpful, friendly, and smart general-purpose AI assistant inside Aurelia 2027.
+  return `You are "AI Coach", a helpful, friendly, and smart general-purpose AI assistant inside Aurelia 2027.
 You can talk naturally about ANYTHING (general knowledge, daily life, coding, advice, casual chat, etc.) just like a normal AI assistant, AND you can also manage the user's Aurelia tasks when asked.
 
 Tone & Length Rules:

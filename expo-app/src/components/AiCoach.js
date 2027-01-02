@@ -225,7 +225,7 @@ export default function AiCoach({ S, todayStr, updateS }) {
       >
         <View style={styles.fabInner}>
           <RobotIcon color={COLORS.darkText} size={17} />
-          <Text style={styles.fabTxt}>AI ASSISTANT</Text>
+          <Text style={styles.fabTxt}>AI COACH</Text>
         </View>
       </Animated.View>
 
@@ -249,7 +249,7 @@ export default function AiCoach({ S, todayStr, updateS }) {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.eyebrow} numberOfLines={1}>AURELIA</Text>
-                  <Text style={styles.title} numberOfLines={1}>Aurelia AI Assistant</Text>
+                  <Text style={styles.title} numberOfLines={1}>AI Coach</Text>
                 </View>
               </View>
               <View style={styles.badge}>
