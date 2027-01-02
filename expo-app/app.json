@@ -33,7 +33,7 @@
     "extra": {
       "apiUrl": "https://aurelia-the-habit-tracer.onrender.com",
       "eas": {
-        "projectId": "d68a10cf-3fb4-4d84-b131-71bbeffb901d"
+        "projectId": "621c85de-aeb0-47d0-80a4-3ba8511d3140"
       }
     },
     "plugins": [
@@ -41,6 +41,6 @@
       "expo-font",
       "expo-notifications"
     ],
-    "owner": "abhisheksuryavanshi"
+    "owner": "abhisheksurya"
   }
 }
