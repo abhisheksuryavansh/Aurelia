@@ -15,8 +15,12 @@ export default function ProgressRing({
   total = 0,
   label = "COMPLETE",
   size = 114,
+  onPhoto = false,
 }) {
   const { colors: COLORS } = useTheme();
+  const textCol = onPhoto ? "#f8faef" : COLORS.ivory;
+  const subCol = onPhoto ? "rgba(248, 250, 239, 0.78)" : COLORS.mute;
+  const tickCol = onPhoto ? "#d9f44a" : COLORS.gold;
   const p = total ? done / total : 0;
   const pct = Math.round(p * 100);
   const C = 2 * Math.PI * 60;
@@ -27,7 +31,7 @@ export default function ProgressRing({
       <Path
         key={i}
         d={`M75 3v${isHour ? 6 : 3}`}
-        stroke={COLORS.gold}
+        stroke={tickCol}
         strokeOpacity={i / 60 < p ? 0.95 : 0.22}
         strokeWidth={isHour ? 1.7 : 1.2}
         strokeLinecap="round"
@@ -73,7 +77,7 @@ export default function ProgressRing({
           x={75}
           y={82}
           textAnchor="middle"
-          fill={COLORS.ivory}
+          fill={textCol}
           fontSize={34}
           fontFamily={SERIF}
         >
@@ -83,7 +87,7 @@ export default function ProgressRing({
           x={75}
           y={102}
           textAnchor="middle"
-          fill={COLORS.mute}
+          fill={subCol}
           fontSize={8}
           letterSpacing={2.8}
         >

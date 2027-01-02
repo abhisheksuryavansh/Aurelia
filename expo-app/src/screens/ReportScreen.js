@@ -140,7 +140,7 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
             <Text style={styles.heroTitle}>Your progress</Text>
             <Text style={styles.quote}>See how far you have come.</Text>
           </View>
-          <ProgressRing done={a.y} total={a.total} label="YEAR RATIO" size={114} />
+          <ProgressRing done={a.y} total={a.total} label="YEAR RATIO" size={114} onPhoto />
         </ImageBackground>
       </View>
 
@@ -286,11 +286,11 @@ const createStyles = (COLORS) => StyleSheet.create({
   },
   heroImg: {
     borderRadius: 8,
-    opacity: 0.94,
+    opacity: 1,
   },
   heroScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.scrim,
+    backgroundColor: "rgba(12, 16, 6, 0.28)",
   },
   donutBgImg: {
     borderRadius: 8,
@@ -299,19 +299,19 @@ const createStyles = (COLORS) => StyleSheet.create({
   eyebrow: {
     fontSize: 9.5,
     letterSpacing: 3.2,
-    color: COLORS.goldLight,
+    color: "#e3f76c",
   },
   heroTitle: {
     fontFamily: SERIF,
     fontSize: 28,
-    color: COLORS.ivory,
+    color: "#f8faef",
     marginVertical: 4,
   },
   quote: {
     fontFamily: SERIF,
     fontStyle: "italic",
     fontSize: 14.5,
-    color: "#ced6cb",
+    color: "rgba(248, 250, 239, 0.88)",
   },
   kpis: {
     flexDirection: "row",

@@ -75,7 +75,7 @@ export default function HomeScreen({
               {s.total ? `${s.y} of ${s.total} done` : "Add a habit below"}
             </Text>
           </View>
-          <ProgressRing done={s.y} total={s.total} label="COMPLETE" size={112} />
+          <ProgressRing done={s.y} total={s.total} label="COMPLETE" size={112} onPhoto />
         </ImageBackground>
       </View>
 
@@ -230,27 +230,27 @@ const createStyles = (COLORS) => StyleSheet.create({
   },
   heroImg: {
     borderRadius: 8,
-    opacity: 0.94,
+    opacity: 1,
   },
   heroScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.scrim,
+    backgroundColor: "rgba(12, 16, 6, 0.28)",
   },
   eyebrow: {
     fontSize: 9.5,
     letterSpacing: 3.2,
     textTransform: "uppercase",
-    color: COLORS.goldLight,
+    color: "#e3f76c",
   },
   heroTitle: {
     fontFamily: SERIF,
     fontSize: 28,
-    color: COLORS.ivory,
+    color: "#f8faef",
     marginVertical: 6,
   },
   heroSub: {
     fontSize: 13,
-    color: COLORS.mute,
+    color: "rgba(248, 250, 239, 0.82)",
     marginTop: 2,
   },
   note: {

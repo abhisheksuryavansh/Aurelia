@@ -367,28 +367,28 @@ const createStyles = (COLORS) => StyleSheet.create({
   },
   heroImg: {
     borderRadius: 8,
-    opacity: 0.94,
+    opacity: 1,
   },
   heroScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.scrim,
+    backgroundColor: "rgba(12, 16, 6, 0.28)",
   },
   eyebrow: {
     fontSize: 10,
     letterSpacing: 3,
-    color: COLORS.gold,
+    color: "#e3f76c",
   },
   heroTitle: {
     fontFamily: SERIF,
     fontSize: 28,
-    color: COLORS.ivory,
+    color: "#f8faef",
     marginVertical: 4,
   },
   quote: {
     fontFamily: SERIF,
     fontStyle: "italic",
     fontSize: 15,
-    color: "#cdd3ca",
+    color: "rgba(248, 250, 239, 0.88)",
   },
   chips: {
     flexDirection: "row",

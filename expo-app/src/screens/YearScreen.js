@@ -66,14 +66,10 @@ export default function YearScreen({ S, todayStr, onSelectDate }) {
                 const r = s.total ? s.y / s.total : 0;
                 const isToday = dateStr === todayStr;
                 const bg = r
-                  ? isBright
-                    ? `rgba(93, 120, 0, ${0.24 + r * 0.76})`
-                    : `rgba(217, 244, 74, ${0.25 + r * 0.75})`
+                  ? `rgba(217, 244, 74, ${0.28 + r * 0.72})`
                   : s.n
                     ? COLORS.no
-                    : isBright
-                      ? "rgba(255, 255, 255, 0.72)"
-                      : "transparent";
+                    : "rgba(255, 255, 255, 0.16)";
                 return (
                   <TouchableOpacity
                     key={dateStr}
@@ -88,7 +84,7 @@ export default function YearScreen({ S, todayStr, onSelectDate }) {
                     <Text
                       style={[
                         styles.dayNum,
-                        r > 0.4 && { color: COLORS.darkText, fontWeight: "600" },
+                        r > 0.4 && { color: "#0d0f08", fontWeight: "700" },
                         !r && s.n && { color: "#ffffff", fontWeight: "600" },
                       ]}
                     >
@@ -117,14 +113,14 @@ const createStyles = (COLORS, isBright) => StyleSheet.create({
   },
   monthImg: {
     borderRadius: 6,
-    opacity: isBright ? 0.92 : 0.88,
+    opacity: 1,
   },
   monthScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: isBright ? "rgba(248, 250, 242, 0.22)" : COLORS.scrim,
+    backgroundColor: "rgba(12, 16, 6, 0.34)",
   },
   heroCard: {
-    backgroundColor: COLORS.card2,
+    backgroundColor: "#14170d",
     borderWidth: 1,
     borderColor: COLORS.lineBright,
     borderRadius: 8,
@@ -134,32 +130,32 @@ const createStyles = (COLORS, isBright) => StyleSheet.create({
   },
   heroImg: {
     borderRadius: 8,
-    opacity: 0.94,
+    opacity: 1,
   },
   heroScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.scrim,
+    backgroundColor: "rgba(12, 16, 6, 0.30)",
   },
   eyebrow: {
     fontSize: 10,
     letterSpacing: 3,
-    color: COLORS.gold,
+    color: "#e3f76c",
   },
   title: {
     fontFamily: SERIF,
     fontSize: 24,
-    color: COLORS.ivory,
+    color: "#f8faef",
     marginTop: 4,
   },
   mute: {
-    color: COLORS.mute,
+    color: "rgba(248, 250, 239, 0.82)",
     fontSize: 13,
     marginTop: 4,
   },
   monthTitle: {
     fontFamily: SERIF,
     fontSize: 20,
-    color: COLORS.ivory,
+    color: "#f8faef",
     marginBottom: 10,
   },
   grid: {
@@ -169,7 +165,7 @@ const createStyles = (COLORS, isBright) => StyleSheet.create({
   wd: {
     width: "14.28%",
     textAlign: "center",
-    color: COLORS.mute,
+    color: "rgba(248, 250, 239, 0.85)",
     fontSize: 11,
     marginBottom: 6,
   },
@@ -183,14 +179,14 @@ const createStyles = (COLORS, isBright) => StyleSheet.create({
   dayBtn: {
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "rgba(217, 189, 134, 0.16)",
+    borderColor: "rgba(255, 255, 255, 0.35)",
   },
   todayCell: {
     borderWidth: 2,
-    borderColor: COLORS.ivory,
+    borderColor: "#eefc94",
   },
   dayNum: {
     fontSize: 11.5,
-    color: COLORS.ivory,
+    color: "#f8faef",
   },
 });
