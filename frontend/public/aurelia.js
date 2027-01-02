@@ -491,69 +491,39 @@ function profileSheet(){
   $('#out').onclick=()=>signOutUser($('#out'),$('#pe'));
   $('#x').onclick=close;
 }
+const supHistory=[];
 function supportSheet(){
-  openSheet(`<h2>Customer Support AI</h2><p class="mute">Ask a question or report an issue — our AI Support Assistant will help you right away.</p>
-  <div id="sup-form-wrap">
-    <label for="sn">Your name</label><input type="text" id="sn" maxlength="60" value="${esc(S.name||'')}" placeholder="Your name">
-    <label for="se">Email address</label><input type="email" id="se" maxlength="254" value="${esc(user||'')}" placeholder="you@example.com">
-    <label for="ss">Subject</label><input type="text" id="ss" maxlength="120" placeholder="How can we help?">
-    <label for="sm">Message</label><textarea id="sm" maxlength="2000" placeholder="Describe your issue or question..."></textarea>
-    <div class="err" id="serr" role="alert"></div>
-    <button class="cta" id="sgo">Ask AI Support</button>
-  </div>
-  <div id="sup-chat-wrap" hidden>
-    <p class="mute" id="sup-ticket" style="color:var(--gold);margin-bottom:8px"></p>
-    <div class="ai-msgs" id="sup-msgs" style="max-height:36vh"></div>
-    <div class="err" id="sup-cerr" role="alert"></div>
-    <form class="ai-form" id="sup-cform"><input type="text" id="sup-cin" maxlength="1000" placeholder="Ask a follow-up question..." autocomplete="off"><button type="submit" id="sup-csend">Send</button></form>
-  </div>
-  <div class="acts"><button class="pill" id="sx">Close</button></div>`);
+  const msgsHtml=supHistory.length
+    ?supHistory.map(m=>`<div class="ai-msg ${m.role==='user'?'user':'bot'}">${esc(m.content)}</div>`).join('')
+    :`<div class="ai-msg bot">Welcome${S.name?', '+esc(S.name):''} to <b>Aurelia Customer Support</b>! How can I help you today?</div>`;
+  openSheet(`<div class="ai-head"><div class="ai-title-row"><button class="arrow" type="button" id="sx" aria-label="Back" title="Back" style="width:36px;height:36px;font-size:20px">‹</button><span class="ai-bot-avatar">${AI_SVG}</span><div><div class="eyebrow">Aurelia Support</div><h2 style="margin:0;font-size:22px">Customer Support</h2></div></div><span class="ai-badge" id="sup-prov">AI Support</span></div>
+  <div class="chips" style="margin-top:4px">${['OTP not received','How to switch Dark/Light mode','Download Android App'].map(q=>`<button type="button" class="sup-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  <div class="ai-msgs" id="sup-msgs" style="max-height:46vh">${msgsHtml}</div>
+  <div class="err" id="sup-cerr" role="alert"></div>
+  <form class="ai-form" id="sup-cform"><input type="text" id="sup-cin" maxlength="1000" placeholder="Ask Customer Support AI..." autocomplete="off"><button type="submit" id="sup-csend">Send</button></form>`);
   $('#sx').onclick=close;
-  const supHistory=[];
-  const renderSupMsgs=()=>{
-    const box=$('#sup-msgs');if(!box)return;
+  const box=$('#sup-msgs');if(box)box.scrollTop=box.scrollHeight;
+  const sendSup=async text=>{
+    const txt=text.trim(),btn=$('#sup-csend'),inp=$('#sup-cin');
+    if(!txt||btn.disabled)return;
+    $('#sup-cerr').textContent='';inp.value='';btn.disabled=true;inp.disabled=true;
+    supHistory.push({role:'user',content:txt});
     box.innerHTML=supHistory.map(m=>`<div class="ai-msg ${m.role==='user'?'user':'bot'}">${esc(m.content)}</div>`).join('');
     box.scrollTop=box.scrollHeight;
-  };
-  $('#sgo').onclick=async()=>{
-    const name=$('#sn').value.trim(),email=$('#se').value.trim().toLowerCase(),subject=$('#ss').value.trim(),message=$('#sm').value.trim();
-    $('#serr').textContent='';
-    if(!name)return $('#serr').textContent='Please enter your name.';
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return $('#serr').textContent='Please enter a valid email address.';
-    if(subject.length<2)return $('#serr').textContent='Please enter a subject.';
-    if(message.length<5)return $('#serr').textContent='Please enter a message (at least 5 characters).';
-    const button=$('#sgo');button.disabled=true;button.textContent='Connecting...';
-    try{
-      const response=await fetch('/api/support',{
-        method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({name,email,subject,message})
-      });
-      const result=await response.json();
-      if(!response.ok){button.disabled=false;button.textContent='Ask AI Support';$('#serr').textContent=result.error||'Could not send support request.';return}
-      $('#sup-form-wrap').hidden=true;
-      $('#sup-chat-wrap').hidden=false;
-      $('#sup-ticket').textContent=`Ticket ${result.ticketId} · Handled by ${result.provider||'AI Support'}`;
-      supHistory.push({role:'user',content:`${subject}: ${message}`},{role:'assistant',content:result.aiReply||'How else can I assist you?'});
-      renderSupMsgs();
-    }catch(error){
-      button.disabled=false;button.textContent='Ask AI Support';$('#serr').textContent='Could not reach Aurelia. Please try again.';
-    }
-  };
-  $('#sup-cform').onsubmit=async e=>{
-    e.preventDefault();
-    const inp=$('#sup-cin'),btn=$('#sup-csend'),txt=inp.value.trim();
-    if(!txt||btn.disabled)return;
-    $('#sup-cerr').textContent='';inp.value='';btn.disabled=true;
-    supHistory.push({role:'user',content:txt});renderSupMsgs();
     try{
       const r=await fetch('/api/support/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:txt,history:supHistory.slice(-8)})});
       const d=await r.json();
       if(!r.ok)throw new Error(d.error||'Could not get a reply.');
-      supHistory.push({role:'assistant',content:d.reply});renderSupMsgs();
+      if(d.provider&&$('#sup-prov'))$('#sup-prov').textContent=d.provider;
+      supHistory.push({role:'assistant',content:d.reply});
+      box.innerHTML=supHistory.map(m=>`<div class="ai-msg ${m.role==='user'?'user':'bot'}">${esc(m.content)}</div>`).join('');
+      box.scrollTop=box.scrollHeight;
     }catch(err){
       $('#sup-cerr').textContent=err.message||'Could not reach AI Support.';
-    }finally{btn.disabled=false}
+    }finally{btn.disabled=false;inp.disabled=false;inp.focus()}
   };
+  $('#sup-cform').onsubmit=e=>{e.preventDefault();sendSup($('#sup-cin').value)};
+  $('#sheet').querySelectorAll('.sup-quick').forEach(b=>b.onclick=()=>sendSup(b.dataset.q));
 }
 const clock=t=>{const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+pad(m)+(h<12?' AM':' PM')};
 async function askAlerts(){

@@ -29,9 +29,9 @@ export default function ProfileModal({
   const [mode, setMode] = useState("profile"); // profile | support
   const [supName, setSupName] = useState(userName || "");
   const [supEmail, setSupEmail] = useState(userEmail || "");
-  const [supSubject, setSupSubject] = useState("");
-  const [supMsg, setSupMsg] = useState("");
-  const [supReply, setSupReply] = useState("");
+  const [supInput, setSupInput] = useState("");
+  const [supMsgs, setSupMsgs] = useState([]);
+  const [supProvider, setSupProvider] = useState("AI Support");
   const [err, setErr] = useState("");
   const [okMsg, setOkMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -42,7 +42,6 @@ export default function ProfileModal({
       setSupName(userName || "");
       setSupEmail(userEmail || "");
       setMode("profile");
-      setSupReply("");
       setErr("");
       setOkMsg("");
     }
@@ -66,34 +65,31 @@ export default function ProfileModal({
     }
   };
 
-  const handleSupportSubmit = async () => {
+  const handleSupportChat = async (rawText) => {
+    const txt = (rawText !== undefined ? rawText : supInput).trim();
+    if (!txt || busy) return;
+    if (rawText === undefined) setSupInput("");
     setErr("");
-    setOkMsg("");
-    setSupReply("");
-    if (!supName.trim()) return setErr("Please enter your name.");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supEmail.trim())) {
-      return setErr("Please enter a valid email address.");
-    }
-    if (supSubject.trim().length < 2) return setErr("Please enter a subject.");
-    if (supMsg.trim().length < 5) {
-      return setErr("Please enter a message (at least 5 characters).");
-    }
+    const next = [...supMsgs, { role: "user", content: txt }];
+    setSupMsgs(next);
     setBusy(true);
     try {
-      const { ok, data } = await apiFetch("/api/support", {
+      const { ok, data } = await apiFetch("/api/support/chat", {
         method: "POST",
         body: JSON.stringify({
-          name: supName.trim(),
-          email: supEmail.trim().toLowerCase(),
-          subject: supSubject.trim(),
-          message: supMsg.trim(),
+          message: txt,
+          history: next.slice(-8),
         }),
       });
-      if (!ok) return setErr(data.error || "Could not send support request.");
-      setOkMsg(`Ticket ${data.ticketId} · ${data.provider || "AI Support"}`);
-      setSupReply(data.aiReply || "Thank you for contacting Aurelia Support!");
-      setSupSubject("");
-      setSupMsg("");
+      if (!ok) {
+        setErr(data?.error || "Could not reach AI Support.");
+        return;
+      }
+      if (data.provider) setSupProvider(data.provider);
+      setSupMsgs((prev) => [
+        ...prev,
+        { role: "assistant", content: data.reply || "How else can I assist you?" },
+      ]);
     } catch {
       setErr("Could not reach Aurelia. Please try again.");
     } finally {
@@ -189,74 +185,85 @@ export default function ProfileModal({
               </>
             ) : (
               <>
-                <Text style={styles.title}>Customer Support</Text>
-                <Text style={styles.mute}>
-                  Need help with your account, OTP, or feedback? Send us a note.
-                </Text>
-                <Text style={styles.label}>YOUR NAME</Text>
-                <TextInput
-                  style={styles.input}
-                  value={supName}
-                  onChangeText={setSupName}
-                  maxLength={60}
-                  placeholder="Your name"
-                  placeholderTextColor={COLORS.mute}
-                />
-                <Text style={styles.label}>EMAIL ADDRESS</Text>
-                <TextInput
-                  style={styles.input}
-                  value={supEmail}
-                  onChangeText={setSupEmail}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  placeholder="you@example.com"
-                  placeholderTextColor={COLORS.mute}
-                />
-                <Text style={styles.label}>SUBJECT</Text>
-                <TextInput
-                  style={styles.input}
-                  value={supSubject}
-                  onChangeText={setSupSubject}
-                  maxLength={120}
-                  placeholder="How can we help?"
-                  placeholderTextColor={COLORS.mute}
-                />
-                <Text style={styles.label}>MESSAGE</Text>
-                <TextInput
-                  style={[styles.input, styles.textarea]}
-                  value={supMsg}
-                  onChangeText={setSupMsg}
-                  maxLength={2000}
-                  multiline
-                  placeholder="Describe your issue or question..."
-                  placeholderTextColor={COLORS.mute}
-                />
-                {err ? <Text style={styles.err}>{err}</Text> : null}
-                {okMsg ? <Text style={styles.ok}>{okMsg}</Text> : null}
-                {supReply ? (
-                  <View style={{ marginTop: 10, padding: 12, borderRadius: 8, backgroundColor: COLORS.card2, borderWidth: 1, borderColor: COLORS.lineBright }}>
-                    <Text style={{ color: COLORS.ivory, fontSize: 13.5, lineHeight: 20 }}>{supReply}</Text>
+                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                  <View>
+                    <Text style={styles.title}>Customer Support</Text>
+                    <Text style={styles.mute}>{supProvider}</Text>
                   </View>
-                ) : null}
-                <TouchableOpacity
-                  style={[styles.cta, busy && { opacity: 0.6 }]}
-                  disabled={busy}
-                  onPress={handleSupportSubmit}
-                >
-                  <Text style={styles.ctaText}>
-                    {busy ? "SENDING..." : "SEND MESSAGE"}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.pill}
-                  onPress={() => {
-                    setErr("");
-                    setOkMsg("");
-                    setMode("profile");
-                  }}
-                >
-                  <Text style={styles.pillText}>BACK</Text>
-                </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.pill, { marginTop: 0, paddingHorizontal: 14, paddingVertical: 6 }]}
+                    onPress={() => {
+                      setErr("");
+                      setOkMsg("");
+                      setMode("profile");
+                    }}
+                  >
+                    <Text style={styles.pillText}>‹ BACK</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginVertical: 8 }}>
+                  {["OTP not received", "Dark/Light mode", "Download Android App"].map((q) => (
+                    <TouchableOpacity
+                      key={q}
+                      style={{ borderWidth: 1, borderColor: COLORS.line, backgroundColor: COLORS.card2, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6 }}
+                      onPress={() => handleSupportChat(q)}
+                    >
+                      <Text style={{ color: COLORS.ivory, fontSize: 12 }}>{q}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <ScrollView style={{ maxHeight: 250, minHeight: 130, marginVertical: 8 }}>
+                  {!supMsgs.length ? (
+                    <View style={{ alignSelf: "flex-start", backgroundColor: COLORS.card2, borderWidth: 1, borderColor: COLORS.line, borderRadius: 12, padding: 12 }}>
+                      <Text style={{ color: COLORS.ivory, fontSize: 13.5, lineHeight: 20 }}>
+                        Welcome{userName ? `, ${userName}` : ""} to Aurelia Customer Support! How can I help you today?
+                      </Text>
+                    </View>
+                  ) : (
+                    supMsgs.map((m, i) => (
+                      <View
+                        key={i}
+                        style={{
+                          alignSelf: m.role === "user" ? "flex-end" : "flex-start",
+                          backgroundColor: m.role === "user" ? COLORS.gold : COLORS.card2,
+                          borderWidth: m.role === "user" ? 0 : 1,
+                          borderColor: COLORS.line,
+                          borderRadius: 12,
+                          padding: 11,
+                          marginBottom: 8,
+                          maxWidth: "88%",
+                        }}
+                      >
+                        <Text style={{ color: m.role === "user" ? COLORS.darkText : COLORS.ivory, fontSize: 13.5, lineHeight: 19 }}>
+                          {m.content}
+                        </Text>
+                      </View>
+                    ))
+                  )}
+                </ScrollView>
+
+                {err ? <Text style={styles.err}>{err}</Text> : null}
+                <View style={{ flexDirection: "row", gap: 8, alignItems: "center", marginTop: 4 }}>
+                  <TextInput
+                    style={[styles.input, { flex: 1, marginTop: 0 }]}
+                    value={supInput}
+                    onChangeText={setSupInput}
+                    maxLength={1000}
+                    placeholder="Ask Customer Support AI..."
+                    placeholderTextColor={COLORS.mute}
+                    editable={!busy}
+                    onSubmitEditing={() => handleSupportChat()}
+                  />
+                  <TouchableOpacity
+                    style={[styles.cta, { marginTop: 0, paddingHorizontal: 16, paddingVertical: 12 }, busy && { opacity: 0.6 }]}
+                    disabled={busy}
+                    onPress={() => handleSupportChat()}
+                  >
+                    <Text style={styles.ctaText}>{busy ? "..." : "SEND"}</Text>
+                  </TouchableOpacity>
+                </View>
               </>
             )}
           </ScrollView>
