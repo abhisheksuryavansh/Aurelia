@@ -119,11 +119,6 @@ export default function ProfileModal({
 
                 {err ? <Text style={styles.err}>{err}</Text> : null}
                 {okMsg ? <Text style={styles.ok}>{okMsg}</Text> : null}
-                {supReply ? (
-                  <View style={{ marginTop: 10, padding: 12, borderRadius: 8, backgroundColor: COLORS.card2, borderWidth: 1, borderColor: COLORS.lineBright }}>
-                    <Text style={{ color: COLORS.ivory, fontSize: 13.5, lineHeight: 20 }}>{supReply}</Text>
-                  </View>
-                ) : null}
 
                 <TouchableOpacity
                   style={styles.cta}
