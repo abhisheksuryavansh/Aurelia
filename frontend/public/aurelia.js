@@ -702,12 +702,12 @@ function applyAiActions(actions){
 function aiCoachSheet(){
   const msgsHtml=aiHistory.length
     ?aiHistory.map(m=>`<div class="ai-msg ${m.role==='user'?'user':'bot'}">${esc(m.content)}${m.logs&&m.logs.length?`<div class="ai-acts-log">${m.logs.map(l=>`<span class="ai-act-pill">${esc(l)}</span>`).join('')}</div>`:''}</div>`).join('')
-    :`<div class="ai-msg bot">Welcome${S.name?', '+esc(S.name):''}! I am your <b>AI Coach</b>. How can I assist you in organizing your habits, assigning tasks, or reviewing your goals today? (You may also write in Hindi or any language you prefer.)</div>`;
-  openSheet(`<div class="ai-full-inner"><div class="ai-head"><div class="ai-title-row"><span class="ai-bot-avatar">${AI_SVG}</span><div><div class="eyebrow">Aurelia Executive Assistant</div><h2 style="margin:0">AI Coach</h2></div></div><div style="display:flex;align-items:center;gap:8px"><span class="ai-badge">${esc(aiProvider)}</span><button class="pill" type="button" id="ai-x" style="padding:6px 14px">Close</button></div></div>
-  <div class="chips" style="margin-top:4px">${['Add daily yoga at 7 AM','Mark my first task done','Give me today motivation'].map(q=>`<button type="button" class="ai-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+    :`<div class="ai-msg bot">Welcome${S.name?', '+esc(S.name):''}! How can I help you today?</div>`;
+  openSheet(`<div class="ai-full-inner"><div class="ai-head"><div class="ai-title-row"><button class="arrow" type="button" id="ai-x" aria-label="Back" title="Back" style="width:36px;height:36px;font-size:20px">‹</button><span class="ai-bot-avatar">${AI_SVG}</span><div><div class="eyebrow">Aurelia</div><h2 style="margin:0;font-size:22px">Aurelia AI Assistant</h2></div></div><span class="ai-badge">${esc(aiProvider)}</span></div>
+  <div class="chips" style="margin-top:4px">${['Add daily yoga at 7 AM','Mark my first task done','Tell me something interesting'].map(q=>`<button type="button" class="ai-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   <div class="ai-msgs" id="ai-msgs">${msgsHtml}</div>
   <div class="err" id="ai-err" role="alert"></div>
-  <form class="ai-form" id="ai-form"><input type="text" id="ai-in" maxlength="1000" placeholder="Type your message or task instruction..." autocomplete="off" ${aiBusy?'disabled':''}><button type="submit" ${aiBusy?'disabled':''}>${aiBusy?'...':'Send'}</button></form></div>`,true);
+  <form class="ai-form" id="ai-form"><input type="text" id="ai-in" maxlength="1000" placeholder="Ask anything or assign a task..." autocomplete="off" ${aiBusy?'disabled':''}><button type="submit" ${aiBusy?'disabled':''}>${aiBusy?'...':'Send'}</button></form></div>`,true);
   const box=$('#ai-msgs');if(box)box.scrollTop=box.scrollHeight;
   $('#ai-x').onclick=close;
   const sendMsg=async text=>{
@@ -731,7 +731,7 @@ function aiCoachSheet(){
 }
 (function initAiFab(){
   const fab=$('#ai-fab');if(!fab)return;
-  fab.innerHTML=`${AI_SVG}<span>AI Coach</span>`;
+  fab.innerHTML=`${AI_SVG}<span>AI Assistant</span>`;
   try{const p=JSON.parse(get('aurelia.ai.pos')||'null');if(p&&typeof p.left==='number'&&typeof p.top==='number'){fab.style.left=Math.max(8,Math.min(window.innerWidth-130,p.left))+'px';fab.style.top=Math.max(8,Math.min(window.innerHeight-54,p.top))+'px';fab.style.right='auto';fab.style.bottom='auto'}}catch(e){}
   let sx=0,sy=0,sl=0,st=0,moved=false,down=false;
   fab.addEventListener('pointerdown',e=>{

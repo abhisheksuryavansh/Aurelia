@@ -23,7 +23,7 @@ import { SERIF, useTheme } from "../theme";
 const QUICK_PROMPTS = [
   "Add daily yoga at 7 AM",
   "Mark my first task done",
-  "Give me today motivation",
+  "Tell me something interesting",
 ];
 
 function RobotIcon({ color, size = 18 }) {
@@ -225,7 +225,7 @@ export default function AiCoach({ S, todayStr, updateS }) {
       >
         <View style={styles.fabInner}>
           <RobotIcon color={COLORS.darkText} size={17} />
-          <Text style={styles.fabTxt}>AI COACH</Text>
+          <Text style={styles.fabTxt}>AI ASSISTANT</Text>
         </View>
       </Animated.View>
 
@@ -237,21 +237,23 @@ export default function AiCoach({ S, todayStr, updateS }) {
           >
             <View style={styles.head}>
               <View style={styles.headLeft}>
+                <TouchableOpacity
+                  onPress={() => setOpen(false)}
+                  style={styles.backBtn}
+                  accessibilityLabel="Back"
+                >
+                  <Text style={styles.backTxt}>‹</Text>
+                </TouchableOpacity>
                 <View style={styles.botAvatar}>
-                  <RobotIcon color={COLORS.darkText} size={22} />
+                  <RobotIcon color={COLORS.darkText} size={20} />
                 </View>
-                <View>
-                  <Text style={styles.eyebrow}>AURELIA EXECUTIVE ASSISTANT</Text>
-                  <Text style={styles.title}>AI Coach</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.eyebrow} numberOfLines={1}>AURELIA</Text>
+                  <Text style={styles.title} numberOfLines={1}>Aurelia AI Assistant</Text>
                 </View>
               </View>
-              <View style={styles.headRight}>
-                <View style={styles.badge}>
-                  <Text style={styles.badgeTxt}>{provider}</Text>
-                </View>
-                <TouchableOpacity onPress={() => setOpen(false)} style={styles.closeBtn}>
-                  <Text style={styles.closeTxt}>×</Text>
-                </TouchableOpacity>
+              <View style={styles.badge}>
+                <Text style={styles.badgeTxt}>{provider}</Text>
               </View>
             </View>
 
@@ -274,7 +276,7 @@ export default function AiCoach({ S, todayStr, updateS }) {
               {!messages.length ? (
                 <View style={[styles.msg, styles.botMsg]}>
                   <Text style={styles.botTxt}>
-                    Welcome{S.name ? `, ${S.name}` : ""}! I am your AI Coach. How can I assist you in organizing your habits, assigning tasks, or reviewing your goals today? (You may also write in Hindi or any language you prefer.)
+                    Welcome{S.name ? `, ${S.name}` : ""}! How can I help you today?
                   </Text>
                 </View>
               ) : (
@@ -381,32 +383,45 @@ const createStyles = (COLORS) =>
       borderBottomColor: COLORS.line,
     },
     headLeft: {
+      flex: 1,
       flexDirection: "row",
       alignItems: "center",
       gap: 10,
+      marginRight: 8,
+    },
+    backBtn: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: COLORS.lineBright,
+      backgroundColor: COLORS.card2,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    backTxt: {
+      color: COLORS.goldLight,
+      fontSize: 22,
+      lineHeight: 24,
+      marginTop: -2,
     },
     botAvatar: {
-      width: 38,
-      height: 38,
-      borderRadius: 12,
+      width: 36,
+      height: 36,
+      borderRadius: 11,
       backgroundColor: COLORS.gold,
       alignItems: "center",
       justifyContent: "center",
     },
-    headRight: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 10,
-    },
     eyebrow: {
-      fontSize: 10,
-      letterSpacing: 2.5,
+      fontSize: 9.5,
+      letterSpacing: 2.2,
       color: COLORS.goldLight,
       fontWeight: "600",
     },
     title: {
       fontFamily: SERIF,
-      fontSize: 26,
+      fontSize: 20,
       color: COLORS.ivory,
     },
     badge: {
