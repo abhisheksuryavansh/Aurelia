@@ -20,6 +20,8 @@
       "package": "com.aurelia.habittracker",
       "permissions": [
         "android.permission.ACTIVITY_RECOGNITION",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.ACTIVITY_RECOGNITION",
         "android.permission.POST_NOTIFICATIONS"
       ],
       "adaptiveIcon": {
@@ -41,6 +43,12 @@
       "expo-font",
       "expo-notifications"
     ],
-    "owner": "abhisheksurya"
+    "owner": "abhisheksurya",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/621c85de-aeb0-47d0-80a4-3ba8511d3140"
+    }
   }
 }
