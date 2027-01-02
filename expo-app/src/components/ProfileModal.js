@@ -31,7 +31,6 @@ export default function ProfileModal({
   const [supEmail, setSupEmail] = useState(userEmail || "");
   const [supInput, setSupInput] = useState("");
   const [supMsgs, setSupMsgs] = useState([]);
-  const [supProvider, setSupProvider] = useState("AI Support");
   const [err, setErr] = useState("");
   const [okMsg, setOkMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -85,7 +84,6 @@ export default function ProfileModal({
         setErr(data?.error || "Could not reach AI Support.");
         return;
       }
-      if (data.provider) setSupProvider(data.provider);
       setSupMsgs((prev) => [
         ...prev,
         { role: "assistant", content: data.reply || "How else can I assist you?" },
@@ -97,12 +95,20 @@ export default function ProfileModal({
     }
   };
 
+  const isSupport = mode === "support";
+  const SUP_PROBLEMS = [
+    "OTP verification code not received",
+    "Forgot or reset my password",
+    "Tasks or data not syncing",
+    "Reminder alerts not working",
+  ];
+
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.veil}>
-        <View style={styles.sheet}>
+    <Modal visible={visible} animationType="slide" transparent={!isSupport} onRequestClose={onClose}>
+      <View style={isSupport ? { flex: 1, backgroundColor: COLORS.bg } : styles.veil}>
+        <View style={isSupport ? { flex: 1, backgroundColor: COLORS.bg, padding: 16, paddingTop: 28 } : styles.sheet}>
+          {!isSupport ? (
           <ScrollView showsVerticalScrollIndicator={false}>
-            {mode === "profile" ? (
               <>
                 <MonogramAvatar name={name || userName} big />
                 <Text style={styles.label}>YOUR NAME</Text>
@@ -178,90 +184,94 @@ export default function ProfileModal({
                   </TouchableOpacity>
                 </View>
               </>
-            ) : (
-              <>
-                <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                  <View>
-                    <Text style={styles.title}>Customer Support</Text>
-                    <Text style={styles.mute}>{supProvider}</Text>
-                  </View>
-                  <TouchableOpacity
-                    style={[styles.pill, { marginTop: 0, paddingHorizontal: 14, paddingVertical: 6 }]}
-                    onPress={() => {
-                      setErr("");
-                      setOkMsg("");
-                      setMode("profile");
-                    }}
-                  >
-                    <Text style={styles.pillText}>‹ BACK</Text>
-                  </TouchableOpacity>
+              </>
+          </ScrollView>
+          ) : (
+            <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: COLORS.line }}>
+                <TouchableOpacity
+                  style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 1, borderColor: COLORS.lineBright, backgroundColor: COLORS.card2, alignItems: "center", justifyContent: "center" }}
+                  onPress={() => {
+                    setErr("");
+                    setOkMsg("");
+                    setMode("profile");
+                  }}
+                >
+                  <Text style={{ color: COLORS.goldLight, fontSize: 22, lineHeight: 24, marginTop: -2 }}>‹</Text>
+                </TouchableOpacity>
+                <View style={{ flex: 1 }}>
+                  <Text style={{ fontSize: 9.5, letterSpacing: 2.2, color: COLORS.goldLight, fontWeight: "600" }}>AURELIA SUPPORT</Text>
+                  <Text style={[styles.title, { fontSize: 20 }]}>Customer Support</Text>
                 </View>
+              </View>
 
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginVertical: 8 }}>
-                  {["OTP not received", "Dark/Light mode", "Download Android App"].map((q) => (
-                    <TouchableOpacity
-                      key={q}
-                      style={{ borderWidth: 1, borderColor: COLORS.line, backgroundColor: COLORS.card2, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6 }}
-                      onPress={() => handleSupportChat(q)}
-                    >
-                      <Text style={{ color: COLORS.ivory, fontSize: 12 }}>{q}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </View>
-
-                <ScrollView style={{ maxHeight: 250, minHeight: 130, marginVertical: 8 }}>
-                  {!supMsgs.length ? (
-                    <View style={{ alignSelf: "flex-start", backgroundColor: COLORS.card2, borderWidth: 1, borderColor: COLORS.line, borderRadius: 12, padding: 12 }}>
-                      <Text style={{ color: COLORS.ivory, fontSize: 13.5, lineHeight: 20 }}>
+              <ScrollView
+                style={{ flex: 1, marginVertical: 8 }}
+                contentContainerStyle={!supMsgs.length ? { flexGrow: 1, justifyContent: "center", alignItems: "center", paddingVertical: 16 } : { gap: 8, paddingVertical: 8 }}
+              >
+                {!supMsgs.length ? (
+                  <View style={{ width: "100%", alignItems: "center", gap: 16 }}>
+                    <View style={{ alignSelf: "center", backgroundColor: COLORS.card2, borderWidth: 1, borderColor: COLORS.line, borderRadius: 12, padding: 13, maxWidth: "90%" }}>
+                      <Text style={{ color: COLORS.ivory, fontSize: 13.5, lineHeight: 20, textAlign: "center" }}>
                         Welcome{userName ? `, ${userName}` : ""} to Aurelia Customer Support! How can I help you today?
                       </Text>
                     </View>
-                  ) : (
-                    supMsgs.map((m, i) => (
-                      <View
-                        key={i}
-                        style={{
-                          alignSelf: m.role === "user" ? "flex-end" : "flex-start",
-                          backgroundColor: m.role === "user" ? COLORS.gold : COLORS.card2,
-                          borderWidth: m.role === "user" ? 0 : 1,
-                          borderColor: COLORS.line,
-                          borderRadius: 12,
-                          padding: 11,
-                          marginBottom: 8,
-                          maxWidth: "88%",
-                        }}
-                      >
-                        <Text style={{ color: m.role === "user" ? COLORS.darkText : COLORS.ivory, fontSize: 13.5, lineHeight: 19 }}>
-                          {m.content}
-                        </Text>
-                      </View>
-                    ))
-                  )}
-                </ScrollView>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 }}>
+                      {SUP_PROBLEMS.map((q) => (
+                        <TouchableOpacity
+                          key={q}
+                          style={{ borderWidth: 1, borderColor: COLORS.line, backgroundColor: COLORS.card2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}
+                          onPress={() => handleSupportChat(q)}
+                        >
+                          <Text style={{ color: COLORS.ivory, fontSize: 12 }}>{q}</Text>
+                        </TouchableOpacity>
+                      ))}
+                    </View>
+                  </View>
+                ) : (
+                  supMsgs.map((m, i) => (
+                    <View
+                      key={i}
+                      style={{
+                        alignSelf: m.role === "user" ? "flex-end" : "flex-start",
+                        backgroundColor: m.role === "user" ? COLORS.gold : COLORS.card2,
+                        borderWidth: m.role === "user" ? 0 : 1,
+                        borderColor: COLORS.line,
+                        borderRadius: 12,
+                        padding: 11,
+                        maxWidth: "88%",
+                      }}
+                    >
+                      <Text style={{ color: m.role === "user" ? COLORS.darkText : COLORS.ivory, fontSize: 13.5, lineHeight: 19 }}>
+                        {m.content}
+                      </Text>
+                    </View>
+                  ))
+                )}
+              </ScrollView>
 
-                {err ? <Text style={styles.err}>{err}</Text> : null}
-                <View style={{ flexDirection: "row", gap: 8, alignItems: "center", marginTop: 4 }}>
-                  <TextInput
-                    style={[styles.input, { flex: 1, marginTop: 0 }]}
-                    value={supInput}
-                    onChangeText={setSupInput}
-                    maxLength={1000}
-                    placeholder="Ask Customer Support AI..."
-                    placeholderTextColor={COLORS.mute}
-                    editable={!busy}
-                    onSubmitEditing={() => handleSupportChat()}
-                  />
-                  <TouchableOpacity
-                    style={[styles.cta, { marginTop: 0, paddingHorizontal: 16, paddingVertical: 12 }, busy && { opacity: 0.6 }]}
-                    disabled={busy}
-                    onPress={() => handleSupportChat()}
-                  >
-                    <Text style={styles.ctaText}>{busy ? "..." : "SEND"}</Text>
-                  </TouchableOpacity>
-                </View>
-              </>
-            )}
-          </ScrollView>
+              {err ? <Text style={styles.err}>{err}</Text> : null}
+              <View style={{ flexDirection: "row", gap: 8, alignItems: "center", marginTop: 4 }}>
+                <TextInput
+                  style={[styles.input, { flex: 1, marginTop: 0 }]}
+                  value={supInput}
+                  onChangeText={setSupInput}
+                  maxLength={1000}
+                  placeholder="Describe your issue or ask a question..."
+                  placeholderTextColor={COLORS.mute}
+                  editable={!busy}
+                  onSubmitEditing={() => handleSupportChat()}
+                />
+                <TouchableOpacity
+                  style={[styles.cta, { marginTop: 0, paddingHorizontal: 16, paddingVertical: 12 }, busy && { opacity: 0.6 }]}
+                  disabled={busy}
+                  onPress={() => handleSupportChat()}
+                >
+                  <Text style={styles.ctaText}>{busy ? "..." : "SEND"}</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
         </View>
       </View>
     </Modal>
