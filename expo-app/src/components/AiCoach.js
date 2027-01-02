@@ -21,7 +21,7 @@ import { CATS, LAST, mark, uid } from "../aureliaLogic";
 import { SERIF, useTheme } from "../theme";
 
 const QUICK_PROMPTS = [
-  "Add daily yoga at 7 AM",
+  "Add daily study at 7 AM",
   "Mark my first task done",
   "Tell me something interesting",
 ];
@@ -252,32 +252,28 @@ export default function AiCoach({ S, todayStr, updateS }) {
                   <Text style={styles.title} numberOfLines={1}>AI Coach</Text>
                 </View>
               </View>
-              <View style={styles.badge}>
-                <Text style={styles.badgeTxt}>{provider}</Text>
-              </View>
             </View>
-
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 38, flexGrow: 0 }}>
-              <View style={styles.chips}>
-                {QUICK_PROMPTS.map((q) => (
-                  <TouchableOpacity key={q} style={styles.chip} onPress={() => send(q)}>
-                    <Text style={styles.chipTxt}>{q}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </ScrollView>
 
             <ScrollView
               ref={scrollRef}
               style={styles.msgs}
-              contentContainerStyle={{ gap: 10, paddingVertical: 8 }}
+              contentContainerStyle={!messages.length ? styles.emptyContainer : { gap: 10, paddingVertical: 8 }}
               onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
             >
               {!messages.length ? (
-                <View style={[styles.msg, styles.botMsg]}>
-                  <Text style={styles.botTxt}>
-                    Welcome{S.name ? `, ${S.name}` : ""}! How can I help you today?
-                  </Text>
+                <View style={styles.emptyWrap}>
+                  <View style={[styles.msg, styles.botMsg, { alignSelf: "center" }]}>
+                    <Text style={[styles.botTxt, { textAlign: "center" }]}>
+                      Welcome{S.name ? `, ${S.name}` : ""}! How can I help you today?
+                    </Text>
+                  </View>
+                  <View style={styles.centerChips}>
+                    {QUICK_PROMPTS.map((q) => (
+                      <TouchableOpacity key={q} style={styles.chip} onPress={() => send(q)}>
+                        <Text style={styles.chipTxt}>{q}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
                 </View>
               ) : (
                 messages.map((m, idx) => (
@@ -453,6 +449,23 @@ const createStyles = (COLORS) =>
     },
     chips: {
       flexDirection: "row",
+      gap: 8,
+    },
+    emptyContainer: {
+      flexGrow: 1,
+      justifyContent: "center",
+      alignItems: "center",
+      paddingVertical: 16,
+    },
+    emptyWrap: {
+      width: "100%",
+      alignItems: "center",
+      gap: 16,
+    },
+    centerChips: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "center",
       gap: 8,
     },
     chip: {

@@ -705,9 +705,8 @@ function applyAiActions(actions){
 function aiCoachSheet(){
   const msgsHtml=aiHistory.length
     ?aiHistory.map(m=>`<div class="ai-msg ${m.role==='user'?'user':'bot'}">${esc(m.content)}${m.logs&&m.logs.length?`<div class="ai-acts-log">${m.logs.map(l=>`<span class="ai-act-pill">${esc(l)}</span>`).join('')}</div>`:''}</div>`).join('')
-    :`<div class="ai-msg bot">Welcome${S.name?', '+esc(S.name):''}! How can I help you today?</div>`;
-  openSheet(`<div class="ai-full-inner"><div class="ai-head"><div class="ai-title-row"><button class="arrow" type="button" id="ai-x" aria-label="Back" title="Back" style="width:36px;height:36px;font-size:20px">‹</button><span class="ai-bot-avatar">${AI_SVG}</span><div><div class="eyebrow">Aurelia</div><h2 style="margin:0;font-size:22px">AI Coach</h2></div></div><span class="ai-badge">${esc(aiProvider)}</span></div>
-  <div class="chips" style="margin-top:4px">${['Add daily yoga at 7 AM','Mark my first task done','Tell me something interesting'].map(q=>`<button type="button" class="ai-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+    :`<div class="ai-empty-center"><div class="ai-msg bot" style="align-self:center;text-align:center">Welcome${S.name?', '+esc(S.name):''}! How can I help you today?</div><div class="chips" style="justify-content:center">${['Add daily study at 7 AM','Mark my first task done','Tell me something interesting'].map(q=>`<button type="button" class="ai-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
+  openSheet(`<div class="ai-full-inner"><div class="ai-head"><div class="ai-title-row"><button class="arrow" type="button" id="ai-x" aria-label="Back" title="Back" style="width:36px;height:36px;font-size:20px">‹</button><span class="ai-bot-avatar">${AI_SVG}</span><div><div class="eyebrow">Aurelia</div><h2 style="margin:0;font-size:22px">AI Coach</h2></div></div></div>
   <div class="ai-msgs" id="ai-msgs">${msgsHtml}</div>
   <div class="err" id="ai-err" role="alert"></div>
   <form class="ai-form" id="ai-form"><input type="text" id="ai-in" maxlength="1000" placeholder="Ask anything or assign a task..." autocomplete="off" ${aiBusy?'disabled':''}><button type="submit" ${aiBusy?'disabled':''}>${aiBusy?'...':'Send'}</button></form></div>`,true);
