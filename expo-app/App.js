@@ -14,6 +14,7 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Pedometer } from "expo-sensors";
+import * as Updates from "expo-updates";
 import { StatusBar } from "expo-status-bar";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import {
@@ -557,6 +558,14 @@ export default function App() {
         if (val === "bright" || val === "dark") setMode(val);
       })
       .catch(() => {});
+    if (!__DEV__ && Updates.isEnabled) {
+      Updates.checkForUpdateAsync()
+        .then((res) => (res.isAvailable ? Updates.fetchUpdateAsync() : null))
+        .then((fetched) => {
+          if (fetched && fetched.isNew) return Updates.reloadAsync();
+        })
+        .catch(() => {});
+    }
   }, []);
 
   const toggleTheme = useCallback(() => {
