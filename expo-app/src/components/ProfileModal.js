@@ -184,7 +184,6 @@ export default function ProfileModal({
                   </TouchableOpacity>
                 </View>
               </>
-              </>
           </ScrollView>
           ) : (
             <View style={{ flex: 1 }}>
