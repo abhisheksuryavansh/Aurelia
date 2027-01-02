@@ -1,4 +1,4 @@
-const SESSION='aurelia2027.session', USER='aurelia2027.u.', FIRST='2027-01-01', LAST='2027-12-31', APK_URL='https://expo.dev/artifacts/eas/9Jb6TnLa9_VN8M_tSRhwpyNzNVjVy_VEEUzWZ0NxuQQ.apk';
+const SESSION='aurelia2027.session', USER='aurelia2027.u.', FIRST='2027-01-01', LAST='2027-12-31', APK_URL='https://expo.dev/artifacts/eas/vnB07UAPF0IbDMyi4beNvtcBvqvv-W6Phdkq7nozuvA.apk';
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const CATS=['Wellness','Movement','Mind','Beauty','Career','Wealth','Home'];
