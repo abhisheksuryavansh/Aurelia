@@ -237,6 +237,7 @@ function render(){
   document.body.classList.toggle('in-app',!out);
   if($('#side-panel'))$('#side-panel').hidden=out;
   if($('#side-dock'))$('#side-dock').hidden=out;
+  if($('#ai-fab'))$('#ai-fab').hidden=out;
   if(out)return gate();
   $('#view').innerHTML={today:todayView,journal:journalView,timer:timerView,year:yearView,insights:insightsView}[tab]();
   if(tab==='timer')bindTimer();
@@ -669,5 +670,90 @@ async function initialize(){
   }
   checkReminders();
 }
+const aiHistory=[];let aiProvider='Gemini',aiBusy=false;
+const AI_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>';
+function findTaskMatch(a){
+  if(a.id){const byId=S.tasks.find(t=>t.id===a.id);if(byId)return byId}
+  const q=(a.name||'').trim().toLowerCase();
+  if(!q)return null;
+  return S.tasks.find(t=>t.name.toLowerCase()===q)||S.tasks.find(t=>t.name.toLowerCase().includes(q))||S.tasks.find(t=>q.includes(t.name.toLowerCase()))||null;
+}
+function applyAiActions(actions){
+  const logs=[];
+  if(!Array.isArray(actions)||!actions.length)return logs;
+  const td=today();let changed=false;
+  for(const a of actions){
+    if(a.type==='create_task'&&a.name){
+      const start=a.start&&a.start>=td&&a.start<=LAST?a.start:td;
+      const end=a.end&&a.end>=start&&a.end<=LAST?a.end:LAST;
+      const t={id:uid(),name:a.name.slice(0,80),cat:CATS.includes(a.cat)?a.cat:'Wellness',start,end,repeat:['once','daily','days'].includes(a.repeat)?a.repeat:'daily',days:Array.isArray(a.days)?a.days:[],time:isTime(a.time)?a.time:'',part:a.part==='Night'?'Night':'Day'};
+      S.tasks.push(t);changed=true;logs.push(`✓ Saved: ${t.name}`);
+    }else if(a.type==='delete_task'){
+      const t=findTaskMatch(a);
+      if(t){S.tasks=S.tasks.filter(x=>x!==t);Object.values(S.marks).forEach(m=>delete m[t.id]);changed=true;logs.push(`🗑 Deleted: ${t.name}`)}
+    }else if(a.type==='complete_task'||a.type==='miss_task'){
+      const t=findTaskMatch(a);
+      if(t){setMark(td,t.id,a.type==='complete_task'?1:-1);logs.push(`${a.type==='complete_task'?'✓ Completed':'✕ Missed'}: ${t.name}`)}
+    }
+  }
+  if(changed){save();render()}
+  return logs;
+}
+function aiCoachSheet(){
+  const msgsHtml=aiHistory.length
+    ?aiHistory.map(m=>`<div class="ai-msg ${m.role==='user'?'user':'bot'}">${esc(m.content)}${m.logs&&m.logs.length?`<div class="ai-acts-log">${m.logs.map(l=>`<span class="ai-act-pill">${esc(l)}</span>`).join('')}</div>`:''}</div>`).join('')
+    :`<div class="ai-msg bot">Hi${S.name?' '+esc(S.name):''}! Main aapka <b>AI Coach</b> hoon. Mujhse koi bhi task assign karne, complete karne, ya delete karne ko bolo — main direct save kar dunga!</div>`;
+  openSheet(`<div class="ai-head"><div><div class="eyebrow">Aurelia Assistant</div><h2 style="margin:0">AI Coach</h2></div><span class="ai-badge">${esc(aiProvider)}</span></div>
+  <div class="chips" style="margin-top:4px">${['Add daily yoga at 7 AM','Mark my first task done','Give me today motivation'].map(q=>`<button type="button" class="ai-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+  <div class="ai-msgs" id="ai-msgs">${msgsHtml}</div>
+  <div class="err" id="ai-err" role="alert"></div>
+  <form class="ai-form" id="ai-form"><input type="text" id="ai-in" maxlength="1000" placeholder="Ask AI Coach or assign a task..." autocomplete="off" ${aiBusy?'disabled':''}><button type="submit" ${aiBusy?'disabled':''}>${aiBusy?'...':'Send'}</button></form>
+  <div class="acts"><button class="pill" type="button" id="ai-x">Close</button></div>`);
+  const box=$('#ai-msgs');if(box)box.scrollTop=box.scrollHeight;
+  $('#ai-x').onclick=close;
+  const sendMsg=async text=>{
+    const msg=text.trim();if(!msg||aiBusy)return;
+    aiHistory.push({role:'user',content:msg});aiBusy=true;aiCoachSheet();
+    try{
+      const td=today();
+      const tasksPayload=S.tasks.map(t=>({id:t.id,name:t.name,cat:t.cat,repeat:t.repeat,time:t.time,part:t.part,doneToday:mark(td,t)}));
+      const res=await fetch('/api/ai/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,today:td,userName:S.name,tasks:tasksPayload,history:aiHistory.slice(-8).map(m=>({role:m.role,content:m.content}))})});
+      const data=await res.json();
+      if(!res.ok)throw new Error(data.error||'AI Coach could not respond.');
+      aiProvider=data.provider||aiProvider;
+      const logs=applyAiActions(data.actions);
+      aiHistory.push({role:'assistant',content:data.reply||'Done!',logs});
+    }catch(err){
+      aiHistory.push({role:'assistant',content:err.message||'Could not reach AI Coach.'});
+    }finally{aiBusy=false;aiCoachSheet()}
+  };
+  $('#ai-form').onsubmit=e=>{e.preventDefault();sendMsg($('#ai-in').value)};
+  $('#sheet').querySelectorAll('.ai-quick').forEach(b=>b.onclick=()=>sendMsg(b.dataset.q));
+}
+(function initAiFab(){
+  const fab=$('#ai-fab');if(!fab)return;
+  fab.innerHTML=`${AI_SVG}<span>AI Coach</span>`;
+  try{const p=JSON.parse(get('aurelia.ai.pos')||'null');if(p&&typeof p.left==='number'&&typeof p.top==='number'){fab.style.left=Math.max(8,Math.min(window.innerWidth-130,p.left))+'px';fab.style.top=Math.max(8,Math.min(window.innerHeight-54,p.top))+'px';fab.style.right='auto';fab.style.bottom='auto'}}catch(e){}
+  let sx=0,sy=0,sl=0,st=0,moved=false,down=false;
+  fab.addEventListener('pointerdown',e=>{
+    down=true;moved=false;sx=e.clientX;sy=e.clientY;
+    const r=fab.getBoundingClientRect();sl=r.left;st=r.top;
+    fab.setPointerCapture(e.pointerId);
+  });
+  fab.addEventListener('pointermove',e=>{
+    if(!down)return;
+    const dx=e.clientX-sx,dy=e.clientY-sy;
+    if(Math.abs(dx)>5||Math.abs(dy)>5)moved=true;
+    if(!moved)return;
+    const nl=Math.max(8,Math.min(window.innerWidth-fab.offsetWidth-8,sl+dx));
+    const nt=Math.max(8,Math.min(window.innerHeight-fab.offsetHeight-8,st+dy));
+    fab.style.left=nl+'px';fab.style.top=nt+'px';fab.style.right='auto';fab.style.bottom='auto';
+  });
+  fab.addEventListener('pointerup',()=>{
+    if(!down)return;down=false;
+    if(moved){const r=fab.getBoundingClientRect();put('aurelia.ai.pos',JSON.stringify({left:r.left,top:r.top}))}
+    else aiCoachSheet();
+  });
+})();
 render();initialize();
 if(/^https?:$/.test(location.protocol)&&!window.claude&&'serviceWorker'in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});

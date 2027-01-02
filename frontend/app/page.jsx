@@ -19,6 +19,13 @@ export default function Home() {
         <main id="view" />
       </div>
       <nav id="nav" aria-label="Main navigation" />
+      <button
+        className="ai-fab"
+        id="ai-fab"
+        type="button"
+        hidden
+        aria-label="Open AI Coach"
+      />
       <div className="veil" id="veil">
         <div
           className="sheet"

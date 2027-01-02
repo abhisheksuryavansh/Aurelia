@@ -1,0 +1,495 @@
+import React, { useMemo, useRef, useState } from "react";
+import {
+  ActivityIndicator,
+  Animated,
+  Dimensions,
+  KeyboardAvoidingView,
+  Modal,
+  PanResponder,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { apiFetch } from "../api";
+import { CATS, LAST, mark, uid } from "../aureliaLogic";
+import { SERIF, useTheme } from "../theme";
+
+const QUICK_PROMPTS = [
+  "Add daily yoga at 7 AM",
+  "Mark my first task done",
+  "Give me today motivation",
+];
+
+export default function AiCoach({ S, todayStr, updateS }) {
+  const { colors: COLORS } = useTheme();
+  const styles = useMemo(() => createStyles(COLORS), [COLORS]);
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [provider, setProvider] = useState("Gemini");
+  const [messages, setMessages] = useState([]);
+  const scrollRef = useRef(null);
+
+  const win = Dimensions.get("window");
+  const pan = useRef(
+    new Animated.ValueXY({
+      x: Math.max(12, win.width - 148),
+      y: Math.max(80, win.height - 155),
+    }),
+  ).current;
+  const posRef = useRef({
+    x: Math.max(12, win.width - 148),
+    y: Math.max(80, win.height - 155),
+  });
+  const movedRef = useRef(false);
+
+  const panResponder = useRef(
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 4 || Math.abs(g.dy) > 4,
+      onPanResponderGrant: () => {
+        movedRef.current = false;
+        pan.setOffset({ x: posRef.current.x, y: posRef.current.y });
+        pan.setValue({ x: 0, y: 0 });
+      },
+      onPanResponderMove: (_, g) => {
+        if (Math.abs(g.dx) > 5 || Math.abs(g.dy) > 5) movedRef.current = true;
+        pan.setValue({ x: g.dx, y: g.dy });
+      },
+      onPanResponderRelease: (_, g) => {
+        pan.flattenOffset();
+        const w = Dimensions.get("window");
+        const nx = Math.max(8, Math.min(w.width - 138, posRef.current.x + g.dx));
+        const ny = Math.max(48, Math.min(w.height - 96, posRef.current.y + g.dy));
+        posRef.current = { x: nx, y: ny };
+        pan.setValue({ x: nx, y: ny });
+        if (!movedRef.current) setOpen(true);
+      },
+    }),
+  ).current;
+
+  const findTask = (tasks, a) => {
+    if (a.id) {
+      const byId = tasks.find((t) => t.id === a.id);
+      if (byId) return byId;
+    }
+    const q = String(a.name || "").trim().toLowerCase();
+    if (!q) return null;
+    return (
+      tasks.find((t) => t.name.toLowerCase() === q) ||
+      tasks.find((t) => t.name.toLowerCase().includes(q)) ||
+      tasks.find((t) => q.includes(t.name.toLowerCase())) ||
+      null
+    );
+  };
+
+  const applyActions = (actions) => {
+    const logs = [];
+    if (!Array.isArray(actions) || !actions.length) return logs;
+
+    updateS((prev) => {
+      let nextTasks = [...prev.tasks];
+      let nextMarks = { ...prev.marks };
+
+      for (const a of actions) {
+        if (a.type === "create_task" && a.name) {
+          const start =
+            a.start && a.start >= todayStr && a.start <= LAST ? a.start : todayStr;
+          const end =
+            a.end && a.end >= start && a.end <= LAST ? a.end : LAST;
+          const t = {
+            id: uid(),
+            name: String(a.name).slice(0, 80),
+            cat: CATS.includes(a.cat) ? a.cat : "Wellness",
+            start,
+            end,
+            repeat: ["once", "daily", "days"].includes(a.repeat) ? a.repeat : "daily",
+            days: Array.isArray(a.days) ? a.days : [],
+            time: /^([01]\d|2[0-3]):[0-5]\d$/.test(a.time || "") ? a.time : "",
+            part: a.part === "Night" ? "Night" : "Day",
+          };
+          nextTasks.push(t);
+          logs.push(`✓ Saved: ${t.name}`);
+        } else if (a.type === "delete_task") {
+          const t = findTask(nextTasks, a);
+          if (t) {
+            nextTasks = nextTasks.filter((x) => x.id !== t.id);
+            const cleaned = {};
+            for (const [d, dayMap] of Object.entries(nextMarks)) {
+              const copy = { ...dayMap };
+              delete copy[t.id];
+              cleaned[d] = copy;
+            }
+            nextMarks = cleaned;
+            logs.push(`🗑 Deleted: ${t.name}`);
+          }
+        } else if (a.type === "complete_task" || a.type === "miss_task") {
+          const t = findTask(nextTasks, a);
+          if (t) {
+            const val = a.type === "complete_task" ? 1 : -1;
+            const dayMap = { ...(nextMarks[todayStr] || {}), [t.id]: val };
+            nextMarks = { ...nextMarks, [todayStr]: dayMap };
+            logs.push(
+              `${val === 1 ? "✓ Completed" : "✕ Missed"}: ${t.name}`,
+            );
+          }
+        }
+      }
+
+      return { ...prev, tasks: nextTasks, marks: nextMarks };
+    });
+
+    return logs;
+  };
+
+  const send = async (rawText) => {
+    const text = (rawText !== undefined ? rawText : input).trim();
+    if (!text || busy) return;
+    if (rawText === undefined) setInput("");
+
+    const nextHist = [...messages, { role: "user", content: text }];
+    setMessages(nextHist);
+    setBusy(true);
+
+    try {
+      const tasksPayload = S.tasks.map((t) => ({
+        id: t.id,
+        name: t.name,
+        cat: t.cat,
+        repeat: t.repeat,
+        time: t.time,
+        part: t.part,
+        doneToday: mark(S, todayStr, t),
+      }));
+
+      const { ok, data } = await apiFetch("/api/ai/chat", {
+        method: "POST",
+        body: JSON.stringify({
+          message: text,
+          today: todayStr,
+          userName: S.name || "",
+          tasks: tasksPayload,
+          history: nextHist.slice(-8).map((m) => ({ role: m.role, content: m.content })),
+        }),
+      });
+
+      if (!ok) {
+        throw new Error(data?.error || "AI Coach could not respond.");
+      }
+
+      if (data.provider) setProvider(data.provider);
+      const logs = applyActions(data.actions);
+      setMessages((prev) => [
+        ...prev,
+        { role: "assistant", content: data.reply || "Done!", logs },
+      ]);
+    } catch (err) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: err?.message || "Could not reach AI Coach.",
+          logs: [],
+        },
+      ]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <Animated.View
+        style={[styles.fab, { transform: [{ translateX: pan.x }, { translateY: pan.y }] }]}
+        {...panResponder.panHandlers}
+      >
+        <Text style={styles.fabTxt}>✦  AI COACH</Text>
+      </Animated.View>
+
+      <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
+        <KeyboardAvoidingView
+          style={styles.veil}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
+          <View style={styles.sheet}>
+            <View style={styles.head}>
+              <View>
+                <Text style={styles.eyebrow}>AURELIA ASSISTANT</Text>
+                <Text style={styles.title}>AI Coach</Text>
+              </View>
+              <View style={styles.headRight}>
+                <View style={styles.badge}>
+                  <Text style={styles.badgeTxt}>{provider}</Text>
+                </View>
+                <TouchableOpacity onPress={() => setOpen(false)} style={styles.closeBtn}>
+                  <Text style={styles.closeTxt}>×</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 38 }}>
+              <View style={styles.chips}>
+                {QUICK_PROMPTS.map((q) => (
+                  <TouchableOpacity key={q} style={styles.chip} onPress={() => send(q)}>
+                    <Text style={styles.chipTxt}>{q}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
+
+            <ScrollView
+              ref={scrollRef}
+              style={styles.msgs}
+              contentContainerStyle={{ gap: 10, paddingVertical: 8 }}
+              onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
+            >
+              {!messages.length ? (
+                <View style={[styles.msg, styles.botMsg]}>
+                  <Text style={styles.botTxt}>
+                    Hi{S.name ? ` ${S.name}` : ""}! Main aapka AI Coach hoon. Mujhse koi bhi task assign karne, complete karne, ya delete karne ko bolo — main direct save kar dunga!
+                  </Text>
+                </View>
+              ) : (
+                messages.map((m, idx) => (
+                  <View
+                    key={idx}
+                    style={[styles.msg, m.role === "user" ? styles.userMsg : styles.botMsg]}
+                  >
+                    <Text style={m.role === "user" ? styles.userTxt : styles.botTxt}>
+                      {m.content}
+                    </Text>
+                    {m.logs && m.logs.length ? (
+                      <View style={styles.logs}>
+                        {m.logs.map((l, i) => (
+                          <View key={i} style={styles.logPill}>
+                            <Text style={styles.logTxt}>{l}</Text>
+                          </View>
+                        ))}
+                      </View>
+                    ) : null}
+                  </View>
+                ))
+              )}
+              {busy ? (
+                <View style={[styles.msg, styles.botMsg, { flexDirection: "row", gap: 8, alignItems: "center" }]}>
+                  <ActivityIndicator size="small" color={COLORS.gold} />
+                  <Text style={styles.botTxt}>Thinking...</Text>
+                </View>
+              ) : null}
+            </ScrollView>
+
+            <View style={styles.inputRow}>
+              <TextInput
+                style={styles.input}
+                value={input}
+                onChangeText={setInput}
+                placeholder="Ask AI Coach or assign a task..."
+                placeholderTextColor={COLORS.mute}
+                maxLength={1000}
+                editable={!busy}
+                onSubmitEditing={() => send()}
+              />
+              <TouchableOpacity
+                style={[styles.sendBtn, busy && { opacity: 0.5 }]}
+                disabled={busy}
+                onPress={() => send()}
+              >
+                <Text style={styles.sendTxt}>SEND</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
+    </>
+  );
+}
+
+const createStyles = (COLORS) =>
+  StyleSheet.create({
+    fab: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      zIndex: 50,
+      backgroundColor: COLORS.gold,
+      paddingHorizontal: 15,
+      paddingVertical: 11,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: COLORS.lineBright,
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.35,
+      shadowRadius: 10,
+      elevation: 10,
+    },
+    fabTxt: {
+      color: COLORS.darkText,
+      fontSize: 11.5,
+      fontWeight: "700",
+      letterSpacing: 1.5,
+    },
+    veil: {
+      flex: 1,
+      backgroundColor: "rgba(0,0,0,0.68)",
+      justifyContent: "flex-end",
+    },
+    sheet: {
+      backgroundColor: COLORS.card,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      borderWidth: 1,
+      borderColor: COLORS.lineBright,
+      padding: 18,
+      maxHeight: "86%",
+    },
+    head: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 10,
+    },
+    headRight: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+    },
+    eyebrow: {
+      fontSize: 10,
+      letterSpacing: 2.5,
+      color: COLORS.goldLight,
+      fontWeight: "600",
+    },
+    title: {
+      fontFamily: SERIF,
+      fontSize: 26,
+      color: COLORS.ivory,
+    },
+    badge: {
+      borderWidth: 1,
+      borderColor: COLORS.lineBright,
+      borderRadius: 999,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      backgroundColor: COLORS.bg,
+    },
+    badgeTxt: {
+      color: COLORS.goldLight,
+      fontSize: 10,
+      letterSpacing: 1.4,
+      textTransform: "uppercase",
+    },
+    closeBtn: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: COLORS.card2,
+    },
+    closeTxt: {
+      color: COLORS.ivory,
+      fontSize: 20,
+      lineHeight: 22,
+    },
+    chips: {
+      flexDirection: "row",
+      gap: 8,
+    },
+    chip: {
+      borderWidth: 1,
+      borderColor: COLORS.line,
+      backgroundColor: COLORS.card2,
+      borderRadius: 999,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+    },
+    chipTxt: {
+      color: COLORS.ivory,
+      fontSize: 12,
+    },
+    msgs: {
+      maxHeight: 320,
+      minHeight: 160,
+      marginVertical: 8,
+    },
+    msg: {
+      maxWidth: "88%",
+      paddingHorizontal: 13,
+      paddingVertical: 10,
+      borderRadius: 12,
+    },
+    userMsg: {
+      alignSelf: "flex-end",
+      backgroundColor: COLORS.gold,
+      borderBottomRightRadius: 4,
+    },
+    botMsg: {
+      alignSelf: "flex-start",
+      backgroundColor: COLORS.card2,
+      borderWidth: 1,
+      borderColor: COLORS.line,
+      borderBottomLeftRadius: 4,
+    },
+    userTxt: {
+      color: COLORS.darkText,
+      fontSize: 13.5,
+      fontWeight: "500",
+    },
+    botTxt: {
+      color: COLORS.ivory,
+      fontSize: 13.5,
+      lineHeight: 19,
+    },
+    logs: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 6,
+      marginTop: 6,
+    },
+    logPill: {
+      backgroundColor: COLORS.cardHighlight,
+      borderWidth: 1,
+      borderColor: COLORS.lineBright,
+      borderRadius: 999,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+    },
+    logTxt: {
+      color: COLORS.goldLight,
+      fontSize: 11,
+    },
+    inputRow: {
+      flexDirection: "row",
+      gap: 8,
+      alignItems: "center",
+      marginTop: 6,
+    },
+    input: {
+      flex: 1,
+      borderWidth: 1,
+      borderColor: COLORS.lineBright,
+      backgroundColor: COLORS.bg,
+      color: COLORS.ivory,
+      borderRadius: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      fontSize: 14,
+    },
+    sendBtn: {
+      backgroundColor: COLORS.gold,
+      borderRadius: 8,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
+    },
+    sendTxt: {
+      color: COLORS.darkText,
+      fontSize: 12,
+      fontWeight: "700",
+      letterSpacing: 1.4,
+    },
+  });

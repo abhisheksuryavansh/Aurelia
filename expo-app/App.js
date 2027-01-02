@@ -39,6 +39,7 @@ import {
 import MonogramAvatar from "./src/components/MonogramAvatar";
 import ProfileModal from "./src/components/ProfileModal";
 import TaskModal from "./src/components/TaskModal";
+import AiCoach from "./src/components/AiCoach";
 import AuthScreen from "./src/screens/AuthScreen";
 import HomeScreen from "./src/screens/HomeScreen";
 import ReportScreen from "./src/screens/ReportScreen";
@@ -294,7 +295,8 @@ function AureliaMain() {
     return (
       <SafeAreaView style={styles.center}>
         <ActivityIndicator size="large" color={COLORS.gold} />
-      </SafeAreaView>
+        <AiCoach S={S} todayStr={todayStr} updateS={updateS} />
+    </SafeAreaView>
     );
   }
 
@@ -314,7 +316,8 @@ function AureliaMain() {
             enterApp(true);
           }}
         />
-      </SafeAreaView>
+        <AiCoach S={S} todayStr={todayStr} updateS={updateS} />
+    </SafeAreaView>
     );
   }
 
@@ -540,6 +543,7 @@ function AureliaMain() {
           </ImageBackground>
         </View>
       </Modal>
+      <AiCoach S={S} todayStr={todayStr} updateS={updateS} />
     </SafeAreaView>
   );
 }
