@@ -40,8 +40,8 @@ function RobotIcon({ color, size = 18 }) {
   );
 }
 
-export default function AiCoach({ S, todayStr, updateS }) {
-  const { colors: COLORS } = useTheme();
+export default function AiCoach({ S, todayStr, updateS, onControl }) {
+  const { colors: COLORS, setTheme } = useTheme();
   const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -153,11 +153,29 @@ export default function AiCoach({ S, todayStr, updateS }) {
               `${val === 1 ? "✓ Completed" : "✕ Missed"}: ${t.name}`,
             );
           }
+        } else if (a.type === "set_note" && typeof a.note === "string") {
+          const nextNotes = { ...(prev.notes || {}), [todayStr]: a.note.slice(0, 600) };
+          prev = { ...prev, notes: nextNotes };
+          logs.push("✓ Note updated");
         }
       }
 
       return { ...prev, tasks: nextTasks, marks: nextMarks };
     });
+
+    for (const a of actions) {
+      if (a.type === "set_theme") {
+        const th = a.theme === "dark" ? "dark" : "bright";
+        setTheme(th);
+        logs.push(`Theme: ${th === "dark" ? "Dark" : "Light"}`);
+      } else if (a.type === "start_timer" || a.type === "stop_timer" || a.type === "add_steps" || a.type === "navigate") {
+        if (onControl) onControl(a);
+        if (a.type === "start_timer") logs.push("⏱ Timer started");
+        else if (a.type === "stop_timer") logs.push("⏱ Timer paused");
+        else if (a.type === "add_steps") logs.push(`+${a.steps} steps`);
+        else if (a.type === "navigate") logs.push(`Opened ${a.tab}`);
+      }
+    }
 
     return logs;
   };

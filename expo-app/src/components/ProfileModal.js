@@ -97,10 +97,10 @@ export default function ProfileModal({
 
   const isSupport = mode === "support";
   const SUP_PROBLEMS = [
-    "OTP verification code not received",
-    "Forgot or reset my password",
     "Tasks or data not syncing",
     "Reminder alerts not working",
+    "App update or crash issue",
+    "How to edit or delete a habit",
   ];
 
   return (
@@ -200,7 +200,7 @@ export default function ProfileModal({
                 </TouchableOpacity>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontSize: 9.5, letterSpacing: 2.2, color: COLORS.goldLight, fontWeight: "600" }}>AURELIA SUPPORT</Text>
-                  <Text style={[styles.title, { fontSize: 20 }]}>Customer Support</Text>
+                  <Text style={[styles.title, { fontSize: 19 }]} numberOfLines={1}>Aurelia Customer Support</Text>
                 </View>
               </View>
 

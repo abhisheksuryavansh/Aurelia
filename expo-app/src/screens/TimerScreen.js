@@ -47,6 +47,7 @@ export default function TimerScreen({
   stepStatus = "Counting steps continuously today",
   onChangeGoal,
   onResetSteps,
+  aiTimerCmd = null,
 }) {
   const { colors: COLORS } = useTheme();
   const styles = useMemo(() => createStyles(COLORS), [COLORS]);
@@ -64,6 +65,39 @@ export default function TimerScreen({
   const [secIn, setSecIn] = useState("0");
   const [customGoal, setCustomGoal] = useState(String(stepGoal));
   const [, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!aiTimerCmd) return;
+    if (aiTimerCmd.type === "start_timer") {
+      if (aiTimerCmd.mode === "stopwatch") {
+        setMode("stopwatch");
+        setCdRun(false);
+        setSwStart(Date.now());
+        setSwRun(true);
+      } else {
+        const m = Math.max(0, Math.min(999, Number(aiTimerCmd.minutes) || 0));
+        const s = Math.max(0, Math.min(59, Number(aiTimerCmd.seconds) || 0));
+        const total = (m * 60 + s) * 1000 || 25 * 60000;
+        setMode("countdown");
+        setSwRun(false);
+        setMinIn(String(Math.floor(total / 60000)));
+        setSecIn(String(Math.floor((total % 60000) / 1000)));
+        setCdTotal(total);
+        setCdLeft(total);
+        setCdEnd(Date.now() + total);
+        setCdRun(true);
+      }
+    } else if (aiTimerCmd.type === "stop_timer") {
+      if (swRun) {
+        setSwBase((b) => b + (Date.now() - swStart));
+        setSwRun(false);
+      }
+      if (cdRun) {
+        setCdLeft(Math.max(0, cdEnd - Date.now()));
+        setCdRun(false);
+      }
+    }
+  }, [aiTimerCmd?.id]);
 
   useEffect(() => {
     if (!swRun && !cdRun) return;

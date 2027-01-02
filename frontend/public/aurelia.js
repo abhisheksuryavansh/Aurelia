@@ -389,9 +389,8 @@ function gate(){
   ${authMode==='register'&&hasLegacyData?`<label class="import-option"><input type="checkbox" id="import-local-data"> Import existing data from this browser (${legacyData.tasks.length} tasks)</label>`:''}
   <div class="err" id="le" role="alert"></div><button class="cta" type="submit">${authMode==='register'?'Create account':authMode==='reset'?'Reset password':'Sign in'}</button></form>
   <p class="mute" style="margin-top:14px">Your app data is saved to your Aurelia account. Passwords are never stored as plain text.</p></div>
-  <div class="acts" style="justify-content:center;margin-top:16px"><button class="pill" type="button" id="gate-demo">Preview Demo</button><button class="pill" type="button" id="gate-support">Customer Support</button></div>
+  <div class="acts" style="justify-content:center;margin-top:16px"><button class="pill" type="button" id="gate-support">Customer Support</button></div>
   <a class="cta" href="${APK_URL}" target="_blank" rel="noopener noreferrer" download="Aurelia-2027.apk" style="text-decoration:none;margin-top:14px">Download My App</a>`;
-  $('#gate-demo').onclick=toggleDemo;
   $('#gate-support').onclick=supportSheet;
   $('#gate').querySelectorAll('[data-auth-mode]').forEach(button=>button.onclick=()=>{authMode=button.dataset.authMode;gate()});
   const sendOtpBtn=$('#send-otp');
@@ -492,12 +491,12 @@ function profileSheet(){
   $('#x').onclick=close;
 }
 const supHistory=[];
-const SUP_PROBLEMS=['OTP verification code not received','Forgot or reset my password','Tasks or data not syncing','Reminder alerts not working'];
+const SUP_PROBLEMS=['Tasks or data not syncing','Reminder alerts not working','App update or crash issue','How to edit or delete a habit'];
 function supportSheet(){
   const msgsHtml=supHistory.length
     ?supHistory.map(m=>`<div class="ai-msg ${m.role==='user'?'user':'bot'}">${esc(m.content)}</div>`).join('')
     :`<div class="ai-empty-center"><div class="ai-msg bot" style="align-self:center;text-align:center">Welcome${S.name?', '+esc(S.name):''} to <b>Aurelia Customer Support</b>! How can I help you today?</div><div class="chips" style="justify-content:center">${SUP_PROBLEMS.map(q=>`<button type="button" class="sup-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
-  openSheet(`<div class="ai-full-inner"><div class="ai-head"><div class="ai-title-row"><button class="arrow" type="button" id="sx" aria-label="Back" title="Back" style="width:36px;height:36px;font-size:20px">‹</button><span class="ai-bot-avatar">${AI_SVG}</span><div><div class="eyebrow">Aurelia Support</div><h2 style="margin:0;font-size:22px">Customer Support</h2></div></div></div>
+  openSheet(`<div class="ai-full-inner"><div class="ai-head"><div class="ai-title-row"><button class="arrow" type="button" id="sx" aria-label="Back" title="Back" style="width:36px;height:36px;font-size:20px">‹</button><span class="ai-bot-avatar">${AI_SVG}</span><div><div class="eyebrow">Aurelia Support</div><h2 style="margin:0;font-size:22px">Aurelia Customer Support</h2></div></div></div>
   <div class="ai-msgs" id="sup-msgs">${msgsHtml}</div>
   <div class="err" id="sup-cerr" role="alert"></div>
   <form class="ai-form" id="sup-cform"><input type="text" id="sup-cin" maxlength="1000" placeholder="Describe your issue or ask a question..." autocomplete="off"><button type="submit" id="sup-csend">Send</button></form></div>`,true);
@@ -696,6 +695,24 @@ function applyAiActions(actions){
     }else if(a.type==='complete_task'||a.type==='miss_task'){
       const t=findTaskMatch(a);
       if(t){setMark(td,t.id,a.type==='complete_task'?1:-1);logs.push(`${a.type==='complete_task'?'✓ Completed':'✕ Missed'}: ${t.name}`)}
+    }else if(a.type==='set_theme'){
+      const th=a.theme==='dark'?'dark':'bright';
+      applyTheme(th);changed=true;logs.push(`Theme: ${th==='dark'?'Dark':'Light'}`);
+    }else if(a.type==='set_note'&&typeof a.note==='string'){
+      S.notes[td]=a.note.slice(0,600);changed=true;logs.push('✓ Note updated');
+    }else if(a.type==='start_timer'){
+      if(a.mode==='stopwatch'){T.mode='stopwatch';T.swStart=Date.now();T.swRun=true;logs.push('⏱ Stopwatch started')}
+      else{T.mode='countdown';const ms=((Number(a.minutes)||0)*60+(Number(a.seconds)||0))*1000||25*60000;T.cdTotal=ms;T.cdLeft=ms;T.cdEnd=Date.now()+ms;T.cdRun=true;logs.push(`⏱ Timer started (${Math.round(ms/60000)}m)`)}
+      tab='timer';changed=true;
+    }else if(a.type==='stop_timer'){
+      if(T.swRun){T.swBase=swMs();T.swRun=false}
+      if(T.cdRun){T.cdLeft=cdMs();T.cdRun=false}
+      changed=true;logs.push('⏱ Timer paused');
+    }else if(a.type==='add_steps'&&a.steps>0){
+      const sk='aurelia.steps.'+iso(new Date());const cur=Math.max(0,parseInt(get(sk)||'0',10)||0);
+      put(sk,String(cur+a.steps));tab='timer';changed=true;logs.push(`+${a.steps} steps`);
+    }else if(a.type==='navigate'&&['today','journal','year','insights','timer'].includes(a.tab)){
+      tab=a.tab;changed=true;logs.push(`Opened ${a.tab}`);
     }
   }
   if(changed){save();render()}

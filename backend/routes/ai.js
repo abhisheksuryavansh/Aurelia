@@ -51,9 +51,20 @@ Supported action objects inside "actions":
    { "type": "complete_task", "id": "task_id_if_known", "name": "task name" }
 4. Mark a task missed for today:
    { "type": "miss_task", "id": "task_id_if_known", "name": "task name" }
+5. Switch app theme/brightness (Dark or Light/Bright mode):
+   { "type": "set_theme", "theme": "dark|bright" }
+6. Write or update today's daily note ("My note"):
+   { "type": "set_note", "note": "Note text (max 600 chars)" }
+7. Start or stop the Focus Timer (countdown or stopwatch):
+   { "type": "start_timer", "mode": "countdown|stopwatch", "minutes": 25, "seconds": 0 }
+   { "type": "stop_timer" }
+8. Add steps to today's step counter:
+   { "type": "add_steps", "steps": 1000 }
+9. Navigate to a page/tab:
+   { "type": "navigate", "tab": "today|journal|year|insights|timer" }
 
 Rules:
-- Only include actions when the user asks to add/assign, delete/remove, complete/done, or miss a task.
+- Only include actions when the user asks to perform them (add/delete/complete task, change theme, write note, start/stop timer, add steps, or open a page).
 - For general coaching, motivation, or questions, return "actions": [].
 - You can include multiple actions in one reply if the user asks for multiple tasks.`;
 }
@@ -121,6 +132,23 @@ function parseAiOutput(raw, today) {
         id: typeof a.id === "string" ? a.id.trim() : "",
         name: typeof a.name === "string" ? a.name.trim().slice(0, 80) : "",
       });
+    } else if (a.type === "set_theme" && ["dark", "bright", "light"].includes(String(a.theme || "").toLowerCase())) {
+      const th = String(a.theme).toLowerCase() === "dark" ? "dark" : "bright";
+      actions.push({ type: "set_theme", theme: th });
+    } else if (a.type === "set_note" && typeof a.note === "string") {
+      actions.push({ type: "set_note", note: a.note.trim().slice(0, 600) });
+    } else if (a.type === "start_timer") {
+      const mode = a.mode === "stopwatch" ? "stopwatch" : "countdown";
+      const minutes = Math.max(0, Math.min(999, Number(a.minutes) || 0));
+      const seconds = Math.max(0, Math.min(59, Number(a.seconds) || 0));
+      actions.push({ type: "start_timer", mode, minutes: mode === "countdown" && !minutes && !seconds ? 25 : minutes, seconds });
+    } else if (a.type === "stop_timer") {
+      actions.push({ type: "stop_timer" });
+    } else if (a.type === "add_steps") {
+      const steps = Math.max(1, Math.min(100000, Math.round(Number(a.steps) || 0)));
+      if (steps > 0) actions.push({ type: "add_steps", steps });
+    } else if (a.type === "navigate" && ["today", "journal", "year", "insights", "timer"].includes(a.tab)) {
+      actions.push({ type: "navigate", tab: a.tab });
     }
   }
 

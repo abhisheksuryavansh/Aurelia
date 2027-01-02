@@ -224,10 +224,6 @@ export default function AuthScreen({ onAuthenticated, onDemo }) {
           </Text>
         </TouchableOpacity>
       </View>
-
-      <TouchableOpacity style={[styles.pill, { marginTop: 18 }]} onPress={onDemo}>
-        <Text style={styles.pillText}>PREVIEW DEMO</Text>
-      </TouchableOpacity>
     </ScrollView>
   );
 }

@@ -115,6 +115,7 @@ function AureliaMain() {
   const [editingTask, setEditingTask] = useState(null);
   const [thoughtOpen, setThoughtOpen] = useState(false);
   const [shownOn, setShownOn] = useState("");
+  const [aiTimerCmd, setAiTimerCmd] = useState(null);
 
   const [steps, setSteps] = useState(0);
   const [stepGoal, setStepGoal] = useState(10000);
@@ -295,7 +296,26 @@ function AureliaMain() {
     return (
       <SafeAreaView style={styles.center}>
         <ActivityIndicator size="large" color={COLORS.gold} />
-        <AiCoach S={S} todayStr={todayStr} updateS={updateS} />
+        <AiCoach
+        S={S}
+        todayStr={todayStr}
+        updateS={updateS}
+        onControl={(a) => {
+          if (a.type === "navigate" && a.tab) setTab(a.tab);
+          else if (a.type === "start_timer" || a.type === "stop_timer") {
+            setTab("timer");
+            setAiTimerCmd({ ...a, id: Date.now() + Math.random() });
+          } else if (a.type === "add_steps" && a.steps > 0) {
+            setSteps((prev) => {
+              const next = prev + a.steps;
+              baseStepsRef.current = next;
+              AsyncStorage.setItem(stepKey, String(next)).catch(() => {});
+              return next;
+            });
+            setTab("timer");
+          }
+        }}
+      />
     </SafeAreaView>
     );
   }
@@ -316,7 +336,26 @@ function AureliaMain() {
             enterApp(true);
           }}
         />
-        <AiCoach S={S} todayStr={todayStr} updateS={updateS} />
+        <AiCoach
+        S={S}
+        todayStr={todayStr}
+        updateS={updateS}
+        onControl={(a) => {
+          if (a.type === "navigate" && a.tab) setTab(a.tab);
+          else if (a.type === "start_timer" || a.type === "stop_timer") {
+            setTab("timer");
+            setAiTimerCmd({ ...a, id: Date.now() + Math.random() });
+          } else if (a.type === "add_steps" && a.steps > 0) {
+            setSteps((prev) => {
+              const next = prev + a.steps;
+              baseStepsRef.current = next;
+              AsyncStorage.setItem(stepKey, String(next)).catch(() => {});
+              return next;
+            });
+            setTab("timer");
+          }
+        }}
+      />
     </SafeAreaView>
     );
   }
@@ -452,6 +491,7 @@ function AureliaMain() {
               setSteps(0);
               AsyncStorage.setItem(stepKey, "0").catch(() => {});
             }}
+            aiTimerCmd={aiTimerCmd}
           />
         ) : null}
       </ScrollView>
@@ -543,7 +583,26 @@ function AureliaMain() {
           </ImageBackground>
         </View>
       </Modal>
-      <AiCoach S={S} todayStr={todayStr} updateS={updateS} />
+      <AiCoach
+        S={S}
+        todayStr={todayStr}
+        updateS={updateS}
+        onControl={(a) => {
+          if (a.type === "navigate" && a.tab) setTab(a.tab);
+          else if (a.type === "start_timer" || a.type === "stop_timer") {
+            setTab("timer");
+            setAiTimerCmd({ ...a, id: Date.now() + Math.random() });
+          } else if (a.type === "add_steps" && a.steps > 0) {
+            setSteps((prev) => {
+              const next = prev + a.steps;
+              baseStepsRef.current = next;
+              AsyncStorage.setItem(stepKey, String(next)).catch(() => {});
+              return next;
+            });
+            setTab("timer");
+          }
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -567,10 +626,16 @@ export default function App() {
     });
   }, []);
 
+  const setTheme = useCallback((nextMode) => {
+    const next = nextMode === "bright" ? "bright" : "dark";
+    AsyncStorage.setItem("aurelia.theme", next).catch(() => {});
+    setMode(next);
+  }, []);
+
   const colors = mode === "bright" ? BRIGHT_COLORS : DARK_COLORS;
 
   return (
-    <ThemeContext.Provider value={{ mode, colors, toggleTheme }}>
+    <ThemeContext.Provider value={{ mode, colors, toggleTheme, setTheme }}>
       <SafeAreaProvider>
         <StatusBar style={mode === "bright" ? "dark" : "light"} backgroundColor={colors.bg} />
         <AureliaMain />

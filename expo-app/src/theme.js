@@ -57,6 +57,7 @@ export const ThemeContext = createContext({
   mode: "dark",
   colors: DARK_COLORS,
   toggleTheme: () => {},
+  setTheme: () => {},
 });
 
 export function useTheme() {
