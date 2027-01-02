@@ -41,7 +41,7 @@ export default function HomeScreen({
   const { colors: COLORS } = useTheme();
   const styles = useMemo(() => createStyles(COLORS), [COLORS]);
   const s = score(S, sel);
-  const future = sel > todayStr;
+  const locked = sel !== todayStr;
   const h0 = new Date().getHours();
   const hello = h0 < 12 ? "Good morning" : h0 < 17 ? "Good afternoon" : "Good evening";
   const title = !s.total
@@ -166,8 +166,8 @@ export default function HomeScreen({
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                disabled={future}
-                style={[styles.mk, m === 1 && styles.mkYes, future && { opacity: 0.3 }]}
+                disabled={locked}
+                style={[styles.mk, m === 1 && styles.mkYes, locked && { opacity: 0.3 }]}
                 onPress={() => onToggleMark(sel, t.id, m === 1 ? 0 : 1)}
               >
                 <Text style={[styles.mkText, m === 1 && { color: COLORS.darkText }]}>
@@ -175,8 +175,8 @@ export default function HomeScreen({
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                disabled={future}
-                style={[styles.mk, m === -1 && styles.mkNo, future && { opacity: 0.3 }]}
+                disabled={locked}
+                style={[styles.mk, m === -1 && styles.mkNo, locked && { opacity: 0.3 }]}
                 onPress={() => onToggleMark(sel, t.id, m === -1 ? 0 : -1)}
               >
                 <Text style={styles.mkText}>✕</Text>

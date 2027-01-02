@@ -351,7 +351,7 @@ function AureliaMain() {
               setS(blank());
             }}
             onToggleMark={(d, id, v) => {
-              if (d > todayStr) return;
+              if (d !== todayStr) return;
               updateS((prev) => {
                 const dayMarks = { ...(prev.marks[d] || {}) };
                 if (v) dayMarks[id] = v;
@@ -404,7 +404,7 @@ function AureliaMain() {
             todayStr={todayStr}
             uptoStr={uptoStr}
             onToggleMark={(d, id, v) => {
-              if (d > todayStr) return;
+              if (d !== todayStr) return;
               updateS((prev) => {
                 const dayMarks = { ...(prev.marks[d] || {}) };
                 if (v) dayMarks[id] = v;

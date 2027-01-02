@@ -74,7 +74,7 @@ export default function TasksScreen({
                         return <View key={d} style={styles.cellSpacer} />;
                       }
                       const m = mark(S, d, t);
-                      const disabled = d > todayStr;
+                      const disabled = d !== todayStr;
                       return (
                         <TouchableOpacity
                           key={d}

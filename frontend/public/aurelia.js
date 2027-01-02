@@ -87,7 +87,7 @@ function ring(y,total,label){
 }
 const kpis=a=>`<div class="kpis">${a.map(([v,l])=>`<div><b class="num">${v}</b><span>${l}</span></div>`).join('')}</div>`;
 function todayView(){
-  const s=score(sel),future=sel>today(),left=Math.ceil((day(FIRST)-day(today()))/864e5),h0=new Date().getHours();
+  const s=score(sel),future=sel>today(),locked=sel!==today(),left=Math.ceil((day(FIRST)-day(today()))/864e5),h0=new Date().getHours();
   const hello=h0<12?'Good morning':h0<17?'Good afternoon':'Good evening';
   const title=!s.total?'Plan your day':s.y===s.total?'Perfect day!':s.y?`${s.total-s.y} left today`:'Start your day';
   const sub=s.total?`${s.y} of ${s.total} done`:'Add a habit below';
@@ -99,8 +99,8 @@ function todayView(){
   h+=`<div class="strip"><button class="arrow" data-a="prev" aria-label="Previous day">‹</button><div><h2>${nice(sel)}</h2><input type="date" id="pick" min="${FIRST}" max="${LAST}" value="${sel}" aria-label="Choose a date"></div><button class="arrow" data-a="next" aria-label="Next day">›</button></div>`;
   const list=S.tasks.filter(t=>sched(t,sel)).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
   if(!list.length){h+=`<div class="card" style="text-align:center"><h3>No tasks yet</h3><p class="mute">Add your own, or pick one of these.</p><div class="starters">${STARTERS.map(([n],i)=>S.tasks.some(t=>t.name===n)?'':`<button class="pill" data-a="starter" data-i="${i}">+ ${n}</button>`).join('')}</div></div>`}
-  list.forEach(t=>{const m=mark(sel,t);h+=`<div class="card task ${m===1?'done':m===-1?'miss':''}"><span class="seal" aria-hidden="true">${t.cat[0]}</span><button class="nm" data-a="edit" data-id="${t.id}"><b>${esc(t.name)}</b><small>${t.time?'⏰ '+clock(t.time)+' · ':''}${t.cat}</small></button><button class="mk y ${m===1?'on':''}" data-a="y" data-id="${t.id}" ${future?'disabled':''} aria-label="Done" aria-pressed="${m===1}">✓</button><button class="mk n ${m===-1?'on':''}" data-a="n" data-id="${t.id}" ${future?'disabled':''} aria-label="Missed" aria-pressed="${m===-1}">✕</button></div>`});
-  if(future&&list.length)h+=`<p class="mute" style="margin-top:10px;text-align:center">You can mark this day once it arrives.</p>`;
+  list.forEach(t=>{const m=mark(sel,t);h+=`<div class="card task ${m===1?'done':m===-1?'miss':''}"><span class="seal" aria-hidden="true">${t.cat[0]}</span><button class="nm" data-a="edit" data-id="${t.id}"><b>${esc(t.name)}</b><small>${t.time?'⏰ '+clock(t.time)+' · ':''}${t.cat}</small></button><button class="mk y ${m===1?'on':''}" data-a="y" data-id="${t.id}" ${locked?'disabled':''} aria-label="Done" aria-pressed="${m===1}">✓</button><button class="mk n ${m===-1?'on':''}" data-a="n" data-id="${t.id}" ${locked?'disabled':''} aria-label="Missed" aria-pressed="${m===-1}">✕</button></div>`});
+  if(locked&&list.length)h+=`<p class="mute" style="margin-top:10px;text-align:center">${future?'You can mark this day once it arrives.':'Past days are locked — tasks can only be modified on the same day.'}</p>`;
   h+=`<button class="cta" data-a="new">Add a new task</button><div class="card"><div class="eyebrow">My note</div><h3>Write about your day</h3><textarea id="memo" maxlength="600" aria-label="Note for this day" placeholder="What went well today?">${esc(S.notes[sel]||'')}</textarea></div><div class="card" style="text-align:center"><div class="eyebrow">Android App</div><h3>Aurelia on your phone</h3><p class="mute">Install the Android app for quick daily tracking and reminders.</p><a class="cta" href="${APK_URL}" target="_blank" rel="noopener noreferrer" download="Aurelia-2027.apk" style="text-decoration:none">Download My App</a></div>`;
   return h;
 }
@@ -110,7 +110,7 @@ function journalView(){
   if(!list.length)return monthHead()+`<div class="card" style="text-align:center"><h3>Nothing planned this month</h3></div><button class="cta" data-a="new">Add a new task</button>`;
   const end=ds[n-1]<upto()?ds[n-1]:upto();
   let h=monthHead()+`<div class="card bg-img bg-tasks"><div class="eyebrow">Habit chart</div><h3>The month at a glance</h3><p class="mute">Tap a circle: done, missed, clear.</p><div class="scroll"><table><tr><th class="l">Task</th>${ds.map((d,i)=>`<th>${i+1}</th>`).join('')}<th>%</th></tr>`;
-  list.forEach(t=>{const r=range(ds[0],end,t);h+=`<tr><td class="l">${esc(t.name)}</td>`+ds.map(d=>{if(!sched(t,d))return'<td><button class="off" disabled></button></td>';const m=mark(d,t);return`<td><button class="${m===1?'y':m===-1?'n':''}" data-a="cell" data-id="${t.id}" data-d="${d}" aria-label="${esc(t.name)}, ${d}" ${d>today()?'disabled':''}>${m===1?'✓':m===-1?'✕':''}</button></td>`}).join('')+`<td>${r.total?r.pct+'%':'–'}</td></tr>`});
+  list.forEach(t=>{const r=range(ds[0],end,t);h+=`<tr><td class="l">${esc(t.name)}</td>`+ds.map(d=>{if(!sched(t,d))return'<td><button class="off" disabled></button></td>';const m=mark(d,t);return`<td><button class="${m===1?'y':m===-1?'n':''}" data-a="cell" data-id="${t.id}" data-d="${d}" aria-label="${esc(t.name)}, ${d}" ${d!==today()?'disabled':''}>${m===1?'✓':m===-1?'✕':''}</button></td>`}).join('')+`<td>${r.total?r.pct+'%':'–'}</td></tr>`});
   return h+`</table></div></div><button class="cta" data-a="new">Add a new task</button>`;
 }
 function yearView(){
@@ -369,7 +369,7 @@ function bindTimer(){
 }
 function celebrate(){for(let i=0;i<70;i++){const p=document.createElement('i');p.className='fleck';p.style.cssText=`left:${Math.random()*100}vw;background:${['#eefc94','#d9f44a','#9db52a','#f5f7ee'][i%4]};animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.7}s`;document.body.append(p);setTimeout(()=>p.remove(),5000)}}
 function setMark(d,id,v){
-  if(d>today())return;const b=score(d);S.marks[d]=S.marks[d]||{};if(v)S.marks[d][id]=v;else delete S.marks[d][id];
+  if(d!==today())return;const b=score(d);S.marks[d]=S.marks[d]||{};if(v)S.marks[d][id]=v;else delete S.marks[d][id];
   save();const s=score(d);if(s.total&&s.y===s.total&&b.y<b.total)celebrate();render();
 }
 const close=()=>$('#veil').classList.remove('open');
