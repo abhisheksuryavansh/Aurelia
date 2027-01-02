@@ -117,7 +117,7 @@ const createStyles = (COLORS, isBright) => StyleSheet.create({
   },
   monthImg: {
     borderRadius: 6,
-    opacity: isBright ? 0.88 : 0.62,
+    opacity: isBright ? 0.92 : 0.88,
   },
   monthScrim: {
     ...StyleSheet.absoluteFillObject,
@@ -134,7 +134,7 @@ const createStyles = (COLORS, isBright) => StyleSheet.create({
   },
   heroImg: {
     borderRadius: 8,
-    opacity: 0.72,
+    opacity: 0.94,
   },
   heroScrim: {
     ...StyleSheet.absoluteFillObject,

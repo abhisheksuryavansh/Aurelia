@@ -230,7 +230,7 @@ const createStyles = (COLORS) => StyleSheet.create({
   },
   heroImg: {
     borderRadius: 8,
-    opacity: 0.72,
+    opacity: 0.94,
   },
   heroScrim: {
     ...StyleSheet.absoluteFillObject,

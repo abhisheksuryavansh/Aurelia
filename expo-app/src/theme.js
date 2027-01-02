@@ -9,7 +9,7 @@ export const DARK_COLORS = {
   cardHighlight: "#222816",
   taskDoneBg: "#1d2211",
   navBg: "rgba(16, 19, 10, 0.96)",
-  scrim: "rgba(11, 13, 6, 0.46)",
+  scrim: "rgba(11, 13, 6, 0.20)",
   splashBg: "rgba(8, 17, 14, 0.96)",
   gold: "#d9f44a",
   goldLight: "#e3f76c",

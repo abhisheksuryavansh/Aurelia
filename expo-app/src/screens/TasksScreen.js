@@ -155,7 +155,7 @@ const createStyles = (COLORS) => StyleSheet.create({
   },
   cardImg: {
     borderRadius: 6,
-    opacity: 0.42,
+    opacity: 0.88,
   },
   cardScrim: {
     ...StyleSheet.absoluteFillObject,
