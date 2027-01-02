@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   Alert,
+  AppState,
   Image,
   ImageBackground,
   Modal,
@@ -14,6 +15,7 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Pedometer } from "expo-sensors";
+import * as Updates from "expo-updates";
 import { StatusBar } from "expo-status-bar";
 import Svg, { Circle, Path, Rect } from "react-native-svg";
 import {
@@ -569,6 +571,17 @@ function AureliaMain() {
 
 export default function App() {
   const [mode, setMode] = useState("dark");
+  const [updateReady, setUpdateReady] = useState(false);
+  const [updating, setUpdating] = useState(false);
+
+  const checkOtaUpdate = useCallback(() => {
+    if (Platform.OS === "web" || __DEV__ || !Updates.isEnabled) return;
+    Updates.checkForUpdateAsync()
+      .then((res) => {
+        if (res && res.isAvailable) setUpdateReady(true);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     AsyncStorage.getItem("aurelia.theme")
@@ -576,7 +589,25 @@ export default function App() {
         if (val === "bright" || val === "dark") setMode(val);
       })
       .catch(() => {});
-  }, []);
+    checkOtaUpdate();
+    const sub = AppState.addEventListener("change", (nextState) => {
+      if (nextState === "active") checkOtaUpdate();
+    });
+    return () => sub.remove();
+  }, [checkOtaUpdate]);
+
+  const applyOtaUpdate = async () => {
+    if (updating) return;
+    setUpdating(true);
+    try {
+      await Updates.fetchUpdateAsync();
+      await Updates.reloadAsync();
+    } catch {
+      setUpdating(false);
+      setUpdateReady(false);
+      Alert.alert("Update", "Could not download update right now. Please try again later.");
+    }
+  };
 
   const toggleTheme = useCallback(() => {
     setMode((prev) => {
@@ -599,6 +630,34 @@ export default function App() {
       <SafeAreaProvider>
         <StatusBar style={mode === "bright" ? "dark" : "light"} backgroundColor={colors.bg} />
         <AureliaMain />
+        <Modal visible={updateReady} transparent animationType="fade" onRequestClose={() => !updating && setUpdateReady(false)}>
+          <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.68)", justifyContent: "center", alignItems: "center", padding: 24 }}>
+            <View style={{ width: "100%", maxWidth: 360, backgroundColor: colors.card, borderRadius: 14, borderWidth: 1, borderColor: colors.lineBright, padding: 24, alignItems: "center" }}>
+              <Text style={{ fontSize: 10, letterSpacing: 2.8, color: colors.goldLight, fontWeight: "600" }}>NEW UPDATE</Text>
+              <Text style={{ fontFamily: SERIF, fontSize: 26, color: colors.ivory, marginTop: 6, textAlign: "center" }}>Update Available</Text>
+              <Text style={{ color: colors.mute, fontSize: 13.5, textAlign: "center", marginTop: 8, lineHeight: 20 }}>
+                A new version of Aurelia is ready with the latest features and improvements.
+              </Text>
+              <TouchableOpacity
+                style={{ width: "100%", backgroundColor: colors.gold, borderRadius: 6, paddingVertical: 13, alignItems: "center", marginTop: 20, opacity: updating ? 0.7 : 1 }}
+                disabled={updating}
+                onPress={applyOtaUpdate}
+              >
+                <Text style={{ color: colors.darkText, fontSize: 12, fontWeight: "700", letterSpacing: 2 }}>
+                  {updating ? "UPDATING..." : "UPDATE NOW"}
+                </Text>
+              </TouchableOpacity>
+              {!updating ? (
+                <TouchableOpacity
+                  style={{ marginTop: 12, paddingVertical: 6, paddingHorizontal: 14 }}
+                  onPress={() => setUpdateReady(false)}
+                >
+                  <Text style={{ color: colors.mute, fontSize: 12.5 }}>Later</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          </View>
+        </Modal>
       </SafeAreaProvider>
     </ThemeContext.Provider>
   );

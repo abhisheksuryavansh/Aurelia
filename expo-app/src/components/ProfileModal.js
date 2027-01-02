@@ -97,10 +97,10 @@ export default function ProfileModal({
 
   const isSupport = mode === "support";
   const SUP_PROBLEMS = [
-    "Tasks or data not syncing",
-    "Reminder alerts not working",
-    "App update or crash issue",
-    "How to edit or delete a habit",
+    "Tasks not syncing",
+    "Reminders issue",
+    "App update / crash",
+    "Edit or delete habit",
   ];
 
   return (
@@ -199,8 +199,8 @@ export default function ProfileModal({
                   <Text style={{ color: COLORS.goldLight, fontSize: 22, lineHeight: 24, marginTop: -2 }}>‹</Text>
                 </TouchableOpacity>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 9.5, letterSpacing: 2.2, color: COLORS.goldLight, fontWeight: "600" }}>AURELIA SUPPORT</Text>
-                  <Text style={[styles.title, { fontSize: 19 }]} numberOfLines={1}>Aurelia Customer Support</Text>
+                  <Text style={{ fontSize: 9.5, letterSpacing: 2.2, color: COLORS.goldLight, fontWeight: "600" }}>AURELIA</Text>
+                  <Text style={[styles.title, { fontSize: 20 }]} numberOfLines={1}>Customer Support</Text>
                 </View>
               </View>
 
@@ -215,14 +215,14 @@ export default function ProfileModal({
                         Welcome{userName ? `, ${userName}` : ""} to Aurelia Customer Support! How can I help you today?
                       </Text>
                     </View>
-                    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 }}>
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8, paddingHorizontal: 8 }}>
                       {SUP_PROBLEMS.map((q) => (
                         <TouchableOpacity
                           key={q}
-                          style={{ borderWidth: 1, borderColor: COLORS.line, backgroundColor: COLORS.card2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 }}
+                          style={{ borderWidth: 1, borderColor: COLORS.lineBright, backgroundColor: COLORS.card2, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}
                           onPress={() => handleSupportChat(q)}
                         >
-                          <Text style={{ color: COLORS.ivory, fontSize: 12 }}>{q}</Text>
+                          <Text style={{ color: COLORS.ivory, fontSize: 12.5 }}>{q}</Text>
                         </TouchableOpacity>
                       ))}
                     </View>

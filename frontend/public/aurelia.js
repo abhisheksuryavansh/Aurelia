@@ -491,12 +491,12 @@ function profileSheet(){
   $('#x').onclick=close;
 }
 const supHistory=[];
-const SUP_PROBLEMS=['Tasks or data not syncing','Reminder alerts not working','App update or crash issue','How to edit or delete a habit'];
+const SUP_PROBLEMS=['Tasks not syncing','Reminders issue','App update / crash','Edit or delete habit'];
 function supportSheet(){
   const msgsHtml=supHistory.length
     ?supHistory.map(m=>`<div class="ai-msg ${m.role==='user'?'user':'bot'}">${esc(m.content)}</div>`).join('')
-    :`<div class="ai-empty-center"><div class="ai-msg bot" style="align-self:center;text-align:center">Welcome${S.name?', '+esc(S.name):''} to <b>Aurelia Customer Support</b>! How can I help you today?</div><div class="chips" style="justify-content:center">${SUP_PROBLEMS.map(q=>`<button type="button" class="sup-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
-  openSheet(`<div class="ai-full-inner"><div class="ai-head"><div class="ai-title-row"><button class="arrow" type="button" id="sx" aria-label="Back" title="Back" style="width:36px;height:36px;font-size:20px">‹</button><span class="ai-bot-avatar">${AI_SVG}</span><div><div class="eyebrow">Aurelia Support</div><h2 style="margin:0;font-size:22px">Aurelia Customer Support</h2></div></div></div>
+    :`<div class="ai-empty-center"><div class="ai-msg bot" style="align-self:center;text-align:center">Welcome${S.name?', '+esc(S.name):''} to <b>Customer Support</b>! How can I help you today?</div><div class="chips" style="justify-content:center;max-width:360px">${SUP_PROBLEMS.map(q=>`<button type="button" class="sup-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div></div>`;
+  openSheet(`<div class="ai-full-inner"><div class="ai-head"><div class="ai-title-row"><button class="arrow" type="button" id="sx" aria-label="Back" title="Back" style="width:36px;height:36px;font-size:20px">‹</button><span class="ai-bot-avatar">${AI_SVG}</span><div><div class="eyebrow">Aurelia</div><h2 style="margin:0;font-size:22px">Customer Support</h2></div></div></div>
   <div class="ai-msgs" id="sup-msgs">${msgsHtml}</div>
   <div class="err" id="sup-cerr" role="alert"></div>
   <form class="ai-form" id="sup-cform"><input type="text" id="sup-cin" maxlength="1000" placeholder="Describe your issue or ask a question..." autocomplete="off"><button type="submit" id="sup-csend">Send</button></form></div>`,true);
