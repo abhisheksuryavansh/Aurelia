@@ -406,8 +406,9 @@ const createStyles = (COLORS) => StyleSheet.create({
     fontSize: 14,
   },
   taskPct: {
-    color: COLORS.gold,
-    fontSize: 13.5,
+    fontFamily: SERIF,
+    color: COLORS.goldLight,
+    fontSize: 15.5,
   },
   bar: {
     height: 4,
