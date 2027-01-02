@@ -14,6 +14,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { apiFetch } from "../api";
 import { CATS, LAST, mark, uid } from "../aureliaLogic";
 import { SERIF, useTheme } from "../theme";
@@ -23,6 +25,20 @@ const QUICK_PROMPTS = [
   "Mark my first task done",
   "Give me today motivation",
 ];
+
+function RobotIcon({ color, size = 18 }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 2v3" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
+      <Circle cx={12} cy={2} r={1} fill={color} />
+      <Rect x={4} y={6} width={16} height={12} rx={4} stroke={color} strokeWidth={1.9} />
+      <Path d="M2 11h2M20 11h2" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
+      <Circle cx={9.5} cy={11.5} r={1.2} fill={color} />
+      <Circle cx={14.5} cy={11.5} r={1.2} fill={color} />
+      <Path d="M9 15h6" stroke={color} strokeWidth={1.9} strokeLinecap="round" />
+    </Svg>
+  );
+}
 
 export default function AiCoach({ S, todayStr, updateS }) {
   const { colors: COLORS } = useTheme();
@@ -207,19 +223,27 @@ export default function AiCoach({ S, todayStr, updateS }) {
         style={[styles.fab, { transform: [{ translateX: pan.x }, { translateY: pan.y }] }]}
         {...panResponder.panHandlers}
       >
-        <Text style={styles.fabTxt}>✦  AI COACH</Text>
+        <View style={styles.fabInner}>
+          <RobotIcon color={COLORS.darkText} size={17} />
+          <Text style={styles.fabTxt}>AI COACH</Text>
+        </View>
       </Animated.View>
 
-      <Modal visible={open} animationType="slide" transparent onRequestClose={() => setOpen(false)}>
-        <KeyboardAvoidingView
-          style={styles.veil}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-        >
-          <View style={styles.sheet}>
+      <Modal visible={open} animationType="slide" transparent={false} onRequestClose={() => setOpen(false)}>
+        <SafeAreaView style={styles.veil}>
+          <KeyboardAvoidingView
+            style={styles.sheet}
+            behavior={Platform.OS === "ios" ? "padding" : undefined}
+          >
             <View style={styles.head}>
-              <View>
-                <Text style={styles.eyebrow}>AURELIA ASSISTANT</Text>
-                <Text style={styles.title}>AI Coach</Text>
+              <View style={styles.headLeft}>
+                <View style={styles.botAvatar}>
+                  <RobotIcon color={COLORS.darkText} size={22} />
+                </View>
+                <View>
+                  <Text style={styles.eyebrow}>AURELIA EXECUTIVE ASSISTANT</Text>
+                  <Text style={styles.title}>AI Coach</Text>
+                </View>
               </View>
               <View style={styles.headRight}>
                 <View style={styles.badge}>
@@ -231,7 +255,7 @@ export default function AiCoach({ S, todayStr, updateS }) {
               </View>
             </View>
 
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 38 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxHeight: 38, flexGrow: 0 }}>
               <View style={styles.chips}>
                 {QUICK_PROMPTS.map((q) => (
                   <TouchableOpacity key={q} style={styles.chip} onPress={() => send(q)}>
@@ -250,7 +274,7 @@ export default function AiCoach({ S, todayStr, updateS }) {
               {!messages.length ? (
                 <View style={[styles.msg, styles.botMsg]}>
                   <Text style={styles.botTxt}>
-                    Hi{S.name ? ` ${S.name}` : ""}! Main aapka AI Coach hoon. Mujhse koi bhi task assign karne, complete karne, ya delete karne ko bolo — main direct save kar dunga!
+                    Welcome{S.name ? `, ${S.name}` : ""}! I am your AI Coach. How can I assist you in organizing your habits, assigning tasks, or reviewing your goals today? (You may also write in Hindi or any language you prefer.)
                   </Text>
                 </View>
               ) : (
@@ -287,7 +311,7 @@ export default function AiCoach({ S, todayStr, updateS }) {
                 style={styles.input}
                 value={input}
                 onChangeText={setInput}
-                placeholder="Ask AI Coach or assign a task..."
+                placeholder="Type your message or task instruction..."
                 placeholderTextColor={COLORS.mute}
                 maxLength={1000}
                 editable={!busy}
@@ -301,8 +325,8 @@ export default function AiCoach({ S, todayStr, updateS }) {
                 <Text style={styles.sendTxt}>SEND</Text>
               </TouchableOpacity>
             </View>
-          </View>
-        </KeyboardAvoidingView>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
       </Modal>
     </>
   );
@@ -327,6 +351,11 @@ const createStyles = (COLORS) =>
       shadowRadius: 10,
       elevation: 10,
     },
+    fabInner: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 7,
+    },
     fabTxt: {
       color: COLORS.darkText,
       fontSize: 11.5,
@@ -335,23 +364,34 @@ const createStyles = (COLORS) =>
     },
     veil: {
       flex: 1,
-      backgroundColor: "rgba(0,0,0,0.68)",
-      justifyContent: "flex-end",
+      backgroundColor: COLORS.bg,
     },
     sheet: {
-      backgroundColor: COLORS.card,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
-      borderWidth: 1,
-      borderColor: COLORS.lineBright,
-      padding: 18,
-      maxHeight: "86%",
+      flex: 1,
+      backgroundColor: COLORS.bg,
+      padding: 16,
     },
     head: {
       flexDirection: "row",
       justifyContent: "space-between",
       alignItems: "center",
       marginBottom: 10,
+      paddingBottom: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: COLORS.line,
+    },
+    headLeft: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 10,
+    },
+    botAvatar: {
+      width: 38,
+      height: 38,
+      borderRadius: 12,
+      backgroundColor: COLORS.gold,
+      alignItems: "center",
+      justifyContent: "center",
     },
     headRight: {
       flexDirection: "row",
@@ -413,8 +453,7 @@ const createStyles = (COLORS) =>
       fontSize: 12,
     },
     msgs: {
-      maxHeight: 320,
-      minHeight: 160,
+      flex: 1,
       marginVertical: 8,
     },
     msg: {

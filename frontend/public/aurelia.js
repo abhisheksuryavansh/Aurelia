@@ -373,8 +373,8 @@ function setMark(d,id,v){
   if(d!==today())return;const b=score(d);S.marks[d]=S.marks[d]||{};if(v)S.marks[d][id]=v;else delete S.marks[d][id];
   save();const s=score(d);if(s.total&&s.y===s.total&&b.y<b.total)celebrate();render();
 }
-const close=()=>$('#veil').classList.remove('open');
-function openSheet(h){$('#sheet').innerHTML=h;$('#veil').classList.add('open');const f=$('#sheet input');if(f)f.focus()}
+const close=()=>{const s=$('#sheet');if(s)s.classList.remove('ai-full');$('#veil').classList.remove('open')};
+function openSheet(h,full){const s=$('#sheet');if(s)s.classList.toggle('ai-full',!!full);s.innerHTML=h;$('#veil').classList.add('open');const f=$('#sheet input');if(f)f.focus()}
 const avatar=(o,big)=>`<span class="avatar ${big?'big':''}" aria-hidden="true"><i>${esc(((o?.name||'A').trim()[0]||'A').toUpperCase())}</i></span>`;
 const hide=p=>'•••• '+p.slice(-4);
 function gate(){
@@ -671,7 +671,7 @@ async function initialize(){
   checkReminders();
 }
 const aiHistory=[];let aiProvider='Gemini',aiBusy=false;
-const AI_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>';
+const AI_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3"/><circle cx="12" cy="2" r="1"/><rect x="4" y="6" width="16" height="12" rx="4"/><path d="M2 11h2M20 11h2"/><circle cx="9.5" cy="11.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="14.5" cy="11.5" r="1.2" fill="currentColor" stroke="none"/><path d="M9 15h6"/></svg>';
 function findTaskMatch(a){
   if(a.id){const byId=S.tasks.find(t=>t.id===a.id);if(byId)return byId}
   const q=(a.name||'').trim().toLowerCase();
@@ -702,13 +702,12 @@ function applyAiActions(actions){
 function aiCoachSheet(){
   const msgsHtml=aiHistory.length
     ?aiHistory.map(m=>`<div class="ai-msg ${m.role==='user'?'user':'bot'}">${esc(m.content)}${m.logs&&m.logs.length?`<div class="ai-acts-log">${m.logs.map(l=>`<span class="ai-act-pill">${esc(l)}</span>`).join('')}</div>`:''}</div>`).join('')
-    :`<div class="ai-msg bot">Hi${S.name?' '+esc(S.name):''}! Main aapka <b>AI Coach</b> hoon. Mujhse koi bhi task assign karne, complete karne, ya delete karne ko bolo — main direct save kar dunga!</div>`;
-  openSheet(`<div class="ai-head"><div><div class="eyebrow">Aurelia Assistant</div><h2 style="margin:0">AI Coach</h2></div><span class="ai-badge">${esc(aiProvider)}</span></div>
+    :`<div class="ai-msg bot">Welcome${S.name?', '+esc(S.name):''}! I am your <b>AI Coach</b>. How can I assist you in organizing your habits, assigning tasks, or reviewing your goals today? (You may also write in Hindi or any language you prefer.)</div>`;
+  openSheet(`<div class="ai-full-inner"><div class="ai-head"><div class="ai-title-row"><span class="ai-bot-avatar">${AI_SVG}</span><div><div class="eyebrow">Aurelia Executive Assistant</div><h2 style="margin:0">AI Coach</h2></div></div><div style="display:flex;align-items:center;gap:8px"><span class="ai-badge">${esc(aiProvider)}</span><button class="pill" type="button" id="ai-x" style="padding:6px 14px">Close</button></div></div>
   <div class="chips" style="margin-top:4px">${['Add daily yoga at 7 AM','Mark my first task done','Give me today motivation'].map(q=>`<button type="button" class="ai-quick" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
   <div class="ai-msgs" id="ai-msgs">${msgsHtml}</div>
   <div class="err" id="ai-err" role="alert"></div>
-  <form class="ai-form" id="ai-form"><input type="text" id="ai-in" maxlength="1000" placeholder="Ask AI Coach or assign a task..." autocomplete="off" ${aiBusy?'disabled':''}><button type="submit" ${aiBusy?'disabled':''}>${aiBusy?'...':'Send'}</button></form>
-  <div class="acts"><button class="pill" type="button" id="ai-x">Close</button></div>`);
+  <form class="ai-form" id="ai-form"><input type="text" id="ai-in" maxlength="1000" placeholder="Type your message or task instruction..." autocomplete="off" ${aiBusy?'disabled':''}><button type="submit" ${aiBusy?'disabled':''}>${aiBusy?'...':'Send'}</button></form></div>`,true);
   const box=$('#ai-msgs');if(box)box.scrollTop=box.scrollHeight;
   $('#ai-x').onclick=close;
   const sendMsg=async text=>{
