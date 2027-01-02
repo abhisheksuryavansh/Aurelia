@@ -28,8 +28,9 @@ async function getSupportAiResponse(messages) {
     const candidate = fenced ? fenced[1].trim() : trimmed;
     try {
       const parsed = JSON.parse(candidate);
-      if (parsed && typeof parsed.reply === "string" && parsed.reply.trim()) {
-        return { reply: parsed.reply.trim(), provider };
+      const txt = parsed && (parsed.reply || parsed.response || parsed.answer || parsed.message);
+      if (typeof txt === "string" && txt.trim()) {
+        return { reply: txt.trim(), provider };
       }
     } catch {
       // Plain text response is expected for support
