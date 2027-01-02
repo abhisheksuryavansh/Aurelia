@@ -808,82 +808,147 @@ td button.off:disabled { opacity: 0; }
 .goal-input-row input { flex: 1; padding: 10px 12px; border-radius: 4px; border: 1px solid var(--line); background: var(--bg); color: var(--ivory); font-size: 14px; }
 
 [data-theme="bright"] {
-  --bg: #f4f6ec;
-  --header-bg: #eef2e1;
+  --bg: #f6f8ef;
+  --header-bg: #eef3df;
   --card: #ffffff;
-  --card2: #ebf1d8;
-  --card-highlight: #e3f0b8;
-  --gold: #5d7800;
-  --gold-light: #4a6100;
-  --gold-bright: #82a800;
-  --gold2: #3d5200;
+  --card2: #e9f2cc;
+  --card-highlight: #e1f1ae;
+  --gold: #6c9400;
+  --gold-light: #557800;
+  --gold-bright: #92c400;
+  --gold2: #446100;
   --ivory: #141908;
-  --mute: #4f593b;
-  --line: rgba(74, 97, 0, 0.24);
-  --line-soft: rgba(74, 97, 0, 0.14);
-  --line-bright: rgba(74, 97, 0, 0.56);
-  --ok: #5d7800;
-  --no: #c94646;
-  --err: #b83b3b;
+  --mute: #4a5534;
+  --line: rgba(98, 130, 0, 0.28);
+  --line-soft: rgba(98, 130, 0, 0.16);
+  --line-bright: rgba(108, 148, 0, 0.65);
+  --ok: #6c9400;
+  --no: #d14343;
+  --err: #c23636;
   --dark-text: #ffffff;
-  --unmarked: #b5c294;
-  --ring-track: rgba(93, 120, 0, 0.18);
-  --bar-bg: rgba(93, 120, 0, 0.12);
-  --trend-fill: rgba(130, 168, 0, 0.2);
-  --shadow: 0 8px 22px rgba(20, 25, 8, 0.09);
-  --gold-glow: 0 4px 14px rgba(93, 120, 0, 0.3);
+  --unmarked: #b5c490;
+  --ring-track: rgba(108, 148, 0, 0.2);
+  --bar-bg: rgba(108, 148, 0, 0.14);
+  --trend-fill: rgba(146, 196, 0, 0.24);
+  --shadow: 0 10px 24px rgba(28, 38, 10, 0.09);
+  --gold-glow: 0 6px 18px rgba(108, 148, 0, 0.34);
   color-scheme: light;
 }
 [data-theme="bright"] body {
-  background: radial-gradient(ellipse at 50% -10%, #e1ebbf, var(--bg) 55%) fixed, var(--bg);
+  background: radial-gradient(ellipse at 50% -10%, #dceaa8, var(--bg) 52%) fixed, var(--bg);
 }
 [data-theme="bright"] .card {
-  background: linear-gradient(180deg, var(--card), #f7faef);
+  background: linear-gradient(180deg, #ffffff, #f5f9e9);
+  border-color: rgba(98, 130, 0, 0.26);
+}
+[data-theme="bright"] .kpis div,
+[data-theme="bright"] .card-split {
+  border-top: 2px solid var(--gold-bright);
+  background: linear-gradient(180deg, #ffffff, #f4f8e6);
+}
+[data-theme="bright"] .task.done {
+  border-color: var(--gold);
+  background: linear-gradient(100deg, #e5f3b8, #f8fceb);
+}
+[data-theme="bright"] .side-btn.on,
+[data-theme="bright"] nav button.on,
+[data-theme="bright"] .pill.on,
+[data-theme="bright"] .theme-seg button.on,
+[data-theme="bright"] .cta {
+  background: linear-gradient(135deg, #98cc00, #689000);
+  color: #ffffff;
+  box-shadow: var(--gold-glow);
 }
 [data-theme="bright"] .card.bg-img {
-  background: #edf2dc;
+  background: #1a210d;
 }
 [data-theme="bright"] nav {
-  background: rgba(244, 246, 236, 0.96);
+  background: rgba(246, 248, 239, 0.96);
 }
 [data-theme="bright"] .bg-img::before {
-  opacity: 0.84;
+  opacity: 0.96;
+  filter: saturate(1.16) contrast(1.06);
 }
 [data-theme="bright"] .bg-img::after {
-  background: linear-gradient(135deg, rgba(248, 250, 242, 0.62), rgba(244, 246, 236, 0.36));
+  background: linear-gradient(115deg, rgba(16, 22, 8, 0.56), rgba(16, 22, 8, 0.22));
+}
+[data-theme="bright"] .bg-hero .eyebrow,
+[data-theme="bright"] .bg-report .eyebrow,
+[data-theme="bright"] .bg-timer .eyebrow,
+[data-theme="bright"] .bg-year .eyebrow {
+  color: #e3f76c;
+}
+[data-theme="bright"] .bg-hero h1,
+[data-theme="bright"] .bg-report h1,
+[data-theme="bright"] .bg-timer h1,
+[data-theme="bright"] .bg-year h3,
+[data-theme="bright"] .bg-hero .hero-sub,
+[data-theme="bright"] .bg-year .mute,
+[data-theme="bright"] .bg-report .q,
+[data-theme="bright"] .bg-timer .q,
+[data-theme="bright"] .bg-hero svg text,
+[data-theme="bright"] .bg-report svg text {
+  color: #f8faef;
+  fill: #f8faef;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+[data-theme="bright"] .bg-tasks {
+  background: #eef4dc !important;
 }
 [data-theme="bright"] .bg-tasks::before {
-  opacity: 0.56;
+  opacity: 0.72;
+  filter: saturate(1.12);
 }
 [data-theme="bright"] .bg-tasks::after {
-  background: rgba(255, 255, 255, 0.52);
+  background: rgba(252, 253, 248, 0.46);
 }
+[data-theme="bright"] .bg-tasks .eyebrow { color: var(--gold-light); }
+[data-theme="bright"] .bg-tasks h3 { color: var(--ivory); text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8); }
 [data-theme="bright"] .month-card::before {
-  opacity: 0.72;
+  opacity: 0.92;
+  filter: saturate(1.15) contrast(1.05);
 }
 [data-theme="bright"] .month-card::after {
-  background: rgba(255, 255, 255, 0.42);
+  background: linear-gradient(180deg, rgba(16, 22, 8, 0.48), rgba(16, 22, 8, 0.34));
 }
-[data-theme="bright"] .bg-img .txt,
-[data-theme="bright"] .bg-img h3,
 [data-theme="bright"] .month-card h3 {
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.75);
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+[data-theme="bright"] .month-card .cal i {
+  color: rgba(248, 250, 239, 0.88);
+}
+[data-theme="bright"] .month-card .cal button {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+}
+[data-theme="bright"] .month-card .cal button.now {
+  border: 2px solid #eefc94;
+  box-shadow: 0 0 8px rgba(238, 252, 148, 0.55);
 }
 [data-theme="bright"] .hero p.q {
-  color: #2f381e;
+  color: #e9efe0;
 }
 [data-theme="bright"] .splash {
-  background: rgba(244, 246, 236, 0.94);
+  background: rgba(246, 248, 239, 0.94);
+}
+[data-theme="bright"] .bg-splash h2,
+[data-theme="bright"] .bg-splash .mute {
+  color: #f8faef;
+}
+[data-theme="bright"] .bg-splash .eyebrow {
+  color: #e3f76c;
 }
 [data-theme="bright"] td button {
-  background: rgba(255, 255, 255, 0.86);
-  border: 1.5px solid rgba(74, 97, 0, 0.55);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1.5px solid rgba(92, 126, 0, 0.62);
   color: var(--ivory);
 }
 [data-theme="bright"] td button:disabled {
-  opacity: 0.58;
-  background: rgba(238, 242, 225, 0.78);
-  border-color: rgba(74, 97, 0, 0.38);
+  opacity: 0.62;
+  background: rgba(242, 246, 230, 0.85);
+  border-color: rgba(92, 126, 0, 0.42);
 }
 [data-theme="bright"] td button.y {
   background: var(--gold);
@@ -901,15 +966,6 @@ td button.off:disabled { opacity: 0; }
   background: transparent;
   border: 0;
 }
-[data-theme="bright"] .cal button {
-  background: rgba(255, 255, 255, 0.74);
-  border-color: rgba(74, 97, 0, 0.38);
-  color: var(--ivory);
-}
-[data-theme="bright"] .cal button.now {
-  border: 2px solid var(--gold-light);
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7);
-}
 [data-theme="bright"] .bar {
-  background: rgba(93, 120, 0, 0.16);
+  background: rgba(108, 148, 0, 0.18);
 }

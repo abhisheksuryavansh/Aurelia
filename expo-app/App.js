@@ -327,12 +327,9 @@ function AureliaMain() {
         >
           <MonogramAvatar name={S.name} />
         </TouchableOpacity>
-        <View style={styles.brandLockup}>
-          <View style={{ alignItems: "flex-end" }}>
-            <Text style={styles.logo}>AURELIA</Text>
-            <Text style={styles.subLogo}>THE HABIT TRACKER</Text>
-          </View>
-          <Image source={require("./assets/icon.png")} style={styles.brandIcon} />
+        <View style={{ alignItems: "flex-end" }}>
+          <Text style={styles.logo}>AURELIA</Text>
+          <Text style={styles.subLogo}>THE HABIT TRACKER</Text>
         </View>
       </View>
 

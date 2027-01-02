@@ -63,10 +63,10 @@ const createStyles = (COLORS, isBright) => StyleSheet.create({
     left: 0,
     width: "100%",
     height: "100%",
-    opacity: isBright ? 0.72 : 0.58,
+    opacity: isBright ? 0.88 : 0.62,
   },
   scrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.scrim,
+    backgroundColor: isBright ? "rgba(248, 250, 242, 0.22)" : COLORS.scrim,
   },
 });
