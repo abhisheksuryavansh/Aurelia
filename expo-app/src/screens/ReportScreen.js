@@ -136,7 +136,7 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
         >
           <View style={styles.heroScrim} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.eyebrow}>REPORT</Text>
+            <Text style={styles.heroEyebrow}>REPORT</Text>
             <Text style={styles.heroTitle}>Your progress</Text>
             <Text style={styles.quote}>See how far you have come.</Text>
           </View>
@@ -181,7 +181,7 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
         imageStyle={styles.donutBgImg}
       >
         <View style={styles.heroScrim} />
-        <Text style={styles.cardTitle}>Done and missed</Text>
+        <Text style={[styles.cardTitle, { color: "#f8faef" }]}>Done and missed</Text>
         <View style={styles.donutWrap}>
           <Svg width={120} height={120} viewBox="0 0 130 130">
             <Circle
@@ -195,14 +195,14 @@ export default function ReportScreen({ S, todayStr, uptoStr }) {
             {arcs}
           </Svg>
           <View style={{ gap: 6 }}>
-            <Text style={styles.splitItem}>
-              <Text style={{ color: COLORS.gold }}>● </Text>Done {a.y}
+            <Text style={[styles.splitItem, { color: "#f8faef" }]}>
+              <Text style={{ color: "#d9f44a" }}>● </Text>Done {a.y}
             </Text>
-            <Text style={styles.splitItem}>
+            <Text style={[styles.splitItem, { color: "#f8faef" }]}>
               <Text style={{ color: COLORS.no }}>● </Text>Missed {a.n}
             </Text>
-            <Text style={styles.splitItem}>
-              <Text style={{ color: COLORS.unmarked }}>● </Text>Unmarked {open}
+            <Text style={[styles.splitItem, { color: "#f8faef" }]}>
+              <Text style={{ color: "rgba(248, 250, 239, 0.45)" }}>● </Text>Unmarked {open}
             </Text>
           </View>
         </View>
@@ -294,12 +294,17 @@ const createStyles = (COLORS) => StyleSheet.create({
   },
   donutBgImg: {
     borderRadius: 8,
-    opacity: 0.88,
+    opacity: 1,
+  },
+  heroEyebrow: {
+    fontSize: 9.5,
+    letterSpacing: 3.2,
+    color: "#e3f76c",
   },
   eyebrow: {
     fontSize: 9.5,
     letterSpacing: 3.2,
-    color: "#e3f76c",
+    color: COLORS.goldLight,
   },
   heroTitle: {
     fontFamily: SERIF,

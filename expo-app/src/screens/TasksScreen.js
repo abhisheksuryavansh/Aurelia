@@ -155,25 +155,25 @@ const createStyles = (COLORS) => StyleSheet.create({
   },
   cardImg: {
     borderRadius: 6,
-    opacity: 0.88,
+    opacity: 1,
   },
   cardScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.scrim,
+    backgroundColor: "rgba(12, 16, 6, 0.34)",
   },
   eyebrow: {
     fontSize: 10,
     letterSpacing: 3,
-    color: COLORS.gold,
+    color: "#e3f76c",
   },
   cardTitle: {
     fontFamily: SERIF,
     fontSize: 21,
-    color: COLORS.ivory,
+    color: "#f8faef",
     marginTop: 4,
   },
   mute: {
-    color: COLORS.mute,
+    color: "rgba(248, 250, 239, 0.82)",
     fontSize: 13,
     marginTop: 2,
   },
@@ -183,12 +183,12 @@ const createStyles = (COLORS) => StyleSheet.create({
     marginVertical: 4,
   },
   th: {
-    color: COLORS.mute,
+    color: "rgba(248, 250, 239, 0.82)",
     fontSize: 12,
   },
   taskCol: {
     width: 112,
-    color: COLORS.ivory,
+    color: "#f8faef",
     fontSize: 13,
     paddingRight: 8,
   },
@@ -228,7 +228,7 @@ const createStyles = (COLORS) => StyleSheet.create({
   pctCol: {
     width: 44,
     textAlign: "right",
-    color: COLORS.gold,
+    color: "#e3f76c",
     fontSize: 12.5,
   },
   cta: {

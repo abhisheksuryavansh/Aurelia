@@ -716,28 +716,28 @@ const createStyles = (COLORS) => StyleSheet.create({
   },
   splashImg: {
     borderRadius: 12,
-    opacity: 0.65,
+    opacity: 1,
   },
   splashScrim: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: COLORS.scrim,
+    backgroundColor: "rgba(12, 16, 6, 0.34)",
   },
   eyebrow: {
     fontSize: 10,
     letterSpacing: 3,
-    color: COLORS.gold,
+    color: "#e3f76c",
   },
   splashQuote: {
     fontFamily: SERIF,
     fontStyle: "italic",
     fontSize: 24,
-    color: COLORS.ivory,
+    color: "#f8faef",
     textAlign: "center",
     marginVertical: 20,
     lineHeight: 32,
   },
   mute: {
-    color: COLORS.mute,
+    color: "rgba(248, 250, 239, 0.82)",
     fontSize: 13,
   },
   cta: {
