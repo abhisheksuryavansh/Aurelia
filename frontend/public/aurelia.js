@@ -459,10 +459,10 @@ function profileSheet(){
     openSheet(`<div style="text-align:center">${avatar(S,1)}<h2 style="margin-top:12px">${esc(S.name||'Preview')}</h2><p class="mute">Preview mode · changes are not saved</p></div>
     ${themeSegHtml()}
     <div class="menu-list">
-      <a class="menu-item" href="${APK_URL}" target="_blank" rel="noopener noreferrer" download="Aurelia-2027.apk" style="text-decoration:none">Download My App (APK)<span>↓</span></a>
-      <button class="menu-item" type="button" id="sup">Customer Support<span>›</span></button>
-      <button class="menu-item danger" type="button" id="exit-demo">Exit preview mode<span>›</span></button>
-      <button class="menu-item" type="button" id="x">Close<span>×</span></button>
+      <a class="menu-item" href="${APK_URL}" target="_blank" rel="noopener noreferrer" download="Aurelia-2027.apk" style="text-decoration:none"><span class="menu-item-l"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.dl}</svg>Download My App (APK)</span><span>↓</span></a>
+      <button class="menu-item" type="button" id="sup"><span class="menu-item-l"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.support}</svg>Customer Support</span><span>›</span></button>
+      <button class="menu-item danger" type="button" id="exit-demo"><span class="menu-item-l"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.out}</svg>Exit preview mode</span><span>›</span></button>
+      <button class="menu-item" type="button" id="x"><span class="menu-item-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Close</span><span>×</span></button>
     </div>`);
     bindThemeSeg();
     $('#sup').onclick=supportSheet;
@@ -475,12 +475,12 @@ function profileSheet(){
   ${themeSegHtml()}
   <div class="err" id="pe" role="alert"></div><p class="mute" id="pok" style="margin-top:8px;color:var(--gold)"></p><button class="cta" id="ok">Save</button>
   <div class="menu-list">
-    <a class="menu-item" href="${APK_URL}" target="_blank" rel="noopener noreferrer" download="Aurelia-2027.apk" style="text-decoration:none">Download My App (APK)<span>↓</span></a>
-    <button class="menu-item" type="button" id="shr">Share with friends<span>›</span></button>
-    <button class="menu-item" type="button" id="sup">Customer Support<span>›</span></button>
-    <button class="menu-item" type="button" id="al">Turn on alerts<span>›</span></button>
-    <button class="menu-item danger" type="button" id="out">Sign out<span>›</span></button>
-    <button class="menu-item" type="button" id="x">Close<span>×</span></button>
+    <a class="menu-item" href="${APK_URL}" target="_blank" rel="noopener noreferrer" download="Aurelia-2027.apk" style="text-decoration:none"><span class="menu-item-l"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.dl}</svg>Download My App (APK)</span><span>↓</span></a>
+    <button class="menu-item" type="button" id="shr"><span class="menu-item-l"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.share}</svg>Share with friends</span><span>›</span></button>
+    <button class="menu-item" type="button" id="sup"><span class="menu-item-l"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.support}</svg>Customer Support</span><span>›</span></button>
+    <button class="menu-item" type="button" id="al"><span class="menu-item-l"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.alert}</svg>Turn on alerts</span><span>›</span></button>
+    <button class="menu-item danger" type="button" id="out"><span class="menu-item-l"><svg viewBox="0 0 24 24" aria-hidden="true">${SIDE_ICONS.out}</svg>Sign out</span><span>›</span></button>
+    <button class="menu-item" type="button" id="x"><span class="menu-item-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>Close</span><span>×</span></button>
   </div>`);
   bindThemeSeg();
   $('#shr').onclick=()=>shareApp($('#pok'),$('#pe'));

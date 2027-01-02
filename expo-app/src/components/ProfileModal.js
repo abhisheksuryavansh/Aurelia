@@ -9,9 +9,43 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import Svg, { Circle, Path } from "react-native-svg";
 import { apiFetch } from "../api";
 import { SERIF, useTheme } from "../theme";
 import MonogramAvatar from "./MonogramAvatar";
+
+function MenuIcon({ name, color, size = 18 }) {
+  const p = { stroke: color, strokeWidth: 1.85, strokeLinecap: "round", strokeLinejoin: "round", fill: "none" };
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      {name === "share" ? (
+        <>
+          <Circle cx={18} cy={5} r={3} {...p} />
+          <Circle cx={6} cy={12} r={3} {...p} />
+          <Circle cx={18} cy={19} r={3} {...p} />
+          <Path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4" {...p} />
+        </>
+      ) : name === "support" ? (
+        <Path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" {...p} />
+      ) : name === "out" ? (
+        <>
+          <Path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" {...p} />
+          <Path d="m16 17 5-5-5-5" {...p} />
+          <Path d="M21 12H9" {...p} />
+        </>
+      ) : name === "moon" ? (
+        <Path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" {...p} />
+      ) : name === "sun" ? (
+        <>
+          <Circle cx={12} cy={12} r={4} {...p} />
+          <Path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" {...p} />
+        </>
+      ) : (
+        <Path d="M18 6 6 18M6 6l12 12" {...p} />
+      )}
+    </Svg>
+  );
+}
 
 export default function ProfileModal({
   visible,
@@ -141,23 +175,32 @@ export default function ProfileModal({
                     style={[styles.themeSegBtn, themeMode === "dark" && styles.themeSegOn]}
                     onPress={() => themeMode !== "dark" && onToggleTheme()}
                   >
-                    <Text style={[styles.themeSegTxt, themeMode === "dark" && styles.themeSegTxtOn]}>
-                      ☾  DARK
-                    </Text>
+                    <View style={styles.themeSegInner}>
+                      <MenuIcon name="moon" color={themeMode === "dark" ? COLORS.darkText : COLORS.mute} size={15} />
+                      <Text style={[styles.themeSegTxt, themeMode === "dark" && styles.themeSegTxtOn]}>
+                        Dark
+                      </Text>
+                    </View>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.themeSegBtn, themeMode === "bright" && styles.themeSegOn]}
                     onPress={() => themeMode !== "bright" && onToggleTheme()}
                   >
-                    <Text style={[styles.themeSegTxt, themeMode === "bright" && styles.themeSegTxtOn]}>
-                      ☀  LIGHT
-                    </Text>
+                    <View style={styles.themeSegInner}>
+                      <MenuIcon name="sun" color={themeMode === "bright" ? COLORS.darkText : COLORS.mute} size={15} />
+                      <Text style={[styles.themeSegTxt, themeMode === "bright" && styles.themeSegTxtOn]}>
+                        Light
+                      </Text>
+                    </View>
                   </TouchableOpacity>
                 </View>
 
                 <View style={styles.menuList}>
                   <TouchableOpacity style={styles.menuItem} onPress={handleShare}>
-                    <Text style={styles.menuText}>SHARE WITH FRIENDS</Text>
+                    <View style={styles.menuLeft}>
+                      <MenuIcon name="share" color={COLORS.goldLight} />
+                      <Text style={styles.menuText}>Share with friends</Text>
+                    </View>
                     <Text style={styles.menuArrow}>›</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -168,19 +211,28 @@ export default function ProfileModal({
                       setMode("support");
                     }}
                   >
-                    <Text style={styles.menuText}>CUSTOMER SUPPORT</Text>
+                    <View style={styles.menuLeft}>
+                      <MenuIcon name="support" color={COLORS.goldLight} />
+                      <Text style={styles.menuText}>Customer Support</Text>
+                    </View>
                     <Text style={styles.menuArrow}>›</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={styles.menuItem}
                     onPress={onSignOut}
                   >
-                    <Text style={[styles.menuText, { color: COLORS.err }]}>SIGN OUT</Text>
+                    <View style={styles.menuLeft}>
+                      <MenuIcon name="out" color={COLORS.err} />
+                      <Text style={[styles.menuText, { color: COLORS.err }]}>Sign out</Text>
+                    </View>
                     <Text style={[styles.menuArrow, { color: COLORS.err }]}>›</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.menuItem} onPress={onClose}>
-                    <Text style={styles.menuText}>CLOSE</Text>
-                    <Text style={styles.menuArrow}>×</Text>
+                    <View style={styles.menuLeft}>
+                      <MenuIcon name="close" color={COLORS.mute} />
+                      <Text style={[styles.menuText, { color: COLORS.mute }]}>Close</Text>
+                    </View>
+                    <Text style={[styles.menuArrow, { color: COLORS.mute }]}>×</Text>
                   </TouchableOpacity>
                 </View>
               </>
@@ -371,10 +423,15 @@ const createStyles = (COLORS) => StyleSheet.create({
   themeSegOn: {
     backgroundColor: COLORS.gold,
   },
+  themeSegInner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
   themeSegTxt: {
     color: COLORS.mute,
-    fontSize: 12,
-    letterSpacing: 1.8,
+    fontSize: 13,
+    letterSpacing: 0.4,
     fontWeight: "600",
   },
   themeSegTxtOn: {
@@ -391,17 +448,23 @@ const createStyles = (COLORS) => StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 13,
+    paddingVertical: 14,
     paddingHorizontal: 16,
     borderWidth: 1,
     borderColor: COLORS.line,
-    borderRadius: 4,
+    borderRadius: 10,
     backgroundColor: COLORS.card2,
+  },
+  menuLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
   },
   menuText: {
     color: COLORS.ivory,
-    fontSize: 12,
-    letterSpacing: 1.8,
+    fontSize: 14,
+    fontWeight: "500",
+    letterSpacing: 0.3,
   },
   menuArrow: {
     color: COLORS.gold,
