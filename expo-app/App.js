@@ -296,27 +296,7 @@ function AureliaMain() {
     return (
       <SafeAreaView style={styles.center}>
         <ActivityIndicator size="large" color={COLORS.gold} />
-        <AiCoach
-        S={S}
-        todayStr={todayStr}
-        updateS={updateS}
-        onControl={(a) => {
-          if (a.type === "navigate" && a.tab) setTab(a.tab);
-          else if (a.type === "start_timer" || a.type === "stop_timer") {
-            setTab("timer");
-            setAiTimerCmd({ ...a, id: Date.now() + Math.random() });
-          } else if (a.type === "add_steps" && a.steps > 0) {
-            setSteps((prev) => {
-              const next = prev + a.steps;
-              baseStepsRef.current = next;
-              AsyncStorage.setItem(stepKey, String(next)).catch(() => {});
-              return next;
-            });
-            setTab("timer");
-          }
-        }}
-      />
-    </SafeAreaView>
+      </SafeAreaView>
     );
   }
 
@@ -336,27 +316,7 @@ function AureliaMain() {
             enterApp(true);
           }}
         />
-        <AiCoach
-        S={S}
-        todayStr={todayStr}
-        updateS={updateS}
-        onControl={(a) => {
-          if (a.type === "navigate" && a.tab) setTab(a.tab);
-          else if (a.type === "start_timer" || a.type === "stop_timer") {
-            setTab("timer");
-            setAiTimerCmd({ ...a, id: Date.now() + Math.random() });
-          } else if (a.type === "add_steps" && a.steps > 0) {
-            setSteps((prev) => {
-              const next = prev + a.steps;
-              baseStepsRef.current = next;
-              AsyncStorage.setItem(stepKey, String(next)).catch(() => {});
-              return next;
-            });
-            setTab("timer");
-          }
-        }}
-      />
-    </SafeAreaView>
+      </SafeAreaView>
     );
   }
 
