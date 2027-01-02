@@ -31,6 +31,7 @@ export default function ProfileModal({
   const [supEmail, setSupEmail] = useState(userEmail || "");
   const [supSubject, setSupSubject] = useState("");
   const [supMsg, setSupMsg] = useState("");
+  const [supReply, setSupReply] = useState("");
   const [err, setErr] = useState("");
   const [okMsg, setOkMsg] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,6 +42,7 @@ export default function ProfileModal({
       setSupName(userName || "");
       setSupEmail(userEmail || "");
       setMode("profile");
+      setSupReply("");
       setErr("");
       setOkMsg("");
     }
@@ -67,6 +69,7 @@ export default function ProfileModal({
   const handleSupportSubmit = async () => {
     setErr("");
     setOkMsg("");
+    setSupReply("");
     if (!supName.trim()) return setErr("Please enter your name.");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(supEmail.trim())) {
       return setErr("Please enter a valid email address.");
@@ -87,7 +90,8 @@ export default function ProfileModal({
         }),
       });
       if (!ok) return setErr(data.error || "Could not send support request.");
-      setOkMsg(`Message received (Ticket ${data.ticketId}).`);
+      setOkMsg(`Ticket ${data.ticketId} · ${data.provider || "AI Support"}`);
+      setSupReply(data.aiReply || "Thank you for contacting Aurelia Support!");
       setSupSubject("");
       setSupMsg("");
     } catch {
@@ -119,6 +123,11 @@ export default function ProfileModal({
 
                 {err ? <Text style={styles.err}>{err}</Text> : null}
                 {okMsg ? <Text style={styles.ok}>{okMsg}</Text> : null}
+                {supReply ? (
+                  <View style={{ marginTop: 10, padding: 12, borderRadius: 8, backgroundColor: COLORS.card2, borderWidth: 1, borderColor: COLORS.lineBright }}>
+                    <Text style={{ color: COLORS.ivory, fontSize: 13.5, lineHeight: 20 }}>{supReply}</Text>
+                  </View>
+                ) : null}
 
                 <TouchableOpacity
                   style={styles.cta}
@@ -224,6 +233,11 @@ export default function ProfileModal({
                 />
                 {err ? <Text style={styles.err}>{err}</Text> : null}
                 {okMsg ? <Text style={styles.ok}>{okMsg}</Text> : null}
+                {supReply ? (
+                  <View style={{ marginTop: 10, padding: 12, borderRadius: 8, backgroundColor: COLORS.card2, borderWidth: 1, borderColor: COLORS.lineBright }}>
+                    <Text style={{ color: COLORS.ivory, fontSize: 13.5, lineHeight: 20 }}>{supReply}</Text>
+                  </View>
+                ) : null}
                 <TouchableOpacity
                   style={[styles.cta, busy && { opacity: 0.6 }]}
                   disabled={busy}

@@ -492,34 +492,67 @@ function profileSheet(){
   $('#x').onclick=close;
 }
 function supportSheet(){
-  openSheet(`<h2>Customer Support</h2><p class="mute">Need help with your account, OTP, or feedback? Send us a note.</p>
-  <label for="sn">Your name</label><input type="text" id="sn" maxlength="60" value="${esc(S.name||'')}" placeholder="Your name">
-  <label for="se">Email address</label><input type="email" id="se" maxlength="254" value="${esc(user||'')}" placeholder="you@example.com">
-  <label for="ss">Subject</label><input type="text" id="ss" maxlength="120" placeholder="How can we help?">
-  <label for="sm">Message</label><textarea id="sm" maxlength="2000" placeholder="Describe your issue or question..."></textarea>
-  <div class="err" id="serr" role="alert"></div><p class="mute" id="sok" style="margin-top:8px;color:var(--gold)"></p>
-  <button class="cta" id="sgo">Send message</button><div class="acts"><button class="pill" id="sx">Close</button></div>`);
+  openSheet(`<h2>Customer Support AI</h2><p class="mute">Ask a question or report an issue — our AI Support Assistant will help you right away.</p>
+  <div id="sup-form-wrap">
+    <label for="sn">Your name</label><input type="text" id="sn" maxlength="60" value="${esc(S.name||'')}" placeholder="Your name">
+    <label for="se">Email address</label><input type="email" id="se" maxlength="254" value="${esc(user||'')}" placeholder="you@example.com">
+    <label for="ss">Subject</label><input type="text" id="ss" maxlength="120" placeholder="How can we help?">
+    <label for="sm">Message</label><textarea id="sm" maxlength="2000" placeholder="Describe your issue or question..."></textarea>
+    <div class="err" id="serr" role="alert"></div>
+    <button class="cta" id="sgo">Ask AI Support</button>
+  </div>
+  <div id="sup-chat-wrap" hidden>
+    <p class="mute" id="sup-ticket" style="color:var(--gold);margin-bottom:8px"></p>
+    <div class="ai-msgs" id="sup-msgs" style="max-height:36vh"></div>
+    <div class="err" id="sup-cerr" role="alert"></div>
+    <form class="ai-form" id="sup-cform"><input type="text" id="sup-cin" maxlength="1000" placeholder="Ask a follow-up question..." autocomplete="off"><button type="submit" id="sup-csend">Send</button></form>
+  </div>
+  <div class="acts"><button class="pill" id="sx">Close</button></div>`);
   $('#sx').onclick=close;
+  const supHistory=[];
+  const renderSupMsgs=()=>{
+    const box=$('#sup-msgs');if(!box)return;
+    box.innerHTML=supHistory.map(m=>`<div class="ai-msg ${m.role==='user'?'user':'bot'}">${esc(m.content)}</div>`).join('');
+    box.scrollTop=box.scrollHeight;
+  };
   $('#sgo').onclick=async()=>{
     const name=$('#sn').value.trim(),email=$('#se').value.trim().toLowerCase(),subject=$('#ss').value.trim(),message=$('#sm').value.trim();
-    $('#serr').textContent='';$('#sok').textContent='';
+    $('#serr').textContent='';
     if(!name)return $('#serr').textContent='Please enter your name.';
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return $('#serr').textContent='Please enter a valid email address.';
     if(subject.length<2)return $('#serr').textContent='Please enter a subject.';
     if(message.length<5)return $('#serr').textContent='Please enter a message (at least 5 characters).';
-    const button=$('#sgo');button.disabled=true;
+    const button=$('#sgo');button.disabled=true;button.textContent='Connecting...';
     try{
       const response=await fetch('/api/support',{
         method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify({name,email,subject,message})
       });
       const result=await response.json();
-      if(!response.ok){button.disabled=false;$('#serr').textContent=result.error||'Could not send support request.';return}
-      $('#sok').textContent=`Message received (Ticket ${result.ticketId}). Our team will reply to ${email}.`;
-      $('#ss').value='';$('#sm').value='';button.disabled=false;
+      if(!response.ok){button.disabled=false;button.textContent='Ask AI Support';$('#serr').textContent=result.error||'Could not send support request.';return}
+      $('#sup-form-wrap').hidden=true;
+      $('#sup-chat-wrap').hidden=false;
+      $('#sup-ticket').textContent=`Ticket ${result.ticketId} · Handled by ${result.provider||'AI Support'}`;
+      supHistory.push({role:'user',content:`${subject}: ${message}`},{role:'assistant',content:result.aiReply||'How else can I assist you?'});
+      renderSupMsgs();
     }catch(error){
-      button.disabled=false;$('#serr').textContent='Could not reach Aurelia. Please try again.';
+      button.disabled=false;button.textContent='Ask AI Support';$('#serr').textContent='Could not reach Aurelia. Please try again.';
     }
+  };
+  $('#sup-cform').onsubmit=async e=>{
+    e.preventDefault();
+    const inp=$('#sup-cin'),btn=$('#sup-csend'),txt=inp.value.trim();
+    if(!txt||btn.disabled)return;
+    $('#sup-cerr').textContent='';inp.value='';btn.disabled=true;
+    supHistory.push({role:'user',content:txt});renderSupMsgs();
+    try{
+      const r=await fetch('/api/support/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:txt,history:supHistory.slice(-8)})});
+      const d=await r.json();
+      if(!r.ok)throw new Error(d.error||'Could not get a reply.');
+      supHistory.push({role:'assistant',content:d.reply});renderSupMsgs();
+    }catch(err){
+      $('#sup-cerr').textContent=err.message||'Could not reach AI Support.';
+    }finally{btn.disabled=false}
   };
 }
 const clock=t=>{const[h,m]=t.split(':').map(Number);return(h%12||12)+':'+pad(m)+(h<12?' AM':' PM')};

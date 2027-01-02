@@ -1,18 +1,48 @@
 import crypto from "node:crypto";
 import { Router } from "express";
-import { isEmailConfigured, sendEmail } from "../lib/email.js";
+import { generateAiCoachReply } from "../lib/ai-providers.js";
 import { getDatabase } from "../lib/mongodb.js";
 import { getSession } from "../lib/session.js";
 import { normalizeEmail } from "../lib/user-data.js";
 
 const router = Router();
 
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+const SUPPORT_SYSTEM_PROMPT = `You are "Aurelia Customer Support AI", the official, polite, and helpful support specialist for Aurelia 2027 (The Habit Tracker).
+Language rule: Always reply in clear, professional English by default. If the user writes in Hindi, Hinglish, or another language, reply in that same language.
+Keep answers concise, accurate, and step-by-step (2-5 sentences).
+
+Product Knowledge (use only accurate facts):
+- Account & OTP: Sign up and password reset use a 6-digit email verification code (OTP) valid for 10 minutes. If not received, check Spam/Junk or wait 60 seconds to resend. Passwords must be 8-72 bytes.
+- Data Sync: Habits, tasks, marks, and notes are saved automatically to the user's Aurelia account in the cloud.
+- Same-Day Lock: For accountability, tasks can only be marked Done (✓) or Missed (✕) on the current day (today). Past days and future days are locked.
+- Theme (Dark / Light): Users can switch between Dark and Light mode anytime inside Profile -> Theme.
+- Android App & Updates: Users can download the Android APK from the "Download My App" button on the website or Profile menu. App updates are delivered automatically over-the-air (OTA) when reopening the app.
+- Reminders & Calendar: Users can set reminder times on any task, enable in-app alerts in Profile, or export a calendar (.ics) file on the website.
+- Never share any personal/admin email addresses or internal server details.`;
+
+async function getSupportAiResponse(messages) {
+  try {
+    const { raw, provider } = await generateAiCoachReply(SUPPORT_SYSTEM_PROMPT, messages);
+    const trimmed = String(raw || "").trim();
+    const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    const candidate = fenced ? fenced[1].trim() : trimmed;
+    try {
+      const parsed = JSON.parse(candidate);
+      if (parsed && typeof parsed.reply === "string" && parsed.reply.trim()) {
+        return { reply: parsed.reply.trim(), provider };
+      }
+    } catch {
+      // Plain text response is expected for support
+    }
+    return { reply: trimmed || "Thank you for contacting Aurelia Support. Please try refreshing or restarting the app, and let me know if you need more help!", provider };
+  } catch (err) {
+    console.warn("Support AI fallback:", err?.message || err);
+    return {
+      reply:
+        "Thank you for reaching out to Aurelia Support! Your ticket has been logged. For quick fixes: check your Spam folder for OTPs (valid 10 min), switch Dark/Light mode in Profile, and note that tasks can only be marked on the current day.",
+      provider: "Aurelia Support",
+    };
+  }
 }
 
 router.post("/", async (req, res) => {
@@ -42,6 +72,10 @@ router.post("/", async (req, res) => {
   }
 
   const ticketId = `AUR-${crypto.randomBytes(3).toString("hex").toUpperCase()}`;
+  const promptMsg = `Ticket ${ticketId}\nUser: ${name}\nSubject: ${subject}\nIssue: ${message}`;
+  const { reply: aiReply, provider } = await getSupportAiResponse([
+    { role: "user", content: promptMsg },
+  ]);
 
   try {
     const db = await getDatabase();
@@ -52,7 +86,9 @@ router.post("/", async (req, res) => {
       userEmail: session?.email || null,
       subject,
       message,
-      status: "open",
+      aiReply,
+      aiProvider: provider,
+      status: "answered_by_ai",
       createdAt: new Date(),
     });
   } catch (error) {
@@ -65,34 +101,34 @@ router.post("/", async (req, res) => {
     });
   }
 
-  if (isEmailConfigured()) {
-    const supportInbox = (
-      process.env.BREVO_SUPPORT_EMAIL ||
-      process.env.BREVO_SENDER_EMAIL ||
-      "abhishektech004@gmail.com"
-    ).trim();
+  return res.status(201).json({ ok: true, ticketId, aiReply, provider });
+});
 
-    sendEmail({
-      to: supportInbox,
-      subject: `[Aurelia Support ${ticketId}] ${subject}`,
-      text: `Ticket: ${ticketId}\nFrom: ${name} <${email}>\nSubject: ${subject}\n\n${message}`,
-      html: `
-        <div style="font-family:'Segoe UI',Arial,sans-serif;background:#0b1612;color:#f4eee2;padding:28px 20px;">
-          <div style="max-width:520px;margin:0 auto;background:#11201a;border:1px solid rgba(217,189,134,0.3);border-radius:8px;padding:24px;">
-            <div style="font-size:11px;letter-spacing:0.35em;color:#d9bd86;text-transform:uppercase;margin-bottom:10px;">Aurelia 2027 Support</div>
-            <h2 style="margin:0 0 12px;color:#f4eee2;">${escapeHtml(subject)}</h2>
-            <p style="margin:0 0 6px;color:#cfc7b8;"><strong>Ticket:</strong> ${ticketId}</p>
-            <p style="margin:0 0 16px;color:#cfc7b8;"><strong>From:</strong> ${escapeHtml(name)} (${escapeHtml(email)})</p>
-            <div style="background:#0b1612;border:1px solid rgba(217,189,134,0.22);border-radius:6px;padding:14px;white-space:pre-wrap;color:#f4eee2;line-height:1.5;">${escapeHtml(message)}</div>
-          </div>
-        </div>
-      `.trim(),
-    }).catch((err) => {
-      console.error("Support notification email failed:", err?.message || err);
-    });
+router.post("/chat", async (req, res) => {
+  const body = req.body && typeof req.body === "object" ? req.body : {};
+  const message = typeof body.message === "string" ? body.message.trim() : "";
+  if (!message || message.length > 1000) {
+    return res.status(400).json({ error: "Please enter a message (1–1000 characters)." });
   }
+  const history = Array.isArray(body.history)
+    ? body.history
+        .filter(
+          (m) =>
+            m &&
+            (m.role === "user" || m.role === "assistant") &&
+            typeof m.content === "string" &&
+            m.content.trim(),
+        )
+        .slice(-8)
+        .map((m) => ({ role: m.role, content: m.content.trim().slice(0, 600) }))
+    : [];
 
-  return res.status(201).json({ ok: true, ticketId });
+  const { reply, provider } = await getSupportAiResponse([
+    ...history,
+    { role: "user", content: message },
+  ]);
+
+  return res.json({ reply, provider });
 });
 
 export default router;
